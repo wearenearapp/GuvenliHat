@@ -7,6 +7,19 @@
 <meta name="description" content="يحمي WeAreNear أقاربك المسنّين من الاحتيال الهاتفي: يحظر المكالمات من الأرقام غير المحفوظة في جهات الاتصال، وينهي المكالمات المشبوهة الطويلة، ويُبلغ العائلة فورًا.">
 <meta name="theme-color" content="#14201B">
 <link rel="icon" href="/favicon.png">
+<script>
+(function(){try{
+  var L=["tr","en","fr","de","it","ar"], here="ar", isRoot=false;
+  var saved=null; try{saved=localStorage.getItem("wan-lang");}catch(e){}
+  if(!isRoot) return;
+  if(/bot|crawl|spider|slurp|lighthouse|preview/i.test(navigator.userAgent)) return;
+  var want=saved;
+  if(!want){ var ls=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||"tr"];
+    for(var i=0;i<ls.length&&!want;i++){var c=String(ls[i]).slice(0,2).toLowerCase(); if(L.indexOf(c)>=0) want=c;}
+    if(!want) want="en"; }
+  if(want!==here && L.indexOf(want)>=0) location.replace("/"+want+"/"+location.hash);
+}catch(e){}})();
+</script>
 <link rel="canonical" href="https://wearenear.app/ar/">
 <link rel="alternate" hreflang="tr" href="https://wearenear.app/">
 <link rel="alternate" hreflang="en" href="https://wearenear.app/en/">
@@ -212,7 +225,7 @@
     <nav><a class="opt" href="#video">الفيلم</a><a class="opt" href="#nasil">كيف يحمي؟</a><a class="opt2" href="#kurulum">التثبيت</a><a href="/support/#en">المساعدة</a><details class="lang"><summary aria-label="اللغة">🌐 AR</summary><ul><li><a href="/" hreflang="tr" lang="tr">Türkçe</a></li><li><a href="/en/" hreflang="en" lang="en">English</a></li><li><a href="/fr/" hreflang="fr" lang="fr">Français</a></li><li><a href="/de/" hreflang="de" lang="de">Deutsch</a></li><li><a href="/it/" hreflang="it" lang="it">Italiano</a></li><li><a href="/ar/" hreflang="ar" lang="ar" aria-current="page">العربية</a></li></ul></details></nav>
   </div>
 </header>
-<div class="avail" role="note"><div class="wrap">يُطلق WeAreNear أولًا في تركيا، والتطبيق متوفر حاليًا باللغة التركية فقط. هل تريده بلغتك أو في بلدك؟ <a href="mailto:guvenlihatdestek@proton.me?subject=WeAreNear">راسلنا</a>.</div></div>
+<div class="avail" role="note"><div class="wrap">يُطلق WeAreNear أولًا في تركيا. هل تريده في بلدك أيضًا؟ <a href="mailto:guvenlihatdestek@proton.me?subject=WeAreNear">راسلنا</a>.</div></div>
 <main>
   <section class="hero">
     <div class="wrap">
@@ -375,6 +388,7 @@
 bs.forEach(function(b){b.addEventListener('click',function(){if(b.classList.contains('on'))return;
 bs.forEach(function(x){x.classList.remove('on');x.setAttribute('aria-pressed','false');});b.classList.add('on');b.setAttribute('aria-pressed','true');
 v.pause();v.src=b.dataset.src;v.load();var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});});});})();
+document.querySelectorAll('details.lang a, .langs a').forEach(function(a){a.addEventListener('click',function(){try{localStorage.setItem('wan-lang',a.getAttribute('hreflang'));}catch(e){}});});
 document.addEventListener('click',function(e){var d=document.querySelector('details.lang[open]');if(d&&!d.contains(e.target))d.removeAttribute('open');});
 </script>
 </body>

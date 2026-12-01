@@ -7,6 +7,19 @@
 <meta name="description" content="WeAreNear, yaşlı yakınlarınızı telefon dolandırıcılığından korur: rehberde olmayan numaraların aramasını engeller, uzun süren şüpheli görüşmeleri sonlandırır, aileye anında haber verir.">
 <meta name="theme-color" content="#14201B">
 <link rel="icon" href="/favicon.png">
+<script>
+(function(){try{
+  var L=["tr","en","fr","de","it","ar"], here="tr", isRoot=true;
+  var saved=null; try{saved=localStorage.getItem("wan-lang");}catch(e){}
+  if(!isRoot) return;
+  if(/bot|crawl|spider|slurp|lighthouse|preview/i.test(navigator.userAgent)) return;
+  var want=saved;
+  if(!want){ var ls=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||"tr"];
+    for(var i=0;i<ls.length&&!want;i++){var c=String(ls[i]).slice(0,2).toLowerCase(); if(L.indexOf(c)>=0) want=c;}
+    if(!want) want="en"; }
+  if(want!==here && L.indexOf(want)>=0) location.replace("/"+want+"/"+location.hash);
+}catch(e){}})();
+</script>
 <link rel="canonical" href="https://wearenear.app/">
 <link rel="alternate" hreflang="tr" href="https://wearenear.app/">
 <link rel="alternate" hreflang="en" href="https://wearenear.app/en/">
@@ -375,6 +388,7 @@
 bs.forEach(function(b){b.addEventListener('click',function(){if(b.classList.contains('on'))return;
 bs.forEach(function(x){x.classList.remove('on');x.setAttribute('aria-pressed','false');});b.classList.add('on');b.setAttribute('aria-pressed','true');
 v.pause();v.src=b.dataset.src;v.load();var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});});});})();
+document.querySelectorAll('details.lang a, .langs a').forEach(function(a){a.addEventListener('click',function(){try{localStorage.setItem('wan-lang',a.getAttribute('hreflang'));}catch(e){}});});
 document.addEventListener('click',function(e){var d=document.querySelector('details.lang[open]');if(d&&!d.contains(e.target))d.removeAttribute('open');});
 </script>
 </body>

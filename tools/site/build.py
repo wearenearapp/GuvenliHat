@@ -31,6 +31,7 @@ for c in ORDER:
     v["css"] = css
     v["url"] = url(c)
     v["home"] = path(c)
+    v["is_root"] = "true" if c == DEFAULT else "false"
     sfx = "" if c == DEFAULT else f"-{c}"
     v["film_full"], v["film_30"], v["film_15"] = f"/media/karakolda{sfx}.mp4", f"/media/karakolda-30sn{sfx}.mp4", f"/media/karakolda-15sn{sfx}.mp4"
     v["film_poster"] = f"/media/karakolda-kapak{sfx}.jpg"

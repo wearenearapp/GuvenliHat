@@ -7,6 +7,19 @@
 <meta name="description" content="WeAreNear schützt ältere Angehörige vor Telefonbetrug: blockiert Anrufe von Nummern, die nicht im Telefonbuch stehen, beendet lange verdächtige Gespräche und informiert sofort die Familie.">
 <meta name="theme-color" content="#14201B">
 <link rel="icon" href="/favicon.png">
+<script>
+(function(){try{
+  var L=["tr","en","fr","de","it","ar"], here="de", isRoot=false;
+  var saved=null; try{saved=localStorage.getItem("wan-lang");}catch(e){}
+  if(!isRoot) return;
+  if(/bot|crawl|spider|slurp|lighthouse|preview/i.test(navigator.userAgent)) return;
+  var want=saved;
+  if(!want){ var ls=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||"tr"];
+    for(var i=0;i<ls.length&&!want;i++){var c=String(ls[i]).slice(0,2).toLowerCase(); if(L.indexOf(c)>=0) want=c;}
+    if(!want) want="en"; }
+  if(want!==here && L.indexOf(want)>=0) location.replace("/"+want+"/"+location.hash);
+}catch(e){}})();
+</script>
 <link rel="canonical" href="https://wearenear.app/de/">
 <link rel="alternate" hreflang="tr" href="https://wearenear.app/">
 <link rel="alternate" hreflang="en" href="https://wearenear.app/en/">
@@ -212,7 +225,7 @@
     <nav><a class="opt" href="#video">Film</a><a class="opt" href="#nasil">So schützt sie</a><a class="opt2" href="#kurulum">Einrichtung</a><a href="/support/#en">Hilfe</a><details class="lang"><summary aria-label="Sprache">🌐 DE</summary><ul><li><a href="/" hreflang="tr" lang="tr">Türkçe</a></li><li><a href="/en/" hreflang="en" lang="en">English</a></li><li><a href="/fr/" hreflang="fr" lang="fr">Français</a></li><li><a href="/de/" hreflang="de" lang="de" aria-current="page">Deutsch</a></li><li><a href="/it/" hreflang="it" lang="it">Italiano</a></li><li><a href="/ar/" hreflang="ar" lang="ar">العربية</a></li></ul></details></nav>
   </div>
 </header>
-<div class="avail" role="note"><div class="wrap">WeAreNear startet zuerst in der Türkei, die App gibt es vorerst nur auf Türkisch. Sie wünschen sie sich in Ihrer Sprache oder in Ihrem Land? <a href="mailto:guvenlihatdestek@proton.me?subject=WeAreNear%20in%20meinem%20Land">Schreiben Sie uns</a>.</div></div>
+<div class="avail" role="note"><div class="wrap">WeAreNear startet zuerst in der Türkei. Sie möchten die App auch in Ihrem Land? <a href="mailto:guvenlihatdestek@proton.me?subject=WeAreNear%20in%20meinem%20Land">Schreiben Sie uns</a>.</div></div>
 <main>
   <section class="hero">
     <div class="wrap">
@@ -375,6 +388,7 @@
 bs.forEach(function(b){b.addEventListener('click',function(){if(b.classList.contains('on'))return;
 bs.forEach(function(x){x.classList.remove('on');x.setAttribute('aria-pressed','false');});b.classList.add('on');b.setAttribute('aria-pressed','true');
 v.pause();v.src=b.dataset.src;v.load();var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});});});})();
+document.querySelectorAll('details.lang a, .langs a').forEach(function(a){a.addEventListener('click',function(){try{localStorage.setItem('wan-lang',a.getAttribute('hreflang'));}catch(e){}});});
 document.addEventListener('click',function(e){var d=document.querySelector('details.lang[open]');if(d&&!d.contains(e.target))d.removeAttribute('open');});
 </script>
 </body>
