@@ -58,11 +58,11 @@
         <div class="story"><p>{{story}}</p></div>
       </div>
       <div class="filmbox">
-        <div class="player"><video id="film" src="/media/karakolda.mp4" poster="/media/karakolda-kapak.jpg" controls preload="none" playsinline aria-label="{{film_aria}}"></video></div>
+        <div class="player"><video id="film" src="{{film_full}}" poster="{{film_poster}}" controls preload="none" playsinline aria-label="{{film_aria}}"></video></div>
         <div class="versions" role="group" aria-label="{{versions_aria}}">
-          <button type="button" class="on" data-src="/media/karakolda.mp4" aria-pressed="true">{{v_full}}</button>
-          <button type="button" data-src="/media/karakolda-30sn.mp4" aria-pressed="false">{{v_30}}</button>
-          <button type="button" data-src="/media/karakolda-15sn.mp4" aria-pressed="false">{{v_15}}</button>
+          <button type="button" class="on" data-src="{{film_full}}" aria-pressed="true">{{v_full}}</button>
+          <button type="button" data-src="{{film_30}}" aria-pressed="false">{{v_30}}</button>
+          <button type="button" data-src="{{film_15}}" aria-pressed="false">{{v_15}}</button>
         </div>
         <p class="vnote">{{vnote}}</p>
       </div>
