@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="{{lang}}" dir="{{dir}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta name="theme-color" content="#14201B">
+<link rel="icon" href="/favicon.png">
+<link rel="canonical" href="{{url}}">
+{{hreflang}}
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{url}}">
+<meta property="og:title" content="{{og_title}}">
+<meta property="og:description" content="{{og_description}}">
+<meta property="og:image" content="https://wearenear.app/media/paylasim.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="{{og_locale}}">
+{{og_alternates}}
+<meta name="twitter:card" content="summary_large_image">
+<style>
+{{css}}
+</style>
+</head>
+<body>
+<!-- Bu sayfa tools/site/build.py ile üretilir; metinler tools/site/i18n/*.json içinde. -->
+<header>
+  <div class="wrap">
+    <a class="brand" href="{{home}}"><img src="/icon.png" alt="">WeAreNear</a>
+    <nav><a class="opt" href="#video">{{nav_video}}</a><a class="opt" href="#nasil">{{nav_how}}</a><a class="opt2" href="#kurulum">{{nav_setup}}</a><a href="{{support_url}}">{{nav_support}}</a>{{lang_menu}}</nav>
+  </div>
+</header>
+{{avail}}
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">{{hero_eyebrow}}</span>
+        <h1>{{hero_h1}}</h1>
+        <p>{{hero_p}}</p>
+        <div class="btns">
+          <a class="btn primary" href="#video">▶ {{hero_watch}}</a>
+          <span class="btn soon" title="{{soon_title}}">Google Play · {{soon}}</span>
+        </div>
+        <div class="pills"><span>{{pill1}}</span><span>{{pill2}}</span><span>{{pill3}}</span><span>{{pill4}}</span></div>
+      </div>
+      <div class="phone"><video src="/media/giris-dongu.mp4" poster="/media/giris-kapak.jpg" autoplay muted loop playsinline aria-label="{{hero_video_aria}}"></video></div>
+    </div>
+  </section>
+
+  <section class="film" id="video">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">{{film_eyebrow}}</span>
+        <h2>{{film_h2}}</h2>
+        <p class="lead">{{film_lead}}</p>
+        <div class="story"><p>{{story}}</p></div>
+      </div>
+      <div class="filmbox">
+        <div class="player"><video id="film" src="/media/karakolda.mp4" poster="/media/karakolda-kapak.jpg" controls preload="none" playsinline aria-label="{{film_aria}}"></video></div>
+        <div class="versions" role="group" aria-label="{{versions_aria}}">
+          <button type="button" class="on" data-src="/media/karakolda.mp4" aria-pressed="true">{{v_full}}</button>
+          <button type="button" data-src="/media/karakolda-30sn.mp4" aria-pressed="false">{{v_30}}</button>
+          <button type="button" data-src="/media/karakolda-15sn.mp4" aria-pressed="false">{{v_15}}</button>
+        </div>
+        <p class="vnote">{{vnote}}</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <span class="eyebrow">{{split_eyebrow}}</span>
+      <h2>{{split_h2}}</h2>
+      <p class="lead">{{split_lead}}</p>
+      <div class="split">
+        <div class="side bad">
+          <img src="/media/karakol-genis.webp" alt="{{bad_alt}}" loading="lazy">
+          <div><span class="tag">{{bad_tag}}</span><h3>{{bad_h3}}</h3><p>{{bad_p}}</p></div>
+        </div>
+        <div class="side good">
+          <img src="/media/mutfak.webp" alt="{{good_alt}}" loading="lazy">
+          <div><span class="tag">{{good_tag}}</span><h3>{{good_h3}}</h3><p>{{good_p}}</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="nasil" style="background:#fff;">
+    <div class="wrap">
+      <span class="eyebrow">{{tac_eyebrow}}</span>
+      <h2>{{tac_h2}}</h2>
+      <p class="lead">{{tac_lead}}</p>
+      <div class="tactics">
+        <div class="row"><div class="scam"><b>{{t1_b}}</b><p>{{t1_p}}</p></div><div class="arrow">{{arrow}}</div><div class="fix"><b>{{f1_b}}</b><p>{{f1_p}}</p></div></div>
+        <div class="row"><div class="scam"><b>{{t2_b}}</b><p>{{t2_p}}</p></div><div class="arrow">{{arrow}}</div><div class="fix"><b>{{f2_b}}</b><p>{{f2_p}}</p></div></div>
+        <div class="row"><div class="scam"><b>{{t3_b}}</b><p>{{t3_p}}</p></div><div class="arrow">{{arrow}}</div><div class="fix"><b>{{f3_b}}</b><p>{{f3_p}}</p></div></div>
+        <div class="row"><div class="scam"><b>{{t4_b}}</b><p>{{t4_p}}</p></div><div class="arrow">{{arrow}}</div><div class="fix"><b>{{f4_b}}</b><p>{{f4_p}}</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="notify">
+    <div class="wrap">
+      <div class="photo">
+        <img src="/media/serkan-ofis.webp" alt="{{notify_alt}}" loading="lazy">
+        <div class="sms"><small>SMS · WeAreNear</small>{{sms_text}}</div>
+      </div>
+      <div>
+        <span class="eyebrow">{{notify_eyebrow}}</span>
+        <h2>{{notify_h2}}</h2>
+        <p class="lead">{{notify_lead1}}</p>
+        <p class="lead" style="margin-bottom:0">{{notify_lead2}}</p>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0;">
+    <div class="wrap">
+      <h2>{{feat_h2}}</h2>
+      <div class="grid six">
+        <div class="card"><span class="ico">🛡️</span><h3>{{c1_h}}</h3><p>{{c1_p}}</p></div>
+        <div class="card"><span class="ico">⏱️</span><h3>{{c2_h}}</h3><p>{{c2_p}}</p></div>
+        <div class="card"><span class="ico">🔁</span><h3>{{c3_h}}</h3><p>{{c3_p}}</p></div>
+        <div class="card"><span class="ico">👨‍👩‍👧</span><h3>{{c4_h}}</h3><p>{{c4_p}}</p></div>
+        <div class="card"><span class="ico">❤️</span><h3>{{c5_h}}</h3><p>{{c5_p}}</p></div>
+        <div class="card"><span class="ico">👵</span><h3>{{c6_h}}</h3><p>{{c6_p}}</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="trust">
+    <div class="wrap">
+      <span class="eyebrow" style="color:#8FD3AC;">{{trust_eyebrow}}</span>
+      <h2>{{trust_h2}}</h2>
+      <p class="lead">{{trust_lead}}</p>
+      <div class="grid">
+        <div class="card"><span class="ico">🎙️</span><h3>{{r1_h}}</h3><p>{{r1_p}}</p></div>
+        <div class="card"><span class="ico">📱</span><h3>{{r2_h}}</h3><p>{{r2_p}}</p></div>
+        <div class="card"><span class="ico">🚫</span><h3>{{r3_h}}</h3><p>{{r3_p}}</p></div>
+        <div class="card"><span class="ico">🏠</span><h3>{{r4_h}}</h3><p>{{r4_p}}</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="kurulum">
+    <div class="wrap">
+      <span class="eyebrow">{{setup_eyebrow}}</span>
+      <h2>{{setup_h2}}</h2>
+      <p class="lead">{{setup_lead}}</p>
+      <div class="steps">
+        <div class="step"><p><b>{{s1_b}}</b> {{s1_p}}</p></div>
+        <div class="step"><p><b>{{s2_b}}</b> {{s2_p}}</p></div>
+        <div class="step"><p><b>{{s3_b}}</b> {{s3_p}}</p></div>
+      </div>
+      <p class="note">{{setup_note}}</p>
+    </div>
+  </section>
+
+  <section style="padding-top:0;">
+    <div class="wrap">
+      <h2>{{faq_h2}}</h2>
+      <details><summary>{{q1}}</summary><p>{{a1}}</p></details>
+      <details><summary>{{q2}}</summary><p>{{a2}}</p></details>
+      <details><summary>{{q3}}</summary><p>{{a3}}</p></details>
+      <details><summary>{{q4}}</summary><p>{{a4}}</p></details>
+      <details><summary>{{q5}}</summary><p>{{a5}}</p></details>
+      <details><summary>{{q6}}</summary><p>{{a6}}</p></details>
+    </div>
+  </section>
+
+  <section class="cta">
+    <img src="/media/sofra.webp" alt="">
+    <div class="wrap">
+      <h2>{{cta_h2}}</h2>
+      <p>{{cta_p}}</p>
+      <div class="btns"><span class="btn soon" style="color:#fff;">Google Play · {{soon}}</span></div>
+      <a class="url" href="https://www.wearenear.app" dir="ltr">www.wearenear.app</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a href="{{privacy_url}}">{{privacy}}</a><a href="{{support_url}}">{{support}}</a><br>
+    <span class="langs">{{footer_langs}}</span><br>
+    © 2026 WeAreNear · <a href="mailto:guvenlihatdestek@proton.me" dir="ltr">guvenlihatdestek@proton.me</a><br>
+    <small>{{ai_note}}</small>
+  </div>
+</footer>
+<script>
+(function(){var v=document.getElementById('film');if(!v)return;var bs=document.querySelectorAll('.versions button');
+bs.forEach(function(b){b.addEventListener('click',function(){if(b.classList.contains('on'))return;
+bs.forEach(function(x){x.classList.remove('on');x.setAttribute('aria-pressed','false');});b.classList.add('on');b.setAttribute('aria-pressed','true');
+v.pause();v.src=b.dataset.src;v.load();var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});});});})();
+document.addEventListener('click',function(e){var d=document.querySelector('details.lang[open]');if(d&&!d.contains(e.target))d.removeAttribute('open');});
+</script>
+</body>
+</html>

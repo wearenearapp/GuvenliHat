@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://wearenear.app/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://wearenear.app/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://wearenear.app/en/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://wearenear.app/fr/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://wearenear.app/de/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://wearenear.app/it/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://wearenear.app/ar/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://wearenear.app/en/"/>
+  </url>
+  <url>
+    <loc>https://wearenear.app/en/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://wearenear.app/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://wearenear.app/en/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://wearenear.app/fr/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://wearenear.app/de/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://wearenear.app/it/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://wearenear.app/ar/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://wearenear.app/en/"/>
+  </url>
+  <url>
+    <loc>https://wearenear.app/fr/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://wearenear.app/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://wearenear.app/en/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://wearenear.app/fr/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://wearenear.app/de/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://wearenear.app/it/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://wearenear.app/ar/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://wearenear.app/en/"/>
+  </url>
+  <url>
+    <loc>https://wearenear.app/de/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://wearenear.app/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://wearenear.app/en/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://wearenear.app/fr/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://wearenear.app/de/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://wearenear.app/it/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://wearenear.app/ar/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://wearenear.app/en/"/>
+  </url>
+  <url>
+    <loc>https://wearenear.app/it/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://wearenear.app/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://wearenear.app/en/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://wearenear.app/fr/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://wearenear.app/de/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://wearenear.app/it/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://wearenear.app/ar/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://wearenear.app/en/"/>
+  </url>
+  <url>
+    <loc>https://wearenear.app/ar/</loc>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://wearenear.app/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://wearenear.app/en/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://wearenear.app/fr/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://wearenear.app/de/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://wearenear.app/it/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://wearenear.app/ar/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://wearenear.app/en/"/>
+  </url>
+  <url>
+    <loc>https://wearenear.app/privacy/</loc>
+  </url>
+  <url>
+    <loc>https://wearenear.app/support/</loc>
+  </url>
+</urlset>

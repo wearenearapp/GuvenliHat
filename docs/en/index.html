@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WeAreNear: the family app that protects older parents from phone scams</title>
+<meta name="description" content="WeAreNear protects older family members from phone scams: it blocks calls from numbers that aren't in their contacts, ends long suspicious calls and alerts the family straight away.">
+<meta name="theme-color" content="#14201B">
+<link rel="icon" href="/favicon.png">
+<link rel="canonical" href="https://wearenear.app/en/">
+<link rel="alternate" hreflang="tr" href="https://wearenear.app/">
+<link rel="alternate" hreflang="en" href="https://wearenear.app/en/">
+<link rel="alternate" hreflang="fr" href="https://wearenear.app/fr/">
+<link rel="alternate" hreflang="de" href="https://wearenear.app/de/">
+<link rel="alternate" hreflang="it" href="https://wearenear.app/it/">
+<link rel="alternate" hreflang="ar" href="https://wearenear.app/ar/">
+<link rel="alternate" hreflang="x-default" href="https://wearenear.app/en/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wearenear.app/en/">
+<meta property="og:title" content="WeAreNear: your loved ones are never alone on the phone.">
+<meta property="og:description" content="A family protection app against phone scams. Blocks calls from unknown numbers, ends long suspicious calls and lets the family know.">
+<meta property="og:image" content="https://wearenear.app/media/paylasim.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="tr_TR">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="ar_AR">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { --green:#2F7D57; --green2:#34A065; --tint:#DCEFE4; --gold:#F2C14E; --text:#2A2A2A; --muted:#5F6368; --bg:#F6F4EF; --card:#fff; --border:#D9D5CC; --night:#14201B; --red:#C0392B; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:-apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color:var(--text); background:var(--bg); line-height:1.65; font-size:18px; }
+  a { color:var(--green); }
+  img, video { max-width:100%; display:block; }
+  .wrap { max-width:1080px; margin:0 auto; padding:0 20px; }
+  section { padding:64px 0; }
+  h2 { font-size:34px; line-height:1.2; margin:0 0 14px; }
+  .lead { font-size:20px; color:var(--muted); margin:0 0 28px; max-width:720px; }
+  .eyebrow { display:inline-block; font-size:14px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--green); margin-bottom:10px; }
+
+  /* Üst menü */
+  header { position:sticky; top:0; z-index:10; background:rgba(20,32,27,.92); backdrop-filter:blur(8px); }
+  header .wrap { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-top:12px; padding-bottom:12px; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:700; font-size:21px; color:#fff; text-decoration:none; }
+  .brand img { width:36px; height:36px; border-radius:9px; }
+  nav { display:flex; align-items:center; }
+  nav a { margin-left:18px; color:#D9E8DF; text-decoration:none; font-size:16px; white-space:nowrap; }
+  nav a:hover { color:#fff; }
+
+  /* Giriş */
+  .hero { background:radial-gradient(1200px 600px at 80% 0%, #24382F 0%, var(--night) 60%); color:#fff; padding:56px 0 72px; }
+  .hero .wrap { display:grid; grid-template-columns:1.15fr .85fr; gap:48px; align-items:center; }
+  .hero .eyebrow { color:#8FD3AC; }
+  .hero h1 { font-size:50px; line-height:1.1; margin:0 0 18px; }
+  .hero p { font-size:21px; color:#D2DED7; margin:0 0 28px; }
+  .btns { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:22px; }
+  .btn { display:inline-flex; align-items:center; gap:10px; padding:15px 24px; border-radius:14px; font-size:18px; font-weight:700; text-decoration:none; }
+  .btn.primary { background:var(--gold); color:#2A2205; }
+  .btn.primary:hover { background:#F7CD63; }
+  .btn.ghost { border:2px solid rgba(255,255,255,.35); color:#fff; }
+  .btn.soon { background:rgba(255,255,255,.08); color:#D2DED7; border:2px dashed rgba(255,255,255,.25); cursor:default; }
+  .pills span { display:inline-block; background:rgba(143,211,172,.14); color:#BDE8CF; border-radius:999px; padding:6px 14px; font-size:15px; font-weight:600; margin:0 6px 8px 0; }
+  .phone { justify-self:center; width:min(320px, 100%); aspect-ratio:9/16; border-radius:38px; padding:10px; background:#0B110E; box-shadow:0 30px 80px rgba(0,0,0,.55), 0 0 0 2px #2B3A33 inset; }
+  .phone video { width:100%; height:100%; object-fit:cover; border-radius:30px; }
+
+  /* Video */
+  .film .wrap { display:grid; grid-template-columns:.9fr 1.1fr; gap:48px; align-items:center; }
+  .player { width:min(380px, 100%); justify-self:center; border-radius:22px; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,.25); background:#000; }
+  .player video { width:100%; aspect-ratio:9/16; }
+  .filmbox { width:min(380px, 100%); justify-self:center; }
+  .filmbox .player { width:100%; }
+  .versions { display:flex; gap:8px; justify-content:center; margin-top:14px; flex-wrap:wrap; }
+  .versions button { font:inherit; font-size:15px; font-weight:700; padding:8px 16px; border-radius:999px; border:1px solid var(--border); background:var(--card); color:var(--text); cursor:pointer; }
+  .versions button.on { background:var(--green); border-color:var(--green); color:#fff; }
+  .vnote { text-align:center; color:var(--muted); font-size:14px; margin:8px 0 0; }
+  .story { background:var(--card); border:1px solid var(--border); border-left:6px solid var(--gold); border-radius:16px; padding:20px 24px; margin-top:22px; }
+  .story p { margin:0; }
+
+  /* Bir gün, iki ihtimal */
+  .split { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+  .side { position:relative; border-radius:22px; overflow:hidden; min-height:520px; color:#fff; display:flex; align-items:flex-end; }
+  .side img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .side::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,0) 35%, rgba(0,0,0,.82) 100%); }
+  .side div { position:relative; z-index:1; padding:26px; }
+  .side .tag { display:inline-block; font-size:14px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; border-radius:8px; padding:4px 10px; margin-bottom:10px; }
+  .side.bad .tag { background:var(--red); }
+  .side.good .tag { background:var(--green2); }
+  .side h3 { font-size:26px; margin:0 0 8px; line-height:1.25; }
+  .side p { margin:0; color:#E8ECEA; font-size:17px; }
+
+  /* Taktik ve önlem */
+  .tactics { display:grid; gap:14px; }
+  .row { display:grid; grid-template-columns:1fr 64px 1fr; align-items:stretch; }
+  .row .scam, .row .fix { border-radius:16px; padding:18px 22px; }
+  .row .scam { background:#FBEDEA; border:1px solid #F0CFC8; }
+  .row .fix { background:#E5F4EA; border:1px solid #BFE0CB; }
+  .row b { display:block; font-size:19px; margin-bottom:4px; }
+  .row .scam b { color:#9E2B20; }
+  .row .fix b { color:#1E5A3E; }
+  .row p { margin:0; font-size:17px; }
+  .row .arrow { display:flex; align-items:center; justify-content:center; font-size:30px; color:var(--green); }
+
+  /* Özellikler */
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px; }
+  .grid.six { grid-template-columns:repeat(3, 1fr); }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:22px; }
+  .card h3 { margin:0 0 6px; font-size:19px; }
+  .card p { margin:0; color:var(--muted); font-size:16px; }
+  .ico { font-size:30px; display:block; margin-bottom:8px; }
+
+  /* Aileye haber */
+  .notify .wrap { display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center; }
+  .photo { border-radius:22px; overflow:hidden; box-shadow:0 16px 50px rgba(0,0,0,.18); position:relative; }
+  .photo img { width:100%; aspect-ratio:4/5; object-fit:cover; }
+  .sms { position:absolute; left:18px; right:18px; top:18px; background:rgba(255,255,255,.96); border-radius:16px; padding:14px 16px; box-shadow:0 8px 24px rgba(0,0,0,.2); font-size:16px; }
+  .sms small { display:block; color:var(--muted); font-size:13px; margin-bottom:2px; }
+
+  /* Güven */
+  .trust { background:var(--night); color:#fff; }
+  .trust .lead { color:#C7D4CD; }
+  .trust .card { background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.12); }
+  .trust .card p { color:#C7D4CD; }
+
+  /* Kurulum */
+  .steps { counter-reset:s; display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }
+  .step { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:24px; position:relative; }
+  .step::before { counter-increment:s; content:counter(s); display:flex; align-items:center; justify-content:center; width:44px; height:44px; border-radius:50%; background:var(--green); color:#fff; font-weight:800; font-size:20px; margin-bottom:12px; }
+  .step p { margin:0; }
+  .note { margin-top:16px; color:var(--muted); font-size:16px; }
+
+  /* SSS */
+  details { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px 20px; margin-bottom:10px; }
+  summary { cursor:pointer; font-weight:700; font-size:18px; }
+  details p { margin:10px 0 0; color:var(--muted); }
+
+  /* Son çağrı */
+  .cta { position:relative; color:#fff; text-align:center; padding:120px 0; overflow:hidden; }
+  .cta img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .cta::after { content:""; position:absolute; inset:0; background:rgba(14,24,19,.62); }
+  .cta .wrap { position:relative; z-index:1; }
+  .cta h2 { font-size:40px; }
+  .cta p { font-size:21px; color:#E8EFEA; margin:0 0 26px; }
+  .cta .btns { justify-content:center; }
+  .url { display:inline-block; margin-top:6px; font-size:24px; font-weight:800; color:#fff; border:3px solid var(--green2); border-radius:999px; padding:8px 26px; text-decoration:none; }
+
+  footer { padding:30px 0 40px; color:var(--muted); font-size:15px; }
+  footer a { margin-right:16px; }
+
+  /* Dil seçici */
+  .lang { position:relative; margin-left:18px; }
+  .lang summary { list-style:none; cursor:pointer; color:#D9E8DF; font-size:15px; font-weight:700; border:1px solid rgba(255,255,255,.3); border-radius:999px; padding:5px 12px; white-space:nowrap; }
+  .lang summary::-webkit-details-marker { display:none; }
+  .lang[open] summary, .lang summary:hover { color:#fff; border-color:rgba(255,255,255,.6); }
+  .lang ul { position:absolute; right:0; top:calc(100% + 8px); margin:0; padding:6px; list-style:none; background:#fff; border-radius:12px; box-shadow:0 12px 32px rgba(0,0,0,.25); min-width:170px; }
+  .lang li a { display:block; margin:0; padding:8px 12px; border-radius:8px; color:var(--text); font-size:16px; text-decoration:none; }
+  .lang li a:hover { background:var(--tint); }
+  .lang li a[aria-current] { font-weight:800; color:var(--green); }
+  header details.lang { background:none; border:0; padding:0; margin-bottom:0; }
+  /* Henüz yalnız Türkiye'de duyurusu */
+  .avail { background:#FFF6DC; border-bottom:1px solid #EAD9A6; color:#5A4710; font-size:16px; }
+  .avail .wrap { padding-top:10px; padding-bottom:10px; }
+  .avail a { color:#5A4710; font-weight:700; }
+  .langs a { margin-right:12px; white-space:nowrap; }
+
+  /* Sağdan sola (Arapça) */
+  [dir="rtl"] body { font-family:"Segoe UI", Tahoma, "Noto Naskh Arabic", "Noto Sans Arabic", "Geeza Pro", Arial, sans-serif; }
+  [dir="rtl"] nav a { margin-left:0; margin-right:18px; }
+  [dir="rtl"] .lang { margin-left:0; margin-right:18px; }
+  [dir="rtl"] .lang ul { right:auto; left:0; }
+  [dir="rtl"] .story { border-left:1px solid var(--border); border-right:6px solid var(--gold); }
+  [dir="rtl"] .pills span { margin:0 0 8px 6px; }
+  [dir="rtl"] footer a, [dir="rtl"] .langs a { margin-right:0; margin-left:16px; }
+  [dir="rtl"] .eyebrow, [dir="rtl"] .side .tag { letter-spacing:0; text-transform:none; }
+
+  @media (max-width:860px) {
+    section { padding:48px 0; }
+    .hero .wrap, .film .wrap, .notify .wrap { grid-template-columns:1fr; gap:32px; }
+    .hero h1 { font-size:36px; }
+    .hero p { font-size:19px; }
+    .phone { width:min(260px, 80%); }
+    .split { grid-template-columns:1fr; }
+    .side { min-height:440px; }
+    .row { grid-template-columns:1fr; gap:6px; }
+    .row .arrow { transform:rotate(90deg); font-size:24px; }
+    .steps { grid-template-columns:1fr; }
+    .grid.six { grid-template-columns:1fr; }
+    h2 { font-size:28px; }
+    .cta { padding:80px 0; }
+    .cta h2 { font-size:30px; }
+    nav a.opt { display:none; }
+    nav a { margin-left:12px; }
+    .lang { margin-left:12px; }
+    .brand { font-size:19px; }
+    [dir="rtl"] nav a, [dir="rtl"] .lang { margin-left:0; margin-right:12px; }
+  }
+  @media (max-width:520px) {
+    nav a.opt2 { display:none; }
+    header .wrap { gap:8px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
+</style>
+</head>
+<body>
+<!-- Bu sayfa tools/site/build.py ile üretilir; metinler tools/site/i18n/*.json içinde. -->
+<header>
+  <div class="wrap">
+    <a class="brand" href="/en/"><img src="/icon.png" alt="">WeAreNear</a>
+    <nav><a class="opt" href="#video">Film</a><a class="opt" href="#nasil">How it works</a><a class="opt2" href="#kurulum">Setup</a><a href="/support/#en">Support</a><details class="lang"><summary aria-label="Language">🌐 EN</summary><ul><li><a href="/" hreflang="tr" lang="tr">Türkçe</a></li><li><a href="/en/" hreflang="en" lang="en" aria-current="page">English</a></li><li><a href="/fr/" hreflang="fr" lang="fr">Français</a></li><li><a href="/de/" hreflang="de" lang="de">Deutsch</a></li><li><a href="/it/" hreflang="it" lang="it">Italiano</a></li><li><a href="/ar/" hreflang="ar" lang="ar">العربية</a></li></ul></details></nav>
+  </div>
+</header>
+<div class="avail" role="note"><div class="wrap">WeAreNear is launching first in Turkey, and the app is in Turkish for now. Would you like it in your language or country? <a href="mailto:guvenlihatdestek@proton.me?subject=WeAreNear%20in%20my%20country">Let us know</a>.</div></div>
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">Family protection against phone scams</span>
+        <h1>Would your mother tell you if it happened to her?</h1>
+        <p>Scammers call our parents pretending to be prosecutors or police officers. They keep them on the line for hours, frighten them and tell them not to say a word to anyone. <strong>With WeAreNear, that call never rings, and you are told straight away.</strong></p>
+        <div class="btns">
+          <a class="btn primary" href="#video">▶ Watch the film</a>
+          <span class="btn soon" title="Coming soon to Google Play">Google Play · Coming soon</span>
+        </div>
+        <div class="pills"><span>Free</span><span>No ads</span><span>Never listens to calls</span><span>Data stays on the phone</span></div>
+      </div>
+      <div class="phone"><video src="/media/giris-dongu.mp4" poster="/media/giris-kapak.jpg" autoplay muted loop playsinline aria-label="Dramatisation: an older woman crying on the phone at a police station"></video></div>
+    </div>
+  </section>
+
+  <section class="film" id="video">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">Short film</span>
+        <h2>No one should end up in this chair.</h2>
+        <p class="lead">Every day, parents lose their savings to someone on the phone claiming to be a prosecutor or a police officer. Often the hardest part isn't the money but the shame: they don't know how to tell their children.</p>
+        <div class="story"><p>This app grew out of a family story. Scammers posing as police kept my mother on the phone for more than 40 minutes, and a bank employee stopped the transfer at the very last moment. Scammers work by keeping their victim on the line and creating panic. WeAreNear was designed precisely to stop that.</p></div>
+      </div>
+      <div class="filmbox">
+        <div class="player"><video id="film" src="/media/karakolda.mp4" poster="/media/karakolda-kapak.jpg" controls preload="none" playsinline aria-label="At the Police Station: WeAreNear short film, in Turkish with subtitles"></video></div>
+        <div class="versions" role="group" aria-label="Film version">
+          <button type="button" class="on" data-src="/media/karakolda.mp4" aria-pressed="true">Full film · 77 s</button>
+          <button type="button" data-src="/media/karakolda-30sn.mp4" aria-pressed="false">30 s</button>
+          <button type="button" data-src="/media/karakolda-15sn.mp4" aria-pressed="false">15 s</button>
+        </div>
+        <p class="vnote">In Turkish, with Turkish subtitles. Turn the sound on.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <span class="eyebrow">The same day, two endings</span>
+      <h2>The difference is whether the phone rings.</h2>
+      <p class="lead">Aunt Perihan's story can end in two ways.</p>
+      <div class="split">
+        <div class="side bad">
+          <img src="/media/karakol-genis.webp" alt="Dramatisation: an older woman sitting alone at a police station while a female officer brings her tea" loading="lazy">
+          <div><span class="tag">Without WeAreNear</span><h3>7:10 pm, the local police station.</h3><p>A scammer claiming to be a prosecutor kept her on the line for two hours. Now all she can think is: “How will I tell my children?”</p></div>
+        </div>
+        <div class="side good">
+          <img src="/media/mutfak.webp" alt="Dramatisation: a smiling older woman cooking lentil soup in a sunny kitchen, her phone on the counter" loading="lazy">
+          <div><span class="tag">With WeAreNear</span><h3>The same morning, in the kitchen.</h3><p>An unknown number called, and the phone never rang. Her son was told at once. In the evening, the whole family sits down to dinner.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="nasil" style="background:#fff;">
+    <div class="wrap">
+      <span class="eyebrow">How do scammers work?</span>
+      <h2>A safeguard for every step</h2>
+      <p class="lead">Phone scams always follow the same steps. WeAreNear breaks each one.</p>
+      <div class="tactics">
+        <div class="row"><div class="scam"><b>1. They frighten</b><p>They call as “the police, a prosecutor or the bank”: “Your son has had an accident”, “Your name has come up in an investigation.”</p></div><div class="arrow">→</div><div class="fix"><b>The call never gets through</b><p>Unknown and hidden numbers never make the phone ring.</p></div></div>
+        <div class="row"><div class="scam"><b>2. They keep you on the line</b><p>“Don't tell anyone, don't hang up.” They keep the person talking for minutes, even hours.</p></div><div class="arrow">→</div><div class="fix"><b>The call is ended</b><p>A call with an unknown number is ended automatically after a set time, and then a trusted contact is called.</p></div></div>
+        <div class="row"><div class="scam"><b>3. They ask for a call back</b><p>“If we get cut off, call me straight back.”</p></div><div class="arrow">→</div><div class="fix"><b>Call-backs are blocked</b><p>The number that was cut off can't be called for a while.</p></div></div>
+        <div class="row"><div class="scam"><b>4. They isolate</b><p>The family finds out last, when it's already too late.</p></div><div class="arrow">→</div><div class="fix"><b>The family knows at once</b><p>Blocked calls and ended calls are reported straight away by SMS or Telegram.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="notify">
+    <div class="wrap">
+      <div class="photo">
+        <img src="/media/serkan-ofis.webp" alt="Dramatisation: a man in his office reading a notification on his phone and looking relieved" loading="lazy">
+        <div class="sms"><small>SMS · WeAreNear</small>An unknown number (+XX XXX XXX XXXX) called. The call was blocked.</div>
+      </div>
+      <div>
+        <span class="eyebrow">The family is told at once</span>
+        <h2>You are the first to know what happens on your mother's phone.</h2>
+        <p class="lead">Every blocked call, every ended suspicious call, every change to the contacts and every call for help is sent to the people you choose, by SMS or Telegram, together with the caller's number.</p>
+        <p class="lead" style="margin-bottom:0">So even if your mother is too ashamed to tell you, you'll know.</p>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0;">
+    <div class="wrap">
+      <h2>What does it do?</h2>
+      <div class="grid six">
+        <div class="card"><span class="ico">🛡️</span><h3>Blocks unknown callers</h3><p>Numbers that aren't in the contacts, and hidden numbers, never make the phone ring. The family can switch this filter off.</p></div>
+        <div class="card"><span class="ico">⏱️</span><h3>Ends long calls</h3><p>A call with an unknown number ends automatically after a set time, and then a trusted contact is called.</p></div>
+        <div class="card"><span class="ico">🔁</span><h3>Blocks call-backs</h3><p>Against the “call me straight back if we get cut off” trick, the number that was cut off can't be called for a while.</p></div>
+        <div class="card"><span class="ico">👨‍👩‍👧</span><h3>Keeps the family informed</h3><p>Blocked and ended calls are reported the way the family chooses: SMS or Telegram.</p></div>
+        <div class="card"><span class="ico">❤️</span><h3>Help button</h3><p>Holding the button on the home screen for 3 seconds calls trusted contacts one by one and alerts them.</p></div>
+        <div class="card"><span class="ico">👵</span><h3>Designed for older eyes</h3><p>Large text, large buttons, calm colours. Red is used only for suspicious calls.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="trust">
+    <div class="wrap">
+      <span class="eyebrow" style="color:#8FD3AC;">Why you can trust it</span>
+      <h2>It protects, but it doesn't spy.</h2>
+      <p class="lead">A safety app has to be trustworthy itself.</p>
+      <div class="grid">
+        <div class="card"><span class="ico">🎙️</span><h3>Never listens to calls</h3><p>The app has no microphone permission. Calls are never listened to or recorded.</p></div>
+        <div class="card"><span class="ico">📱</span><h3>No servers</h3><p>Contacts and call logs stay on the phone. They never reach us.</p></div>
+        <div class="card"><span class="ico">🚫</span><h3>No ads</h3><p>No ads are shown and no data is sold.</p></div>
+        <div class="card"><span class="ico">🏠</span><h3>Born from a family story</h3><p>Built by a family who went through it, so that others don't have to.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="kurulum">
+    <div class="wrap">
+      <span class="eyebrow">Easy to set up</span>
+      <h2>How to set it up</h2>
+      <p class="lead">Usually a family member sets it up together with their mother or father, on the parent's phone.</p>
+      <div class="steps">
+        <div class="step"><p><b>Download.</b> Install WeAreNear from Google Play on your loved one's phone.</p></div>
+        <div class="step"><p><b>Make it the default phone app.</b> Add trusted contacts and your own number.</p></div>
+        <div class="step"><p><b>Choose how to be notified.</b> SMS or Telegram. Lock the settings with a PIN, and that's it.</p></div>
+      </div>
+      <p class="note">On first launch, the protected person sees a screen explaining what the app does and agrees to it. After setup, the phone is used just as before.</p>
+    </div>
+  </section>
+
+  <section style="padding-top:0;">
+    <div class="wrap">
+      <h2>Frequently asked questions</h2>
+      <details><summary>Will calls from people my mother knows be affected?</summary><p>No. People in the contacts call as usual.</p></details>
+      <details><summary>What if her bank, the hospital or a delivery company calls?</summary><p>The family can add these numbers to the contacts or switch off the unknown-number filter for a while. Because every blocked call is reported to you, you'll know right away if an important call was missed.</p></details>
+      <details><summary>Does it need the internet?</summary><p>Not for protection. Alerts can be sent by SMS; Telegram needs an internet connection.</p></details>
+      <details><summary>Is it free?</summary><p>Yes, it's free and has no ads.</p></details>
+      <details><summary>Does it work on iPhone?</summary><p>For now, it works on Android phones only.</p></details>
+      <details><summary>Can someone else change the settings?</summary><p>The settings are locked with a PIN. If WeAreNear stops being the default phone app, the family is notified.</p></details>
+    </div>
+  </section>
+
+  <section class="cta">
+    <img src="/media/sofra.webp" alt="">
+    <div class="wrap">
+      <h2>Call your mother tonight.</h2>
+      <p>Set up WeAreNear on her phone together. Don't let your loved ones face scammers alone.</p>
+      <div class="btns"><span class="btn soon" style="color:#fff;">Google Play · Coming soon</span></div>
+      <a class="url" href="https://www.wearenear.app" dir="ltr">www.wearenear.app</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a href="/privacy/#en">Privacy policy</a><a href="/support/#en">Support</a><br>
+    <span class="langs"><a href="/" hreflang="tr" lang="tr">Türkçe</a> <a href="/en/" hreflang="en" lang="en">English</a> <a href="/fr/" hreflang="fr" lang="fr">Français</a> <a href="/de/" hreflang="de" lang="de">Deutsch</a> <a href="/it/" hreflang="it" lang="it">Italiano</a> <a href="/ar/" hreflang="ar" lang="ar">العربية</a></span><br>
+    © 2026 WeAreNear · <a href="mailto:guvenlihatdestek@proton.me" dir="ltr">guvenlihatdestek@proton.me</a><br>
+    <small>The film and images on this site are AI-generated dramatisations.</small>
+  </div>
+</footer>
+<script>
+(function(){var v=document.getElementById('film');if(!v)return;var bs=document.querySelectorAll('.versions button');
+bs.forEach(function(b){b.addEventListener('click',function(){if(b.classList.contains('on'))return;
+bs.forEach(function(x){x.classList.remove('on');x.setAttribute('aria-pressed','false');});b.classList.add('on');b.setAttribute('aria-pressed','true');
+v.pause();v.src=b.dataset.src;v.load();var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});});});})();
+document.addEventListener('click',function(e){var d=document.querySelector('details.lang[open]');if(d&&!d.contains(e.target))d.removeAttribute('open');});
+</script>
+</body>
+</html>
