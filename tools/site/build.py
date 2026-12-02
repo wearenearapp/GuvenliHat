@@ -40,7 +40,7 @@ for c in ORDER:
         v["film2_src"] = "/media/sirabizde-30sn.mp4"
         btn = lambda src, lab, on: (f'<button type="button"{" class=\"on\"" if on else ""} data-src="{src}" aria-pressed="{"true" if on else "false"}">{lab}</button>')
         v["film2_versions"] = (f'<div class="versions" role="group" aria-label="{t["versions_aria"]}">'
-                               + btn("/media/sirabizde-30sn.mp4", t["v_30"], True) + btn("/media/sirabizde.mp4", "Tam film · 62 sn", False)
+                               + btn("/media/sirabizde-30sn.mp4", t["v_30"], True) + btn("/media/sirabizde.mp4", "Tam film · 63 sn", False)
                                + btn("/media/sirabizde-15sn.mp4", t["v_15"], False) + "</div>")
     else:              # diğer diller: seslendirmesiz, altyazılı 30 sn
         v["film2_src"] = f"/media/sirabizde-30sn{sfx}.mp4"
