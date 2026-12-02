@@ -35,6 +35,16 @@ for c in ORDER:
     sfx = "" if c == DEFAULT else f"-{c}"
     v["film_full"], v["film_30"], v["film_15"] = f"/media/karakolda{sfx}.mp4", f"/media/karakolda-30sn{sfx}.mp4", f"/media/karakolda-15sn{sfx}.mp4"
     v["film_poster"] = f"/media/karakolda-kapak{sfx}.jpg"
+    v["film2_poster"] = f"/media/sirabizde-kapak{sfx}.jpg"
+    if c == DEFAULT:   # Türkçe: sesli 30 sn (önerilen), tam film ve 15 sn
+        v["film2_src"] = "/media/sirabizde-30sn.mp4"
+        btn = lambda src, lab, on: (f'<button type="button"{" class=\"on\"" if on else ""} data-src="{src}" aria-pressed="{"true" if on else "false"}">{lab}</button>')
+        v["film2_versions"] = (f'<div class="versions" role="group" aria-label="{t["versions_aria"]}">'
+                               + btn("/media/sirabizde-30sn.mp4", t["v_30"], True) + btn("/media/sirabizde.mp4", "Tam film · 62 sn", False)
+                               + btn("/media/sirabizde-15sn.mp4", t["v_15"], False) + "</div>")
+    else:              # diğer diller: seslendirmesiz, altyazılı 30 sn
+        v["film2_src"] = f"/media/sirabizde-30sn{sfx}.mp4"
+        v["film2_versions"] = ""
     v["privacy_url"] = "/privacy/" if c == DEFAULT else "/privacy/#en"
     v["support_url"] = "/support/" if c == DEFAULT else "/support/#en"
     v["hreflang"] = "\n".join(

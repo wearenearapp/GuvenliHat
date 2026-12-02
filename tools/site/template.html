@@ -82,6 +82,21 @@
     </div>
   </section>
 
+  <section class="film film2" id="sira-bizde">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">{{film2_eyebrow}}</span>
+        <h2>{{film2_h2}}</h2>
+        <p class="lead">{{film2_lead}}</p>
+      </div>
+      <div class="filmbox">
+        <div class="player"><video src="{{film2_src}}" poster="{{film2_poster}}" controls preload="none" playsinline aria-label="{{film2_aria}}"></video></div>
+        {{film2_versions}}
+        <p class="vnote">{{vnote}}</p>
+      </div>
+    </div>
+  </section>
+
   <section>
     <div class="wrap">
       <span class="eyebrow">{{split_eyebrow}}</span>
@@ -203,10 +218,10 @@
   </div>
 </footer>
 <script>
-(function(){var v=document.getElementById('film');if(!v)return;var bs=document.querySelectorAll('.versions button');
+document.querySelectorAll('.filmbox').forEach(function(box){var v=box.querySelector('video');var bs=box.querySelectorAll('.versions button');
 bs.forEach(function(b){b.addEventListener('click',function(){if(b.classList.contains('on'))return;
 bs.forEach(function(x){x.classList.remove('on');x.setAttribute('aria-pressed','false');});b.classList.add('on');b.setAttribute('aria-pressed','true');
-v.pause();v.src=b.dataset.src;v.load();var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});});});})();
+v.pause();v.src=b.dataset.src;v.load();var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});});});});
 document.querySelectorAll('details.lang a, .langs a').forEach(function(a){a.addEventListener('click',function(){try{localStorage.setItem('wan-lang',a.getAttribute('hreflang'));}catch(e){}});});
 document.addEventListener('click',function(e){var d=document.querySelector('details.lang[open]');if(d&&!d.contains(e.target))d.removeAttribute('open');});
 </script>

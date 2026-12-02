@@ -81,6 +81,7 @@
   .phone video { width:100%; height:100%; object-fit:cover; border-radius:30px; }
 
   /* Video */
+  .film2 { background:#EFE9DD; }
   .film .wrap { display:grid; grid-template-columns:.9fr 1.1fr; gap:48px; align-items:center; }
   .player { width:min(380px, 100%); justify-self:center; border-radius:22px; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,.25); background:#000; }
   .player video { width:100%; aspect-ratio:9/16; }
@@ -263,6 +264,21 @@
     </div>
   </section>
 
+  <section class="film film2" id="sira-bizde">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">İkinci film</span>
+        <h2>Şimdi sıra bizde.</h2>
+        <p class="lead">Yıllarca onlar bizi korudu. Bugün onları korkutmaya bir telefon yetiyor. Rolleri değişen bir annenin ve oğlunun hikâyesi.</p>
+      </div>
+      <div class="filmbox">
+        <div class="player"><video src="/media/sirabizde-30sn.mp4" poster="/media/sirabizde-kapak.jpg" controls preload="none" playsinline aria-label="Sıra Bizde: WeAreNear tanıtım filmi, sesli ve altyazılı"></video></div>
+        <div class="versions" role="group" aria-label="Film sürümü"><button type="button" class="on" data-src="/media/sirabizde-30sn.mp4" aria-pressed="true">30 sn</button><button type="button" data-src="/media/sirabizde.mp4" aria-pressed="false">Tam film · 62 sn</button><button type="button" data-src="/media/sirabizde-15sn.mp4" aria-pressed="false">15 sn</button></div>
+        <p class="vnote">Sesli ve altyazılı. Sesi açarak izleyin.</p>
+      </div>
+    </div>
+  </section>
+
   <section>
     <div class="wrap">
       <span class="eyebrow">Aynı gün, iki ihtimal</span>
@@ -384,10 +400,10 @@
   </div>
 </footer>
 <script>
-(function(){var v=document.getElementById('film');if(!v)return;var bs=document.querySelectorAll('.versions button');
+document.querySelectorAll('.filmbox').forEach(function(box){var v=box.querySelector('video');var bs=box.querySelectorAll('.versions button');
 bs.forEach(function(b){b.addEventListener('click',function(){if(b.classList.contains('on'))return;
 bs.forEach(function(x){x.classList.remove('on');x.setAttribute('aria-pressed','false');});b.classList.add('on');b.setAttribute('aria-pressed','true');
-v.pause();v.src=b.dataset.src;v.load();var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});});});})();
+v.pause();v.src=b.dataset.src;v.load();var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});});});});
 document.querySelectorAll('details.lang a, .langs a').forEach(function(a){a.addEventListener('click',function(){try{localStorage.setItem('wan-lang',a.getAttribute('hreflang'));}catch(e){}});});
 document.addEventListener('click',function(e){var d=document.querySelector('details.lang[open]');if(d&&!d.contains(e.target))d.removeAttribute('open');});
 </script>
