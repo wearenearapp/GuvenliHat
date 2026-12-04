@@ -43,6 +43,13 @@ for c in ORDER:
                            + btn(f"/media/sirabizde-30sn{sfx}.mp4", t["v_30"], True)
                            + btn(f"/media/sirabizde{sfx}.mp4", re.sub(r"\d+", "63", t["v_full"]), False)
                            + btn(f"/media/sirabizde-15sn{sfx}.mp4", t["v_15"], False) + "</div>")
+    # Dolandırıcının Kötü Günü: 30 sn (önerilen), tam film ve 15 sn
+    v["film3_poster"] = f"/media/kotugun-kapak{sfx}.jpg"
+    v["film3_src"] = f"/media/kotugun-30sn{sfx}.mp4"
+    v["film3_versions"] = (f'<div class="versions" role="group" aria-label="{t["versions_aria"]}">'
+                           + btn(f"/media/kotugun-30sn{sfx}.mp4", t["v_30"], True)
+                           + btn(f"/media/kotugun{sfx}.mp4", re.sub(r"\d+", "39", t["v_full"]), False)
+                           + btn(f"/media/kotugun-15sn{sfx}.mp4", t["v_15"], False) + "</div>")
     v["privacy_url"] = "/privacy/" if c == DEFAULT else "/privacy/#en"
     v["support_url"] = "/support/" if c == DEFAULT else "/support/#en"
     v["hreflang"] = "\n".join(
