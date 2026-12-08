@@ -3,6 +3,7 @@ package com.guvenlihat
 import android.Manifest
 import android.app.Activity
 import android.os.Bundle
+import android.net.Uri
 import android.provider.CallLog
 import android.widget.LinearLayout
 import java.text.SimpleDateFormat
@@ -18,6 +19,14 @@ import java.util.Locale
 class RecentsActivity : Activity() {
 
     private lateinit var list: LinearLayout
+
+    /** Her yüklemeye bir numara: eski (yavaş) yükleme yenisinin üstüne yazmasın. */
+    private var loadGen = 0
+
+    private class Row(
+        val number: String, val title: String, val type: Int, val time: Long,
+        val known: Boolean, val photo: Uri?,
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,12 +47,24 @@ class RecentsActivity : Activity() {
         super.onResume()
         // Liste görüldü: cevapsız sayısını ve simgedeki rozeti sıfırla
         MissedCalls.clear(this)
-        list.removeAllViews()
         if (!PhoneUtils.has(this, Manifest.permission.READ_CALL_LOG)) {
+            list.removeAllViews()
             list.addView(Ui.label(this, "Arama geçmişi izni yok. Ailenizden ayarları yapmasını isteyin.", 22f, Ui.RED))
             return
         }
-        fill()
+        // Arama kaydı ve rehber sorguları yavaş telefonlarda birkaç saniye sürebiliyor.
+        // Ekran hemen açılsın diye liste arka planda hazırlanır.
+        // İlk açılışta "Yükleniyor…" görünür; geri dönüşlerde eski liste yenisi gelene kadar kalır.
+        if (list.childCount == 0) list.addView(Ui.label(this, "Yükleniyor…", 22f, Ui.SECONDARY))
+        val gen = ++loadGen
+        val app = applicationContext
+        Thread {
+            val rows = load(app)
+            runOnUiThread {
+                if (gen != loadGen || isFinishing || isDestroyed) return@runOnUiThread
+                show(rows)
+            }
+        }.start()
     }
 
     private fun whenText(time: Long): String {
@@ -60,63 +81,74 @@ class RecentsActivity : Activity() {
         }
     }
 
-    private fun fill() {
-        var count = 0
-        val prefs = Prefs(this)
+    /** Arka planda: arama kaydını okur, her numara için rehberi bir kez sorar. */
+    private fun load(ctx: android.content.Context): List<Row> {
+        val rows = ArrayList<Row>()
+        val prefs = Prefs(ctx)
+        val cache = HashMap<String, Triple<String?, Boolean, Uri?>>()
         try {
-            contentResolver.query(
+            ctx.contentResolver.query(
                 CallLog.Calls.CONTENT_URI,
                 arrayOf(CallLog.Calls.NUMBER, CallLog.Calls.CACHED_NAME, CallLog.Calls.TYPE, CallLog.Calls.DATE),
                 null, null, CallLog.Calls.DATE + " DESC",
             )?.use { c ->
-                while (c.moveToNext() && count < 60) {
+                while (c.moveToNext() && rows.size < 60) {
                     val number = c.getString(0) ?: ""
                     val type = c.getInt(2)
                     if (type == CallLog.Calls.BLOCKED_TYPE) continue
                     // İsimsiz kayıtlarda isim alanı numaranın kendisi olabilir: harf yoksa isim sayma
-                    val name = c.getString(1)?.takeIf { n -> n.any { it.isLetter() } }
-                        ?: PhoneUtils.contactName(this, number)
-                        ?: PhoneUtils.safeName(prefs, number)
-                    val known = name != null || PhoneUtils.isKnown(this, number) == true
+                    val cached = c.getString(1)?.takeIf { n -> n.any { it.isLetter() } }
+                    val info = cache.getOrPut(PhoneUtils.key(number).ifEmpty { number }) {
+                        val name = PhoneUtils.contactName(ctx, number) ?: PhoneUtils.safeName(prefs, number)
+                        val known = name != null || PhoneUtils.isKnown(ctx, number) == true
+                        Triple(name, known, if (known) PhoneUtils.photoUri(ctx, number) else null)
+                    }
+                    val name = cached ?: info.first
+                    val known = cached != null || info.second
                     if (type == CallLog.Calls.REJECTED_TYPE && !known) continue
-
-                    val typeText = when (type) {
-                        CallLog.Calls.INCOMING_TYPE -> "↙ Gelen"
-                        CallLog.Calls.OUTGOING_TYPE -> "↗ Giden"
-                        CallLog.Calls.MISSED_TYPE -> "✕ Cevapsız"
-                        CallLog.Calls.REJECTED_TYPE -> "✕ Reddedildi"
-                        else -> ""
-                    }
-                    val title = name ?: number.ifBlank { "Gizli Numara" }
-                    val time = whenText(c.getLong(3))
-                    val onClick = { if (number.isNotBlank()) CallFlow.start(this, number) }
-
-                    val item = if (!known) {
-                        // Şüpheli: kırmızı zemin ve uyarı
-                        Ui.listItem(
-                            this,
-                            Ui.avatar(this, "?", null, 52, Ui.RED_TINT, Ui.RED).also {
-                                (it as? android.widget.TextView)?.text = "!"
-                            },
-                            title, "⚠ Rehberde Yok · $typeText · $time",
-                            titleColor = Ui.RED_DARK, subColor = Ui.RED,
-                            fill = Ui.RED_TINT, stroke = Ui.RED, strokeDp = 2, onClick = onClick,
-                        )
-                    } else {
-                        val missed = type == CallLog.Calls.MISSED_TYPE
-                        Ui.listItem(
-                            this,
-                            Ui.avatar(this, title, PhoneUtils.photoUri(this, number), 52, Ui.BLUE_TINT, Ui.BLUE_DARK),
-                            title, "$typeText · $time",
-                            subColor = if (missed) Ui.ORANGE else Ui.SECONDARY, onClick = onClick,
-                        )
-                    }
-                    list.addView(item)
-                    count++
+                    rows.add(Row(number, name ?: number.ifBlank { "Gizli Numara" }, type, c.getLong(3), known, info.third))
                 }
             }
         } catch (e: Exception) {
         }
-        if (count == 0) list.addView(Ui.label(this, "Kayıt yok.", 22f, Ui.SECONDARY))
+        return rows
+    }
+
+    private fun show(rows: List<Row>) {
+        list.removeAllViews()
+        for (r in rows) {
+            val typeText = when (r.type) {
+                CallLog.Calls.INCOMING_TYPE -> "↙ Gelen"
+                CallLog.Calls.OUTGOING_TYPE -> "↗ Giden"
+                CallLog.Calls.MISSED_TYPE -> "✕ Cevapsız"
+                CallLog.Calls.REJECTED_TYPE -> "✕ Reddedildi"
+                else -> ""
+            }
+            val time = whenText(r.time)
+            val number = r.number
+            val onClick = { if (number.isNotBlank()) CallFlow.start(this, number) }
+            val item = if (!r.known) {
+                // Şüpheli: kırmızı zemin ve uyarı
+                Ui.listItem(
+                    this,
+                    Ui.avatar(this, "?", null, 52, Ui.RED_TINT, Ui.RED).also {
+                        (it as? android.widget.TextView)?.text = "!"
+                    },
+                    r.title, "⚠ Rehberde Yok · $typeText · $time",
+                    titleColor = Ui.RED_DARK, subColor = Ui.RED,
+                    fill = Ui.RED_TINT, stroke = Ui.RED, strokeDp = 2, onClick = onClick,
+                )
+            } else {
+                val missed = r.type == CallLog.Calls.MISSED_TYPE
+                Ui.listItem(
+                    this,
+                    Ui.avatar(this, r.title, r.photo, 52, Ui.BLUE_TINT, Ui.BLUE_DARK),
+                    r.title, "$typeText · $time",
+                    subColor = if (missed) Ui.ORANGE else Ui.SECONDARY, onClick = onClick,
+                )
+            }
+            list.addView(item)
+        }
+        if (rows.isEmpty()) list.addView(Ui.label(this, "Kayıt yok.", 22f, Ui.SECONDARY))
     }
 }
