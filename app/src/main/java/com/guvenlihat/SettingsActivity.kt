@@ -414,7 +414,7 @@ class SettingsActivity : Activity() {
         note("İsteğe bağlıdır. Açmadan önce korunan kişiye anlatın ve onayını alın.")
 
         root.addView(Ui.label(this, "Hareketsizlik uyarısı", 20f, bold = true))
-        note("Telefon bu süre boyunca hiç kullanılmazsa (ekran açılmazsa, arama yapılmazsa) güvenli kişilere son konum ve pil bilgisiyle haber gider. Uyku saatleri sayılmaz, gece kimse uyandırılmaz.")
+        note("Telefon bu süre boyunca hiç kullanılmazsa (ekran açılmazsa, arama yapılmazsa) önce telefonda sesli \"İyi misiniz?\" diye sorulur; cevap gelmezse güvenli kişilere son konum ve pil bilgisiyle haber gider. Uyku saatleri sayılmaz, gece kimse uyandırılmaz.")
         choice(
             listOf(0 to "Kapalı", 1 to "1 saat (sadece deneme için)", 6 to "6 saat", 12 to "12 saat", 24 to "24 saat"),
             prefs.inactivityHours,
@@ -433,6 +433,32 @@ class SettingsActivity : Activity() {
                     prefs.sleepStart = st
                     prefs.sleepEnd = en
                     build()
+                }
+            }
+            root.addView(Ui.label(this, "Önce \"İyi misiniz?\" diye sor", 18f, bold = true))
+            @Suppress("DEPRECATION")
+            val ask = Switch(this)
+            ask.text = "Aileye haber vermeden önce telefonda sesli sor (önerilir)"
+            ask.textSize = 20f
+            ask.isChecked = prefs.checkInEnabled
+            ask.setOnCheckedChangeListener { _, checked ->
+                prefs.checkInEnabled = checked
+                root.post { build() }
+            }
+            root.addView(ask)
+            if (prefs.checkInEnabled) {
+                note("Telefon 60 saniye çalar, ekranda büyük \"İyi misiniz?\" sorusu ve yeşil \"İYİYİM\" düğmesi çıkar, soru sesli de okunur. Cevap yoksa 5 dakika arayla 3 kez sorulur (yaklaşık 12 dakika); hâlâ cevap yoksa aileye haber gider. Telefon sessizdeyken de alarm sesiyle çalar.")
+                choice(listOf(0 to "Alarm sesiyle çalsın", 1 to "Zil sesiyle çalsın"), prefs.checkInSound) {
+                    prefs.checkInSound = it
+                }
+                smallButton("Şimdi dene (kimseye mesaj gitmez)", Ui.GREEN) { CheckIn.test(this) }
+                if (!CareMonitor.hasLocationPermission(this)) {
+                    note("Mesaja konum eklenebilmesi için konum izni gerekir.")
+                    smallButton("Konum izni ver") {
+                        requestPermissions(
+                            arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), RC_PERMS,
+                        )
+                    }
                 }
             }
             statusRow("Telefon kullanımını görme izni", CareMonitor.hasUsageAccess(this), "İzin ver (Kullanım erişimi)") {

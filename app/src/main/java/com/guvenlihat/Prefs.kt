@@ -134,6 +134,52 @@ class Prefs(context: Context) {
         get() = sp.getLong("last_activity_at", 0L)
         set(value) = sp.edit().putLong("last_activity_at", value).apply()
 
+    /** Hareketsizlikte önce telefonda sesli "İyi misiniz?" sorulsun mu (varsayılan: evet). */
+    var checkInEnabled: Boolean
+        get() = sp.getBoolean("checkin_enabled", true)
+        set(value) = sp.edit().putBoolean("checkin_enabled", value).apply()
+
+    /** "İyi misiniz?" sesi: 0 = alarm sesi, 1 = zil sesi */
+    var checkInSound: Int
+        get() = sp.getInt("checkin_sound", 0)
+        set(value) = sp.edit().putInt("checkin_sound", value).apply()
+
+    /** 0: kontrol yok; 1..3: kaçıncı deneme */
+    var checkInStage: Int
+        get() = sp.getInt("checkin_stage", 0)
+        set(value) = sp.edit().putInt("checkin_stage", value).commit().let { }
+
+    var checkInStartedAt: Long
+        get() = sp.getLong("checkin_started_at", 0L)
+        set(value) = sp.edit().putLong("checkin_started_at", value).apply()
+
+    var checkInAlertText: String?
+        get() = sp.getString("checkin_alert_text", null)
+        set(value) = sp.edit().putString("checkin_alert_text", value).apply()
+
+    /** Kontrol ekranı açıkken (uygulama ön plandayken) alınan konum: arka plan izni yoksa yedek. */
+    fun setCheckInLocation(loc: android.location.Location) {
+        sp.edit()
+            .putString("checkin_loc", "${loc.latitude},${loc.longitude},${loc.time},${if (loc.hasAccuracy()) loc.accuracy else -1f}")
+            .apply()
+    }
+
+    fun checkInLocation(): android.location.Location? {
+        val parts = sp.getString("checkin_loc", null)?.split(",") ?: return null
+        if (parts.size < 4) return null
+        return try {
+            android.location.Location("checkin").apply {
+                latitude = parts[0].toDouble()
+                longitude = parts[1].toDouble()
+                time = parts[2].toLong()
+                val acc = parts[3].toFloat()
+                if (acc >= 0f) accuracy = acc
+            }
+        } catch (e: Exception) {
+            null
+        }
+    }
+
     /** Telefonun kullanıcı dokunmadan uyandığı anlar (gelen arama, kendi bildirimlerimiz). */
     @Synchronized
     fun addSystemWake(time: Long) {

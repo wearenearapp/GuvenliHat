@@ -108,8 +108,15 @@ object CareMonitor {
         prefs.lastTickAt = now
         checkBattery(ctx, prefs)
 
-        val inactivityAlert = checkInactivity(ctx, prefs, now)
+        var inactivityAlert = checkInactivity(ctx, prefs, now)
         val locationDue = isLocationDue(prefs, now)
+
+        // Önce telefonda sesli "İyi misiniz?" sor; aileye ancak 3 kez cevapsız kalırsa haber gider (CheckIn)
+        if (inactivityAlert != null && prefs.checkInEnabled) {
+            prefs.inactivityAlerted = false // aileye henüz bir şey gitmedi: "tekrar kullanılıyor" mesajı da gitmesin
+            CheckIn.start(ctx, inactivityAlert)
+            inactivityAlert = null
+        }
 
         if (inactivityAlert == null && !locationDue) {
             done()
@@ -172,6 +179,7 @@ object CareMonitor {
             Notifier.send(ctx, "📱 Telefon yeniden açıldı.$lastText ${batteryText(ctx)}".trim())
         }
         schedule(ctx)
+        CheckIn.onBoot(ctx)
     }
 
     // ---------------- Hareketsizlik ----------------
@@ -215,6 +223,8 @@ object CareMonitor {
                 while (events != null && events.hasNextEvent()) {
                     events.getNextEvent(e)
                     if (!isUserEvent(e.eventType)) continue
+                    // Kendi açtığımız "İyi misiniz?" ekranı kullanım sayılmaz
+                    if (e.packageName == ctx.packageName && e.className?.endsWith("CheckInActivity") == true) continue
                     // Sadece ekranın yanması, gelen arama ya da kendi bildirimimiz yüzünden olduysa sayma
                     if (isScreenOnOnly(e.eventType) && wakes.any { e.timeStamp - it in -5_000L..120_000L }) continue
                     last = maxOf(last, e.timeStamp)

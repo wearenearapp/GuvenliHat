@@ -1,0 +1,260 @@
+package com.guvenlihat
+
+import android.app.Activity
+import android.content.Context
+import android.graphics.Typeface
+import android.media.AudioAttributes
+import android.media.AudioManager
+import android.media.MediaPlayer
+import android.media.RingtoneManager
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import android.view.Gravity
+import android.view.View
+import android.view.WindowManager
+import android.widget.LinearLayout
+import java.lang.ref.WeakReference
+import java.util.Locale
+
+/**
+ * Kilit ekranının üstünde açılan "İyi misiniz?" ekranı.
+ * 60 saniye boyunca sırayla: seçilen ton (~6 sn) → sesli soru → ton → ...
+ * Alarm ses kanalından çalar (telefon sessizdeyken de duyulsun); alarm sesi çok kısıksa
+ * geçici olarak açılır, ekran kapanınca eski seviyesine döner.
+ */
+class CheckInActivity : Activity(), TextToSpeech.OnInitListener {
+
+    companion object {
+        const val EXTRA_ATTEMPT = "attempt"
+        const val EXTRA_TEST = "test"
+        private const val TONE_MS = 6_000L
+        private const val QUESTION = "İyi misiniz? İyiyseniz, yeşil İyiyim düğmesine basın."
+
+        private val open = mutableListOf<WeakReference<CheckInActivity>>()
+
+        fun closeAll() {
+            Handler(Looper.getMainLooper()).post {
+                open.mapNotNull { it.get() }.forEach { it.stopAll(); it.finish() }
+                open.clear()
+            }
+        }
+    }
+
+    private val handler = Handler(Looper.getMainLooper())
+    private var player: MediaPlayer? = null
+    private var tts: TextToSpeech? = null
+    private var ttsReady = false
+    private var stopped = false
+    private var test = false
+    private var oldAlarmVolume = -1
+
+    @Suppress("DEPRECATION")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        open.add(WeakReference(this))
+        if (Build.VERSION.SDK_INT >= 27) {
+            setShowWhenLocked(true)
+            setTurnScreenOn(true)
+        } else {
+            window.addFlags(
+                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON,
+            )
+        }
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        test = intent.getBooleanExtra(EXTRA_TEST, false)
+        val attempt = intent.getIntExtra(EXTRA_ATTEMPT, 1)
+
+        val root = Ui.column(this, 24)
+        root.setBackgroundColor(Ui.BG)
+        root.gravity = Gravity.CENTER_HORIZONTAL
+
+        root.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
+        val q = Ui.label(this, "İyi misiniz?", 52f, Ui.TEXT, bold = true)
+        q.gravity = Gravity.CENTER
+        root.addView(q, matchWidth())
+        val sub = Ui.label(
+            this,
+            if (test) "Bu bir denemedir. Kimseye mesaj gönderilmez."
+            else "Telefonunuz uzun süredir kullanılmadı. İyiyseniz aşağıdaki yeşil düğmeye basın.",
+            24f, Ui.SECONDARY,
+        )
+        sub.gravity = Gravity.CENTER
+        root.addView(sub, matchWidth())
+        if (!test && attempt > 1) {
+            val note = Ui.label(this, "$attempt. kez soruluyor", 20f, Ui.AMBER, bold = true)
+            note.gravity = Gravity.CENTER
+            root.addView(note, matchWidth())
+        }
+        root.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
+
+        val ok = Ui.button(this, "İYİYİM", Ui.GREEN, 44f) {
+            stopAll()
+            if (!test) CheckIn.confirmOk(applicationContext)
+            finish()
+        }
+        ok.setTypeface(ok.typeface, Typeface.BOLD)
+        ok.minHeight = Ui.dp(this, 180)
+        root.addView(ok)
+
+        val hint = Ui.label(
+            this,
+            if (test) "" else "Cevap verilmezse ${CheckIn.GAP_MS / 60_000} dakika sonra yeniden sorulur; " +
+                "${CheckIn.ATTEMPTS} kez cevapsız kalırsa yakınlarınıza haber gider.",
+            18f, Ui.SECONDARY,
+        )
+        hint.gravity = Gravity.CENTER
+        root.addView(hint, matchWidth())
+
+        setContentView(root)
+        Ui.edgeToEdge(this, root, light = true)
+
+        // Uygulama şu an ön planda: konumu şimdi al (arka plan konum izni olmasa da çalışır)
+        if (!test) {
+            val app = applicationContext
+            CareMonitor.getLocation(app) { loc -> if (loc != null) Prefs(app).setCheckInLocation(loc) }
+        }
+
+        raiseAlarmVolume()
+        vibrate()
+        tts = TextToSpeech(applicationContext, this)
+        playTone()
+        handler.postDelayed({ timeUp() }, CheckIn.RING_MS)
+    }
+
+    override fun onInit(status: Int) {
+        val engine = tts ?: return
+        if (status != TextToSpeech.SUCCESS) return
+        val r = engine.setLanguage(Locale("tr", "TR"))
+        ttsReady = r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED
+        engine.setAudioAttributes(alarmAttrs(AudioAttributes.CONTENT_TYPE_SPEECH))
+        engine.setSpeechRate(0.85f)
+        engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(id: String?) {}
+            override fun onDone(id: String?) {
+                handler.post { if (!stopped) playTone() }
+            }
+
+            @Deprecated("Deprecated in Java")
+            override fun onError(id: String?) {
+                handler.post { if (!stopped) playTone() }
+            }
+        })
+    }
+
+    private fun alarmAttrs(content: Int) = AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_ALARM)
+        .setContentType(content)
+        .build()
+
+    private fun playTone() {
+        if (stopped) return
+        releasePlayer()
+        val type = if (Prefs(this).checkInSound == 1) RingtoneManager.TYPE_RINGTONE else RingtoneManager.TYPE_ALARM
+        val uri = RingtoneManager.getActualDefaultRingtoneUri(this, type)
+            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
+            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+        try {
+            val mp = MediaPlayer()
+            mp.setAudioAttributes(alarmAttrs(AudioAttributes.CONTENT_TYPE_SONIFICATION))
+            mp.setDataSource(this, uri)
+            mp.isLooping = true
+            mp.prepare()
+            mp.start()
+            player = mp
+        } catch (e: Exception) {
+            player = null
+        }
+        handler.postDelayed({ speak() }, TONE_MS)
+    }
+
+    private fun speak() {
+        if (stopped) return
+        releasePlayer()
+        val engine = tts
+        if (ttsReady && engine != null) {
+            engine.speak(QUESTION, TextToSpeech.QUEUE_FLUSH, null, "checkin")
+        } else {
+            // Türkçe ses yoksa sadece ton: kısa ara verip tekrar çal
+            handler.postDelayed({ playTone() }, 1_500L)
+        }
+    }
+
+    private fun timeUp() {
+        stopAll()
+        finish()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun vibrate() {
+        val v = getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator ?: return
+        val pattern = longArrayOf(0, 800, 600)
+        try {
+            if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createWaveform(pattern, 0)) else v.vibrate(pattern, 0)
+        } catch (e: Exception) {
+        }
+    }
+
+    private fun raiseAlarmVolume() {
+        val am = getSystemService(AudioManager::class.java) ?: return
+        try {
+            val max = am.getStreamMaxVolume(AudioManager.STREAM_ALARM)
+            val cur = am.getStreamVolume(AudioManager.STREAM_ALARM)
+            val target = (max * 0.85f).toInt().coerceAtLeast(1)
+            if (cur < target) {
+                oldAlarmVolume = cur
+                am.setStreamVolume(AudioManager.STREAM_ALARM, target, 0)
+            }
+        } catch (e: Exception) {
+        }
+    }
+
+    private fun releasePlayer() {
+        try {
+            player?.stop()
+        } catch (e: Exception) {
+        }
+        player?.release()
+        player = null
+    }
+
+    @Suppress("DEPRECATION")
+    fun stopAll() {
+        if (stopped) return
+        stopped = true
+        handler.removeCallbacksAndMessages(null)
+        releasePlayer()
+        try {
+            tts?.stop()
+            tts?.shutdown()
+        } catch (e: Exception) {
+        }
+        tts = null
+        try {
+            (getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator)?.cancel()
+        } catch (e: Exception) {
+        }
+        if (oldAlarmVolume >= 0) {
+            try {
+                getSystemService(AudioManager::class.java)?.setStreamVolume(AudioManager.STREAM_ALARM, oldAlarmVolume, 0)
+            } catch (e: Exception) {
+            }
+            oldAlarmVolume = -1
+        }
+    }
+
+    override fun onDestroy() {
+        stopAll()
+        open.removeAll { it.get() == null || it.get() === this }
+        super.onDestroy()
+    }
+
+    private fun matchWidth() = LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT,
+    )
+}

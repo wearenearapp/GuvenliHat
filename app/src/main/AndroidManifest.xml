@@ -115,6 +115,20 @@
             android:name=".CallActionReceiver"
             android:exported="false" />
 
+        <!-- "İyi misiniz?" kontrolü (hareketsizlik): kilit ekranının üstünde açılır -->
+        <activity
+            android:name=".CheckInActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:showWhenLocked="true"
+            android:taskAffinity="${applicationId}.checkin"
+            android:turnScreenOn="true" />
+
+        <receiver
+            android:name=".CheckInReceiver"
+            android:exported="false" />
+
         <!-- Bakım modülü: 30 dakikalık kontrol, açılışta ve güncellemede yeniden planlama -->
         <receiver
             android:name=".CareReceiver"
