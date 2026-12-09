@@ -45,6 +45,7 @@ object CareMonitor {
 
     /** Bir sonraki kontrolü kurar (gerekmiyorsa iptal eder). */
     fun schedule(ctx: Context) {
+        WeeklyReport.schedule(ctx)
         val am = ctx.getSystemService(AlarmManager::class.java) ?: return
         val pi = tickIntent(ctx)
         if (!isActive(Prefs(ctx)) || Migration.retired(ctx)) {
@@ -483,6 +484,20 @@ class CareReceiver : BroadcastReceiver() {
                             }
                         }
                     } catch (e: Exception) {
+                        try {
+                            pending.finish()
+                        } catch (ignored: Exception) {
+                        }
+                    }
+                }.start()
+            }
+            WeeklyReport.ACTION -> {
+                val pending = goAsync()
+                Thread {
+                    try {
+                        WeeklyReport.sendNow(app)
+                    } catch (e: Exception) {
+                    } finally {
                         try {
                             pending.finish()
                         } catch (ignored: Exception) {

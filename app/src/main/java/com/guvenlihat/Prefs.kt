@@ -87,6 +87,14 @@ class Prefs(context: Context) {
         get() = sp.getLong("help_sent_at", 0L)
         set(value) = sp.edit().putLong("help_sent_at", value).apply()
 
+    /** Her Pazar 19:00'da aileye haftalık özet. */
+    var weeklyReport: Boolean
+        get() = sp.getBoolean("weekly_report", true)
+        set(value) = sp.edit().putBoolean("weekly_report", value).apply()
+
+    fun getRaw(key: String): String? = sp.getString(key, null)
+    fun putRaw(key: String, value: String) = sp.edit().putString(key, value).apply()
+
     var lowBatteryAlert: Boolean
         get() = sp.getBoolean("low_battery_alert", true)
         set(value) = sp.edit().putBoolean("low_battery_alert", value).apply()

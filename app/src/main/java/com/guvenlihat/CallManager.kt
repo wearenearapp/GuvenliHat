@@ -118,6 +118,7 @@ object CallManager {
     }
 
     fun reportBlocked(ctx: Context, number: String?, reason: String) {
+        WeeklyReport.count(ctx, WeeklyReport.BLOCKED, number)
         val text = when {
             reason == REASON_REDIAL -> "Az önce görüşmesi kesilen $number numarası tekrar aradı, engellendi."
             number == null -> "Gizli numaradan arandı, arama engellendi."
@@ -194,6 +195,7 @@ object CallManager {
             )
         }
         if (!incoming && unknown && !emergency && !safe) {
+            WeeklyReport.count(app, WeeklyReport.OUT_UNKNOWN)
             Notifier.send(
                 app, "Rehberde olmayan $number numarasını arıyor.",
                 throttleKey = "out_" + PhoneUtils.key(number), throttleMs = 30 * 60_000L,
@@ -315,6 +317,7 @@ object CallManager {
         info.cutByLimit = true
         info.number?.let { prefs.blockRedial(PhoneUtils.key(it), prefs.redialBlockMinutes) }
         banner = "Bu konuşma güvenliğiniz için sonlandırıldı."
+        WeeklyReport.count(app, WeeklyReport.CUT)
         Notifier.send(
             app,
             "${who(info)} ile $minutes dakika konuştu, görüşme otomatik KESİLDİ. " +

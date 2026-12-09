@@ -397,6 +397,15 @@ class SettingsActivity : Activity() {
             CareMonitor.schedule(this)
         }
         switchRow("Telefon yeniden açılınca haber ver", prefs.bootAlert) { prefs.bootAlert = it }
+        switchRow("Haftalık özet (her Pazar 19:00)", prefs.weeklyReport) {
+            prefs.weeklyReport = it
+            WeeklyReport.schedule(this)
+        }
+        note("Haftada bir kez kısa bir mesaj: kaç arama engellendi, kaç görüşme kesildi ve koruma açık mı.")
+        smallButton("Haftalık özeti şimdi gönder", Ui.GREEN) {
+            Thread { Notifier.send(applicationContext, WeeklyReport.text(applicationContext)) }.start()
+            android.widget.Toast.makeText(this, "Haftalık özet gönderiliyor.", android.widget.Toast.LENGTH_SHORT).show()
+        }
 
         // Bakım: hareketsizlik ve konum (sadece tam sürümde; Play sürümünde yok)
         if (BuildConfig.CARE_FEATURES) {

@@ -471,6 +471,7 @@ class MainActivity : Activity() {
             }
         } catch (e: Exception) {
         }
+        WeeklyReport.count(this, WeeklyReport.HELP)
         val first = prefs.safeContacts.firstOrNull()
         Notifier.send(
             this,
