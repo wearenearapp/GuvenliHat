@@ -1,0 +1,413 @@
+package com.guvenlihat
+
+import android.app.AlarmManager
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.location.Location
+import android.media.AudioAttributes
+import android.media.RingtoneManager
+import android.os.Build
+import android.os.PowerManager
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+
+/**
+ * "İyi misiniz?" kontrolü (yalnızca bakım özellikleri olan sürümde).
+ *  0. Hareketsizlik süresi dolunca ya da her gün seçilen saatte başlar.
+ *  1. Telefon çalar, ekranda büyük "İyi misiniz?" sorusu ve "İYİYİM" düğmesi çıkar, soru sesli okunur (60 sn).
+ *  2. Cevap yoksa 5 dakika arayla toplam 3 kez sorulur (~12–13 dakika).
+ *  3. Yine cevap yoksa önce güvenli kişilere konum ve pil bilgisiyle mesaj gider.
+ *  4. İzin verildiyse 20 saniyelik "İYİYİM, arama" ekranından sonra güvenli kişiler hoparlör açık sırayla aranır.
+ * Arada telefon kullanılırsa kontrol kendiliğinden biter. 112 hiçbir zaman kendiliğinden aranmaz.
+ */
+object CheckIn {
+
+    const val ATTEMPTS = 3
+    const val RING_MS = 60_000L
+    const val GAP_MS = 5 * 60_000L
+    private const val TEST_GAP_MS = 60_000L
+    const val CALL_COUNTDOWN_MS = 20_000L
+    private const val HOUR = 60 * 60_000L
+
+    /** 1..3 deneme; sonra: */
+    private const val STAGE_CALL = 4
+    private const val STAGE_ALERTED = 5
+
+    const val REASON_INACTIVITY = "inactivity"
+    const val REASON_DAILY = "daily"
+    const val REASON_TEST = "test"
+
+    const val ACTION_STEP = "com.guvenlihat.CHECKIN_STEP"
+    const val ACTION_OK = "com.guvenlihat.CHECKIN_OK"
+    const val ACTION_DAILY = "com.guvenlihat.CHECKIN_DAILY"
+    const val ACTION_TEST = "com.guvenlihat.CHECKIN_TEST"
+    private const val CH_ASK = "checkin_v2"
+    private const val CH_QUIET = "checkin_quiet_v1"
+    private const val NOTIF_ID = 1004
+    private const val FLAGS = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+
+    // ---------------- Günlük soru ----------------
+
+    /** Bir sonraki günlük soruyu kurar (kapalıysa iptal eder). */
+    fun schedule(ctx: Context) {
+        val am = ctx.getSystemService(AlarmManager::class.java) ?: return
+        val pi = broadcast(ctx, 43, ACTION_DAILY)
+        val hour = Prefs(ctx).dailyCheckHour
+        if (hour < 0 || !BuildConfig.CARE_FEATURES || Migration.retired(ctx)) {
+            am.cancel(pi)
+            return
+        }
+        val c = Calendar.getInstance()
+        c.set(Calendar.HOUR_OF_DAY, hour)
+        c.set(Calendar.MINUTE, 0)
+        c.set(Calendar.SECOND, 0)
+        c.set(Calendar.MILLISECOND, 0)
+        if (c.timeInMillis <= System.currentTimeMillis()) c.add(Calendar.DAY_OF_YEAR, 1)
+        setExact(ctx, c.timeInMillis, pi)
+    }
+
+    private fun onDaily(ctx: Context) {
+        val prefs = Prefs(ctx)
+        val now = System.currentTimeMillis()
+        schedule(ctx)
+        // Telefon kapalıyken kaçan saat çok sonra sorulmasın; aynı gün iki kez sorulmasın
+        if (prefs.dailyCheckHour < 0 || now - prefs.lastDailyCheckAt < 12 * HOUR) return
+        val late = (CareMonitor.hourOf(now) - prefs.dailyCheckHour + 24) % 24
+        if (late >= 2) return
+        prefs.lastDailyCheckAt = now
+        start(ctx, REASON_DAILY, "⚠ Günlük \"İyi misiniz?\" sorusuna cevap vermedi.")
+    }
+
+    // ---------------- Akış ----------------
+
+    /** Kontrolü başlatır. [alertText]: üç deneme cevapsız kalırsa gönderilecek metnin başı. */
+    fun start(ctx: Context, reason: String, alertText: String) {
+        val prefs = Prefs(ctx)
+        if (prefs.checkInStage in 1..STAGE_CALL) return
+        prefs.checkInReason = reason
+        prefs.checkInStartedAt = System.currentTimeMillis()
+        prefs.checkInAlertText = alertText
+        prefs.checkInStage = 1
+        prefs.addEvent("\"İyi misiniz?\" kontrolü başladı.")
+        showAttempt(ctx, 1)
+    }
+
+    /** Alarm: sonraki deneme, aileye haber ya da otomatik arama. */
+    fun onStep(ctx: Context, done: () -> Unit) {
+        val prefs = Prefs(ctx)
+        val stage = prefs.checkInStage
+        if (stage == STAGE_CALL) {
+            callNow(ctx)
+            done()
+            return
+        }
+        if (stage !in 1..ATTEMPTS) {
+            done()
+            return
+        }
+        if (CareMonitor.lastActivity(ctx, prefs, System.currentTimeMillis()) > prefs.checkInStartedAt + 5_000L) {
+            finishOk(ctx, pressed = false)
+            done()
+            return
+        }
+        if (stage < ATTEMPTS) {
+            prefs.checkInStage = stage + 1
+            showAttempt(ctx, stage + 1)
+            done()
+            return
+        }
+        escalate(ctx, prefs, done)
+    }
+
+    /** Üç deneme de cevapsız: önce mesaj, hemen ardından (izinliyse) arama. */
+    private fun escalate(ctx: Context, prefs: Prefs, done: () -> Unit) {
+        val call = canAutoCall(ctx, prefs)
+        prefs.checkInAlertedAt = System.currentTimeMillis()
+        prefs.checkInStage = if (call) STAGE_CALL else STAGE_ALERTED
+        if (prefs.checkInReason == REASON_INACTIVITY) prefs.inactivityAlerted = true
+        val started = SimpleDateFormat("HH:mm", Locale("tr")).format(Date(prefs.checkInStartedAt))
+        val head = prefs.checkInAlertText ?: "⚠ \"İyi misiniz?\" sorusuna cevap vermedi."
+        // Konum alınamazsa mesaj beklemez (getLocation en çok ~9 sn sürer)
+        CareMonitor.getLocation(ctx) { fresh ->
+            // Tam bu sırada "İyiyim" dendiyse kimseyi telaşlandırma
+            if (prefs.checkInStage != 0) {
+                val loc = best(fresh, prefs.checkInLocation())
+                val tail = if (call) " Telefon şimdi sizi arayacak, hoparlörü açık olacak." else " Lütfen hemen arayın."
+                Notifier.send(
+                    ctx,
+                    "$head Saat $started'dan beri $ATTEMPTS kez sesli soruldu.$tail " +
+                        "${CareMonitor.locationText(loc)} ${CareMonitor.batteryText(ctx)}".trim(),
+                )
+                if (call) showCallCountdown(ctx) else showQuietNotice(ctx, "Yakınlarınıza haber verildi")
+            }
+            done()
+        }
+    }
+
+    fun canAutoCall(ctx: Context, prefs: Prefs): Boolean =
+        prefs.checkInAutoCall && Setup.isDefaultDialer(ctx) &&
+            prefs.safeContacts.any { !PhoneUtils.isEmergency(it.number) }
+
+    /** Geri sayım bitti. Hem ekran hem yedek alarm çağırır; yalnızca ilki arar. */
+    @Synchronized
+    fun callNow(ctx: Context) {
+        val prefs = Prefs(ctx)
+        if (prefs.checkInStage != STAGE_CALL) return
+        prefs.checkInStage = STAGE_ALERTED
+        cancelUi(ctx)
+        showQuietNotice(ctx, "Yakınlarınıza haber verildi")
+        CallManager.startCheckInCalls(ctx)
+    }
+
+    /** Telefon kontrol sırasında kapanıp açıldıysa alarmlar silinmiştir: kaldığı yerden devam. */
+    fun onBoot(ctx: Context) {
+        if (Prefs(ctx).checkInStage in 1..STAGE_CALL) scheduleStep(ctx, System.currentTimeMillis() + 60_000L)
+    }
+
+    /** "İYİYİM" düğmesi (ekrandan ya da bildirimden). */
+    fun confirmOk(ctx: Context) = finishOk(ctx, pressed = true)
+
+    @Synchronized
+    private fun finishOk(ctx: Context, pressed: Boolean) {
+        val prefs = Prefs(ctx)
+        val stage = prefs.checkInStage
+        if (stage <= 0) return
+        prefs.checkInStage = 0
+        prefs.inactivityAlerted = false
+        if (pressed) prefs.lastActivityAt = System.currentTimeMillis()
+        cancelUi(ctx)
+        prefs.addEvent("\"İyi misiniz?\" kontrolü bitti: " + if (pressed) "İyiyim düğmesine basıldı." else "telefon kullanıldı.")
+        val told = stage >= STAGE_CALL
+        when {
+            told && pressed -> Notifier.send(ctx, "✓ Şimdi \"İYİYİM\" düğmesine bastı.")
+            told -> Notifier.send(ctx, "✓ Telefon tekrar kullanılıyor.")
+            prefs.checkInReason == REASON_INACTIVITY -> Unit // aileye bir şey gitmemişti
+            pressed -> Notifier.send(ctx, "✓ \"İyi misiniz?\" diye soruldu, \"İYİYİM\" düğmesine bastı.")
+            else -> Notifier.send(ctx, "✓ \"İyi misiniz?\" sorusunda düğmeye basmadı ama telefonunu kullanıyor.")
+        }
+    }
+
+    /** Aileye haber gittikten sonra telefon kullanıldıysa bildir (30 dakikalık kontrolde bakılır). */
+    fun checkUsedAfterAlert(ctx: Context) {
+        val prefs = Prefs(ctx)
+        if (prefs.checkInStage != STAGE_ALERTED) return
+        if (CareMonitor.lastActivity(ctx, prefs, System.currentTimeMillis()) > prefs.checkInAlertedAt + 5_000L) {
+            finishOk(ctx, pressed = false)
+        }
+    }
+
+    // ---------------- Deneme ----------------
+
+    /** Ekranı ve sesi gösterir, kimseye mesaj göndermez. */
+    fun test(ctx: Context) {
+        ctx.startActivity(
+            Intent(ctx, CheckInActivity::class.java)
+                .putExtra(CheckInActivity.EXTRA_TEST, true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+    }
+
+    /** Gerçek akışın hızlısı: 1 dakika sonra başlar, sorular 1 dakika arayla gelir, mesaj ve arama gerçekten gider. */
+    fun startRealTest(ctx: Context) {
+        reset(ctx)
+        setExact(ctx, System.currentTimeMillis() + 60_000L, broadcast(ctx, 44, ACTION_TEST))
+    }
+
+    /** Süren kontrolü sessizce bırakır. */
+    private fun reset(ctx: Context) {
+        Prefs(ctx).checkInStage = 0
+        cancelUi(ctx)
+    }
+
+    private fun gap(prefs: Prefs) = if (prefs.checkInReason == REASON_TEST) TEST_GAP_MS else GAP_MS
+
+    fun gapMinutes(ctx: Context) = gap(Prefs(ctx)) / 60_000L
+
+    private fun best(a: Location?, b: Location?): Location? = when {
+        a == null -> b
+        b == null -> a
+        else -> if (a.time >= b.time) a else b
+    }
+
+    // ---------------- Ekran, bildirim ve alarmlar ----------------
+
+    private fun showAttempt(ctx: Context, n: Int) {
+        val now = System.currentTimeMillis()
+        // Sonraki adım önce kurulur: ekran açılırken bir şey ters giderse zincir kopmasın
+        val delay = if (n >= ATTEMPTS) RING_MS + 15_000L else RING_MS + gap(Prefs(ctx))
+        scheduleStep(ctx, now + delay)
+        Prefs(ctx).addOwnWindow(now - 2_000L, now + RING_MS + 15_000L)
+        ask(
+            ctx, "İyi misiniz?", "İyiyseniz \"İyiyim\" düğmesine basın.", RING_MS,
+            Intent(ctx, CheckInActivity::class.java).putExtra(CheckInActivity.EXTRA_ATTEMPT, n),
+        )
+    }
+
+    private fun showCallCountdown(ctx: Context) {
+        val now = System.currentTimeMillis()
+        // Asıl aramayı ekran başlatır; ekran açılamadıysa bu alarm
+        scheduleStep(ctx, now + CALL_COUNTDOWN_MS + 8_000L)
+        Prefs(ctx).addOwnWindow(now - 2_000L, now + CALL_COUNTDOWN_MS + 20_000L)
+        ask(
+            ctx, "Yakınlarınız aranacak", "İyiyseniz \"İyiyim\" düğmesine basın, aranmasın.", CALL_COUNTDOWN_MS,
+            Intent(ctx, CheckInActivity::class.java).putExtra(CheckInActivity.EXTRA_CALL, true),
+        )
+    }
+
+    /** Tam ekran soru. Ekran açılırsa sesi o çalar ve bildirimi kaldırır; açılamazsa bildirim kendisi çalar. */
+    @Suppress("DEPRECATION", "WakelockTimeout")
+    private fun ask(ctx: Context, title: String, text: String, durationMs: Long, open: Intent) {
+        CareMonitor.markSystemWake(ctx)
+        try {
+            ctx.getSystemService(PowerManager::class.java)
+                ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "guvenlihat:checkin")?.acquire(15_000L)
+        } catch (e: Exception) {
+        }
+        createChannels(ctx)
+        open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val openPi = PendingIntent.getActivity(ctx, 40, open, FLAGS)
+        val b = if (Build.VERSION.SDK_INT >= 26) {
+            Notification.Builder(ctx, CH_ASK).setTimeoutAfter(durationMs)
+        } else {
+            Notification.Builder(ctx).setPriority(Notification.PRIORITY_MAX).setSound(soundUri(ctx), alarmAttributes())
+        }
+        b.setSmallIcon(R.drawable.ic_heart)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setCategory(Notification.CATEGORY_ALARM)
+            .setOngoing(true)
+            .setContentIntent(openPi)
+            .setFullScreenIntent(openPi, true)
+            .addAction(Notification.Action.Builder(null, "İYİYİM", broadcast(ctx, 41, ACTION_OK)).build())
+        val n = b.build()
+        n.flags = n.flags or Notification.FLAG_INSISTENT
+        try {
+            ctx.getSystemService(NotificationManager::class.java)?.notify(NOTIF_ID, n)
+        } catch (e: Exception) {
+        }
+        try {
+            ctx.startActivity(open)
+        } catch (e: Exception) {
+            // Arka plandan açılamazsa tam ekran bildirim devreye girer
+        }
+    }
+
+    /** Soru ekranı açıldı: aynı anda bildirimin sesi de çalmasın. */
+    fun onScreenShown(ctx: Context) {
+        ctx.getSystemService(NotificationManager::class.java)?.cancel(NOTIF_ID)
+    }
+
+    /** Bir deneme cevapsız bitti: sonradan gören de "İyiyim" diyebilsin. */
+    fun onScreenTimeUp(ctx: Context) {
+        if (Prefs(ctx).checkInStage in 1..ATTEMPTS) showQuietNotice(ctx, "İyi misiniz?")
+    }
+
+    @Suppress("DEPRECATION")
+    private fun showQuietNotice(ctx: Context, title: String) {
+        CareMonitor.markSystemWake(ctx)
+        createChannels(ctx)
+        val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(ctx, CH_QUIET) else Notification.Builder(ctx)
+        val ok = broadcast(ctx, 41, ACTION_OK)
+        b.setSmallIcon(R.drawable.ic_heart)
+            .setContentTitle(title)
+            .setContentText("İyiyseniz buraya dokunun.")
+            .setContentIntent(ok)
+            .addAction(Notification.Action.Builder(null, "İYİYİM", ok).build())
+        try {
+            ctx.getSystemService(NotificationManager::class.java)?.notify(NOTIF_ID, b.build())
+        } catch (e: Exception) {
+        }
+    }
+
+    private fun broadcast(ctx: Context, code: Int, action: String): PendingIntent =
+        PendingIntent.getBroadcast(ctx, code, Intent(ctx, CheckInReceiver::class.java).setAction(action), FLAGS)
+
+    private fun scheduleStep(ctx: Context, at: Long) = setExact(ctx, at, broadcast(ctx, 42, ACTION_STEP))
+
+    private fun setExact(ctx: Context, at: Long, pi: PendingIntent) {
+        val am = ctx.getSystemService(AlarmManager::class.java) ?: return
+        try {
+            if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) {
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+            } else {
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+            }
+        } catch (e: Exception) {
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+        }
+    }
+
+    private fun cancelUi(ctx: Context) {
+        ctx.getSystemService(AlarmManager::class.java)?.cancel(broadcast(ctx, 42, ACTION_STEP))
+        ctx.getSystemService(NotificationManager::class.java)?.cancel(NOTIF_ID)
+        CheckInActivity.closeAll()
+    }
+
+    private fun soundUri(ctx: Context) =
+        RingtoneManager.getActualDefaultRingtoneUri(ctx, RingtoneManager.TYPE_ALARM)
+            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
+
+    private fun alarmAttributes() = AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_ALARM)
+        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+        .build()
+
+    private fun createChannels(ctx: Context) {
+        if (Build.VERSION.SDK_INT < 26) return
+        val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
+        val ask = NotificationChannel(CH_ASK, "İyi misiniz? sorusu", NotificationManager.IMPORTANCE_HIGH).apply {
+            setSound(soundUri(ctx), alarmAttributes())
+            enableVibration(true)
+            setBypassDnd(true)
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+        }
+        val quiet = NotificationChannel(CH_QUIET, "İyi misiniz? hatırlatması", NotificationManager.IMPORTANCE_LOW).apply {
+            setSound(null, null)
+            enableVibration(false)
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+        }
+        nm.createNotificationChannels(listOf(ask, quiet))
+    }
+
+    fun onReceive(app: Context, action: String?, done: () -> Unit) {
+        when (action) {
+            ACTION_OK -> confirmOk(app)
+            ACTION_DAILY -> onDaily(app)
+            ACTION_TEST -> start(app, REASON_TEST, "🧪 DENEME: \"İyi misiniz?\" sorusuna cevap verilmedi.")
+            ACTION_STEP -> {
+                onStep(app, done)
+                return
+            }
+        }
+        done()
+    }
+}
+
+/** Dışarıya kapalı alıcı: deneme adımları, günlük soru ve bildirimdeki "İYİYİM". */
+class CheckInReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val app = context.applicationContext
+        val pending = goAsync()
+        val finish = {
+            try {
+                pending.finish()
+            } catch (e: Exception) {
+            }
+        }
+        Thread {
+            try {
+                CheckIn.onReceive(app, intent.action) { finish() }
+            } catch (e: Exception) {
+                Prefs(app).addEvent("\"İyi misiniz?\" hatası: ${e.javaClass.simpleName}")
+                finish()
+            }
+        }.start()
+    }
+}

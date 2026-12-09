@@ -54,6 +54,9 @@ class SettingsActivity : Activity() {
     /** Seçim yapılmadan dönüldü: telefon "erişim reddedildi" demiş olabilir (24 Ara: HyperOS), kısıtlı ayar açılmalı. */
     private var dialerDenied = false
 
+    /** "İyi misiniz? ve konum" sayfası açık. */
+    private var showCare = false
+
     /** Kurulum bu açılışta bitti: paylaşımdan dönünce ayar listesi değil yine "Koruma açık" ekranı görünsün. */
     private var showWizardEnd = false
 
@@ -72,6 +75,7 @@ class SettingsActivity : Activity() {
         if (prefs.stepState("summary") == "sending") prefs.setStepState("summary", "")
         unlocked = savedInstanceState?.getBoolean("unlocked") == true
         showAllSettings = savedInstanceState?.getBoolean("show_all") == true
+        showCare = savedInstanceState?.getBoolean("show_care") == true
         openedStep = savedInstanceState?.getString("opened_step") ?: ""
         notifyPending = savedInstanceState?.getBoolean("notify_pending") ?: intent.getBooleanExtra(EXTRA_ENABLE_NOTIFY, false)
         notifyPicked = savedInstanceState?.getBoolean("notify_picked") == true
@@ -85,6 +89,7 @@ class SettingsActivity : Activity() {
         outState.putBoolean("unlocked", unlocked)
         outState.putBoolean("show_all", showAllSettings)
         outState.putString("opened_step", openedStep)
+        outState.putBoolean("show_care", showCare)
         outState.putBoolean("notify_pending", notifyPending)
         outState.putBoolean("notify_picked", notifyPicked)
     }
@@ -647,6 +652,11 @@ class SettingsActivity : Activity() {
             }
             if (skipped.isNotEmpty()) Ui.soften(ok, Ui.CARD, Ui.TEXT, Ui.BORDER)
             root.addView(ok)
+            if (BuildConfig.CARE_FEATURES) smallButton("❤ İyi misiniz? ve konum", Ui.GREEN) {
+                showCare = true
+                build()
+                scrollToTop()
+            }
             smallButton("📤 Aile grubuna paylaş") { shareInvite() }
             askHowItWent()
         }
@@ -766,6 +776,11 @@ class SettingsActivity : Activity() {
         root.removeAllViews()
         if (Setup.isDefaultDialer(this)) prefs.wasDefaultDialer = true
 
+        if (showCare && BuildConfig.CARE_FEATURES) {
+            buildCare()
+            return
+        }
+
         if (!BuildConfig.LEGACY && !showAllSettings && (!prefs.setupDone || showWizardEnd)) {
             buildWizard()
             return
@@ -778,6 +793,12 @@ class SettingsActivity : Activity() {
                 build()
                 scrollToTop()
             }
+        }
+
+        if (BuildConfig.CARE_FEATURES) smallButton("❤ İyi misiniz? ve konum", Ui.GREEN) {
+            showCare = true
+            build()
+            scrollToTop()
         }
 
         // 1. Kurulum: yalnızca eksik olanlar gösterilir
@@ -1022,25 +1043,63 @@ class SettingsActivity : Activity() {
             android.widget.Toast.makeText(this, "Haftalık özet gönderiliyor.", android.widget.Toast.LENGTH_SHORT).show()
         }
 
-        // Bakım: hareketsizlik ve konum (sadece tam sürümde; Play sürümünde yok)
-        if (BuildConfig.CARE_FEATURES) {
-        // Bakım: hareketsizlik ve konum (isteğe bağlı, varsayılanda kapalı)
-        section("Bakım: hareketsizlik ve konum")
-        note("İsteğe bağlıdır. Açmadan önce korunan kişiye anlatın ve onayını alın.")
+        section("İpuçları")
+        note("WhatsApp aramaları: WhatsApp > Ayarlar > Gizlilik > Aramalar > 'Bilinmeyen arayanları sessize al' seçeneğini açın.")
+        smallButton("WhatsApp'ı aç", Ui.GRAY) { if (!Setup.openWhatsApp(this)) toast("WhatsApp bulunamadı") }
+        note("Cevapsız arama sayısı simgede görünsün isterseniz bildirim ayarlarında 'Uygulama simgesi işaretleri'ni açın.")
+        smallButton("Bildirim ayarlarını aç", Ui.GRAY) { Setup.openNotificationSettings(this) }
 
-        root.addView(Ui.label(this, "Hareketsizlik uyarısı", 20f, bold = true))
-        note("Telefon bu süre boyunca hiç kullanılmazsa (ekran açılmazsa, arama yapılmazsa) güvenli kişilere son konum ve pil bilgisiyle haber gider. Uyku saatleri sayılmaz, gece kimse uyandırılmaz.")
+        // Destek (deneme sürecinde testçiler için)
+        section("Destek")
+        note("Bir sorun olursa ya da görüşünüzü iletmek isterseniz: telefon bilgisi ve son olaylar otomatik eklenir, telefon numaraları gizlenir. Göndermeden önce içeriği görebilirsiniz. Destek adresi: " + Support.EMAIL)
+        if (!BuildConfig.LEGACY) smallButton("🙋 Kurulumda takıldım") { askForSetupHelp() }
+        smallButton("Sorun bildir", Ui.ORANGE) { Support.reportProblem(this) }
+        smallButton("Geri bildirim gönder (anket)") { Support.sendFeedback(this) }
+
+        // 7. PIN
+        section("7. PIN")
+        smallButton("PIN'i değiştir") { changePin() }
+
+        // 8. Olaylar
+        section("8. Son olaylar")
+        val events = prefs.events()
+        if (events.isEmpty()) note("Henüz olay yok.")
+        events.take(30).forEach { root.addView(Ui.label(this, it, 15f)) }
+
+        root.addView(Ui.label(this, " ", 10f))
+        root.addView(Ui.button(this, "Kaydet ve çık", Ui.GREEN) {
+            saveFields()
+            finish()
+        })
+    }
+
+    /** "İyi misiniz?", hareketsizlik ve konum: ayrı sayfa (yalnızca bakım özellikleri olan sürümde). */
+    private fun buildCare() {
+        smallButton("‹ Aile Ayarları", Ui.GRAY) { closeCare() }
+        root.addView(Ui.label(this, "İyi misiniz?", 30f, bold = true))
+        note("Hepsi isteğe bağlıdır. Açmadan önce telefonu kullanan kişiye anlatın ve onayını alın.")
+        if (prefs.notifyMethod == NotifyMethod.NONE || prefs.safeContacts.isEmpty()) {
+            root.addView(Ui.label(this, "✗ Haber gidecek kişi yok ya da aileye bildirim kapalı", 20f, Ui.RED, bold = true))
+            note("Önce Aile Ayarları'nda güvenli kişi ekleyin ve SMS bildirimini açın.")
+        }
+
+        section("Her gün sor")
+        note("Telefon her gün seçtiğiniz saatte \"İyi misiniz?\" diye sorar. \"İYİYİM\" düğmesine basınca size haber gelir.")
+        val hour = prefs.dailyCheckHour
+        smallButton(if (hour < 0) "Kapalı   ▾" else String.format(java.util.Locale.US, "Her gün %02d:00   ▾", hour)) { pickDailyHour() }
+
+        section("Hareketsizlik")
+        note("Telefon bu süre boyunca hiç kullanılmazsa \"İyi misiniz?\" diye sorulur. Uyku saatleri sayılmaz, gece kimse uyandırılmaz.")
         choice(
             listOf(0 to "Kapalı", 1 to "1 saat (sadece deneme için)", 6 to "6 saat", 12 to "12 saat", 24 to "24 saat"),
             prefs.inactivityHours,
         ) {
             if (prefs.inactivityHours == 0 && it > 0) {
-                CareMonitor.markActive(this)
+                prefs.lastActivityAt = System.currentTimeMillis()
                 prefs.inactivityAlerted = false
             }
             prefs.inactivityHours = it
-            CareMonitor.schedule(this)
-            root.post { build() }
+            careChanged()
         }
         if (prefs.inactivityHours > 0) {
             smallButton("Uyku saatleri: ${hourRange(prefs.sleepStart, prefs.sleepEnd, "yok")}  (değiştir)", Ui.GRAY) {
@@ -1054,19 +1113,39 @@ class SettingsActivity : Activity() {
                 Setup.openUsageAccess(this)
             }
             if (!CareMonitor.hasUsageAccess(this)) {
-                note("Açılan listede ${BuildConfig.APP_NAME} uygulamasını bulup izni açın. Bu izin olmadan sadece aramalar ve ${BuildConfig.APP_NAME} uygulamasının açılması \"kullanım\" sayılır.")
+                note("Açılan listede ${BuildConfig.APP_NAME} uygulamasını bulup izni açın. Bu izin olmadan telefon kullanılsa bile \"kullanılmadı\" sanılabilir.")
             }
         }
 
-        root.addView(Ui.label(this, "Aralıklı konum paylaşımı", 20f, bold = true))
+        section("Cevap gelmezse")
+        note("Telefon 5 dakika arayla 3 kez sorar (yaklaşık 12 dakika), her seferinde 60 saniye çalar. Sessizdeyken de duyulur. Hâlâ cevap yoksa güvenli kişilere konum ve pil bilgisiyle mesaj gider.")
+        choice(listOf(0 to "Alarm sesiyle çalsın", 1 to "Zil sesiyle çalsın"), prefs.checkInSound) { prefs.checkInSound = it }
+        @Suppress("DEPRECATION")
+        val call = Switch(this)
+        call.text = "Mesajdan sonra güvenli kişileri hoparlör açık ara"
+        call.textSize = 20f
+        call.isChecked = prefs.checkInAutoCall
+        call.setOnCheckedChangeListener { _, checked -> if (checked) askAutoCallConsent() else { prefs.checkInAutoCall = false } }
+        root.addView(call)
+        note("Aramadan önce ekranda 20 saniye \"İYİYİM, ARAMA\" düğmesi görünür. Açan olmazsa sıradaki güvenli kişi aranır. 112 kendiliğinden aranmaz.")
+        if (prefs.checkInAutoCall && !Setup.isDefaultDialer(this)) {
+            statusRow("Arama için varsayılan telefon uygulaması", false, "${BuildConfig.APP_NAME}'yi seç") {
+                Setup.requestDefaultDialer(this, RC_DIALER)
+            }
+        }
+
+        section("Konum")
         @Suppress("DEPRECATION")
         val loc = Switch(this)
-        loc.text = "Konumu belirli aralıklarla güvenli kişilere gönder"
+        loc.text = "Konumu düzenli olarak güvenli kişilere gönder"
         loc.textSize = 20f
         loc.isChecked = prefs.locationEnabled
         loc.setOnCheckedChangeListener { _, checked ->
             prefs.locationEnabled = checked
-            if (checked) prefs.lastLocationSentAt = 0L
+            if (checked) {
+                prefs.lastLocationSentAt = 0L
+                prefs.lowBatteryAlert = true
+            }
             CareMonitor.schedule(this)
             if (checked && !CareMonitor.hasLocationPermission(this)) {
                 requestPermissions(
@@ -1105,52 +1184,227 @@ class SettingsActivity : Activity() {
                     }
                 }
             }
-            statusRow("Konum izni", CareMonitor.hasLocationPermission(this), "İzin ver") {
-                requestPermissions(
-                    arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), RC_PERMS,
-                )
-            }
-            if (CareMonitor.hasLocationPermission(this)) {
-                statusRow("Konuma arka planda erişim (\"Her zaman izin ver\")", CareMonitor.hasBackgroundLocation(this), "Her zaman izin ver") {
-                    requestBackgroundLocation()
-                }
-            }
             smallButton("Konumu şimdi gönder (deneme)", Ui.GREEN) {
                 CareMonitor.sendLocationNow(this)
                 toast("Konum alınıyor ve gönderiliyor...")
             }
         }
 
+        if (prefs.careOn) carePermissions()
+
+        section("Deneyin")
+        smallButton("Soru ekranını göster (mesaj gitmez)", Ui.GREEN) { CheckIn.test(this) }
+        smallButton("Gerçek deneme başlat", Ui.ORANGE) { askRealTest() }
+        note("Gerçek denemede 1 dakika sonra soru başlar ve 1 dakika arayla 3 kez sorulur. Cevap vermezseniz güvenli kişilere gerçekten mesaj gider, arama açıksa gerçekten aranırlar.")
+        root.addView(Ui.button(this, "Tamam", Ui.GREEN) { closeCare() })
+    }
+
+    private fun closeCare() {
+        showCare = false
+        build()
+        scrollToTop()
+    }
+
+    /** Bakım özelliklerinden biri açılınca düşük pil haberi de kendiliğinden açılır. */
+    private fun careChanged() {
+        if (prefs.careOn) prefs.lowBatteryAlert = true
+        CareMonitor.schedule(this)
+        root.post { build() }
+    }
+
+    private fun pickDailyHour() {
+        val hours = listOf(-1) + (7..22)
+        AlertDialog.Builder(this)
+            .setTitle("Her gün saat kaçta sorulsun?")
+            .setSingleChoiceItems(
+                hours.map { if (it < 0) "Kapalı" else String.format(java.util.Locale.US, "%02d:00", it) }.toTypedArray(),
+                hours.indexOf(prefs.dailyCheckHour),
+            ) { d, i ->
+                prefs.dailyCheckHour = hours[i]
+                prefs.lastDailyCheckAt = 0L
+                d.dismiss()
+                careChanged()
+            }
+            .setNegativeButton("Vazgeç", null)
+            .showLight()
+    }
+
+    /** Hoparlör odanın sesini de duyurur: telefonu kullanan kişi baştan bilsin ve kabul etsin. */
+    private fun askAutoCallConsent() {
+        AlertDialog.Builder(this)
+            .setTitle("Telefonu kullanan kişiye okuyun")
+            .setMessage(
+                "\"İyi misiniz?\" sorusuna cevap vermezseniz bu telefon yakınlarınızı kendiliğinden arar ve hoparlörü açar.\n\n" +
+                    "Yakınınız o sırada odadaki sesleri de duyar.\n\n" +
+                    "Aramadan önce ekranda büyük \"İYİYİM, ARAMA\" düğmesi çıkar; basarsanız kimse aranmaz.",
+            )
+            .setPositiveButton("Anladı, kabul ediyor") { _, _ ->
+                prefs.checkInAutoCall = true
+                prefs.addEvent("Hoparlörlü otomatik arama açıldı (onay alındı).")
+                build()
+            }
+            .setNegativeButton("Vazgeç") { _, _ -> build() }
+            .setOnCancelListener { build() }
+            .showLight()
+    }
+
+    private fun askRealTest() {
+        Ui.ask(
+            this, "Gerçek deneme",
+            "1 dakika sonra başlar. Telefonu kilitleyip masaya bırakın ve hiç dokunmayın.\n\nYaklaşık 6 dakika sonra güvenli kişilere gerçekten mesaj gider" +
+                (if (prefs.checkInAutoCall) " ve aranırlar" else "") + ". Onlara önceden haber verin.",
+            yes = "Başlat",
+        ) {
+            CheckIn.startRealTest(this)
+            toast("1 dakika sonra başlıyor. Telefonu kilitleyin.")
         }
+    }
 
-        section("İpuçları")
-        note("WhatsApp aramaları: WhatsApp > Ayarlar > Gizlilik > Aramalar > 'Bilinmeyen arayanları sessize al' seçeneğini açın.")
-        smallButton("WhatsApp'ı aç", Ui.GRAY) { if (!Setup.openWhatsApp(this)) toast("WhatsApp bulunamadı") }
-        note("Cevapsız arama sayısı simgede görünsün isterseniz bildirim ayarlarında 'Uygulama simgesi işaretleri'ni açın.")
-        smallButton("Bildirim ayarlarını aç", Ui.GRAY) { Setup.openNotificationSettings(this) }
+    /** Soru ekranının zamanında açılması ve mesaja konum eklenmesi için gerekenler. */
+    private fun carePermissions() {
+        section("İzinler")
+        statusRow("Konum izni", CareMonitor.hasLocationPermission(this), "İzin ver") {
+            requestPermissions(
+                arrayOf(Manifest.permission.ACCESS_FINE_        section("Konum")
+        @Suppress("DEPRECATION")
+        val loc = Switch(this)
+        loc.text = "Konumu düzenli olarak güvenli kişilere gönder"
+        loc.textSize = 20f
+        loc.isChecked = prefs.locationEnabled
+        loc.setOnCheckedChangeListener { _, checked ->
+            prefs.locationEnabled = checked
+            if (checked) {
+                prefs.lastLocationSentAt = 0L
+                prefs.lowBatteryAlert = true
+            }
+            CareMonitor.schedule(this)
+            if (checked && !CareMonitor.hasLocationPermission(this)) {
+                requestPermissions(
+                    arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), RC_PERMS,
+                )
+            }
+            root.post { build() }
+        }
+        root.addView(loc)
+        if (prefs.locationEnabled) {
+            note("Seçilen saatler arasında konum (harita linki) ve pil seviyesi gönderilir. Her gönderimde korunan kişinin telefonunda sessiz bir \"Konumunuz yakınlarınıza gönderildi\" bildirimi çıkar.")
+            root.addView(Ui.label(this, "Ne zaman gönderilsin?", 18f, bold = true))
+            choice(
+                listOf(false to "Belirli aralıklarla (örn. 2 saatte bir)", true to "Belirli saatlerde (örn. 14:00 ve 17:00)"),
+                prefs.locationAtTimes,
+            ) {
+                prefs.locationAtTimes = it
+                CareMonitor.schedule(this)
+                root.post { build() }
+            }
+            if (prefs.locationAtTimes) {
+                val times = prefs.locationTimes
+                val label = if (times.isEmpty()) "seçilmedi" else times.joinToString(", ") { String.format(java.util.Locale.US, "%02d:00", it) }
+                smallButton("Saatler: $label  (değiştir)", Ui.GRAY) { pickTimes() }
+                note("Konum seçilen saatten sonraki birkaç dakika içinde gönderilir (en geç yarım saat).")
+            } else {
+                choice(
+                    listOf(1 to "Saatte bir", 2 to "2 saatte bir", 3 to "3 saatte bir", 6 to "6 saatte bir"),
+                    prefs.locationIntervalHours,
+                ) { prefs.locationIntervalHours = it }
+                smallButton("Gönderim saatleri: ${hourRange(prefs.locationStart, prefs.locationEnd, "bütün gün")}  (değiştir)", Ui.GRAY) {
+                    pickHours("Gönderim saatleri", listOf(8 to 20, 9 to 21, 7 to 22), "Bütün gün") { st, en ->
+                        prefs.locationStart = st
+                        prefs.locationEnd = en
+                        build()
+                    }
+                }
+            }
+            smallButton("Konumu şimdi gönder (deneme)", Ui.GREEN) {
+                CareMonitor.sendLocationNow(this)
+                toast("Konum alınıyor ve gönderiliyor...")
+            }
+        }ATION, Manifest.permission.ACCESS_COARSE_        section("Konum")
+        @Suppress("DEPRECATION")
+        val loc = Switch(this)
+        loc.text = "Konumu düzenli olarak güvenli kişilere gönder"
+        loc.textSize = 20f
+        loc.isChecked = prefs.locationEnabled
+        loc.setOnCheckedChangeListener { _, checked ->
+            prefs.locationEnabled = checked
+            if (checked) {
+                prefs.lastLocationSentAt = 0L
+                prefs.lowBatteryAlert = true
+            }
+            CareMonitor.schedule(this)
+            if (checked && !CareMonitor.hasLocationPermission(this)) {
+                requestPermissions(
+                    arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), RC_PERMS,
+                )
+            }
+            root.post { build() }
+        }
+        root.addView(loc)
+        if (prefs.locationEnabled) {
+            note("Seçilen saatler arasında konum (harita linki) ve pil seviyesi gönderilir. Her gönderimde korunan kişinin telefonunda sessiz bir \"Konumunuz yakınlarınıza gönderildi\" bildirimi çıkar.")
+            root.addView(Ui.label(this, "Ne zaman gönderilsin?", 18f, bold = true))
+            choice(
+                listOf(false to "Belirli aralıklarla (örn. 2 saatte bir)", true to "Belirli saatlerde (örn. 14:00 ve 17:00)"),
+                prefs.locationAtTimes,
+            ) {
+                prefs.locationAtTimes = it
+                CareMonitor.schedule(this)
+                root.post { build() }
+            }
+            if (prefs.locationAtTimes) {
+                val times = prefs.locationTimes
+                val label = if (times.isEmpty()) "seçilmedi" else times.joinToString(", ") { String.format(java.util.Locale.US, "%02d:00", it) }
+                smallButton("Saatler: $label  (değiştir)", Ui.GRAY) { pickTimes() }
+                note("Konum seçilen saatten sonraki birkaç dakika içinde gönderilir (en geç yarım saat).")
+            } else {
+                choice(
+                    listOf(1 to "Saatte bir", 2 to "2 saatte bir", 3 to "3 saatte bir", 6 to "6 saatte bir"),
+                    prefs.locationIntervalHours,
+                ) { prefs.locationIntervalHours = it }
+                smallButton("Gönderim saatleri: ${hourRange(prefs.locationStart, prefs.locationEnd, "bütün gün")}  (değiştir)", Ui.GRAY) {
+                    pickHours("Gönderim saatleri", listOf(8 to 20, 9 to 21, 7 to 22), "Bütün gün") { st, en ->
+                        prefs.locationStart = st
+                        prefs.locationEnd = en
+                        build()
+                    }
+                }
+            }
+            smallButton("Konumu şimdi gönder (deneme)", Ui.GREEN) {
+                CareMonitor.sendLocationNow(this)
+                toast("Konum alınıyor ve gönderiliyor...")
+            }
+        }ATION), RC_PERMS,
+            )
+        }
+        if (CareMonitor.hasLocationPermission(this)) {
+            statusRow("Konum: \"Her zaman izin ver\"", CareMonitor.hasBackgroundLocation(this), "Her zaman izin ver") {
+                requestBackgroundLocation()
+            }
+        }
+        if (Build.VERSION.SDK_INT >= 34) {
+            val ok = getSystemService(android.app.NotificationManager::class.java)?.canUseFullScreenIntent() == true
+            statusRow("Soruyu tam ekran gösterme", ok, "İzin ver") {
+                openSetting(android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT)
+            }
+        }
+        if (Build.VERSION.SDK_INT >= 31) {
+            val ok = getSystemService(android.app.AlarmManager::class.java)?.canScheduleExactAlarms() == true
+            statusRow("Tam saatinde sorma", ok, "İzin ver") {
+                openSetting(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
+            }
+        }
+        if (Setup.isXiaomi()) {
+            note("Xiaomi: açılan sayfada \"Kilit ekranında göster\" ve \"Arka planda çalışırken yeni pencereler aç\" izinlerini açın. Yoksa soru ekranı kilitliyken görünmeyebilir.")
+            smallButton("Xiaomi izinlerini aç") { Setup.openXiaomiPermissions(this) }
+        }
+    }
 
-        // Destek (deneme sürecinde testçiler için)
-        section("Destek")
-        note("Bir sorun olursa ya da görüşünüzü iletmek isterseniz: telefon bilgisi ve son olaylar otomatik eklenir, telefon numaraları gizlenir. Göndermeden önce içeriği görebilirsiniz. Destek adresi: " + Support.EMAIL)
-        if (!BuildConfig.LEGACY) smallButton("🙋 Kurulumda takıldım") { askForSetupHelp() }
-        smallButton("Sorun bildir", Ui.ORANGE) { Support.reportProblem(this) }
-        smallButton("Geri bildirim gönder (anket)") { Support.sendFeedback(this) }
-
-        // 7. PIN
-        section("7. PIN")
-        smallButton("PIN'i değiştir") { changePin() }
-
-        // 8. Olaylar
-        section("8. Son olaylar")
-        val events = prefs.events()
-        if (events.isEmpty()) note("Henüz olay yok.")
-        events.take(30).forEach { root.addView(Ui.label(this, it, 15f)) }
-
-        root.addView(Ui.label(this, " ", 10f))
-        root.addView(Ui.button(this, "Kaydet ve çık", Ui.GREEN) {
-            saveFields()
-            finish()
-        })
+    private fun openSetting(action: String) {
+        try {
+            startActivity(Intent(action, Uri.parse("package:$packageName")))
+        } catch (e: Exception) {
+            Setup.openAppDetails(this)
+        }
     }
 
     private fun hourRange(start: Int, end: Int, none: String): String =

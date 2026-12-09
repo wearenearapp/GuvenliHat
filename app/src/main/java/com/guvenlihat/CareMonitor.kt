@@ -41,11 +41,12 @@ object CareMonitor {
 
     // ---------------- Planlama ----------------
 
-    fun isActive(prefs: Prefs) = prefs.inactivityHours > 0 || prefs.locationEnabled || prefs.lowBatteryAlert
+    fun isActive(prefs: Prefs) = prefs.careOn || prefs.lowBatteryAlert || prefs.checkInStage > 0
 
     /** Bir sonraki kontrolü kurar (gerekmiyorsa iptal eder). */
     fun schedule(ctx: Context) {
         WeeklyReport.schedule(ctx)
+        CheckIn.schedule(ctx)
         val am = ctx.getSystemService(AlarmManager::class.java) ?: return
         val pi = tickIntent(ctx)
         if (!isActive(Prefs(ctx)) || Migration.retired(ctx)) {
@@ -92,7 +93,10 @@ object CareMonitor {
 
     /** Uygulama içinde bir şey yapıldığında (ekran açıldı, arama) çağrılır. */
     fun markActive(ctx: Context) {
-        Prefs(ctx).lastActivityAt = System.currentTimeMillis()
+        val prefs = Prefs(ctx)
+        val now = System.currentTimeMillis()
+        // Soru ekranımız kapanınca alttaki ekranın öne gelmesi kullanım değildir
+        if (!prefs.inOwnWindow(now)) prefs.lastActivityAt = now
     }
 
     // ---------------- Her 30 dakikada bir ----------------
@@ -106,18 +110,31 @@ object CareMonitor {
         val prefs = Prefs(ctx)
         val now = System.currentTimeMillis()
         prefs.lastTickAt = now
-        checkBattery(ctx, prefs)
+        val batteryAlert = checkBattery(ctx, prefs)
+        CheckIn.checkUsedAfterAlert(ctx)
 
-        val inactivityAlert = checkInactivity(ctx, prefs, now)
+        var inactivityAlert = checkInactivity(ctx, prefs, now)
         val locationDue = isLocationDue(prefs, now)
 
-        if (inactivityAlert == null && !locationDue) {
+        // Önce telefonda sesli "İyi misiniz?" sor; aileye ancak 3 kez cevapsız kalırsa haber gider (CheckIn)
+        if (inactivityAlert != null && prefs.checkInEnabled) {
+            prefs.inactivityAlerted = false // aileye henüz bir şey gitmedi: "tekrar kullanılıyor" mesajı da gitmesin
+            CheckIn.start(ctx, CheckIn.REASON_INACTIVITY, inactivityAlert)
+            inactivityAlert = null
+        }
+
+        // Pil haberine konum yalnızca bakım özelliklerinden biri açıksa eklenir
+        val batteryWithLocation = batteryAlert != null && BuildConfig.CARE_FEATURES && prefs.careOn && hasLocationPermission(ctx)
+        if (batteryAlert != null && !batteryWithLocation) Notifier.send(ctx, batteryAlert)
+
+        if (inactivityAlert == null && !locationDue && !batteryWithLocation) {
             done()
             return
         }
         getLocation(ctx) { loc ->
             val extra = locationText(loc) + " " + batteryText(ctx)
             if (inactivityAlert != null) Notifier.send(ctx, "$inactivityAlert $extra")
+            if (batteryWithLocation) Notifier.send(ctx, "$batteryAlert ${locationText(loc)}")
             if (locationDue) {
                 prefs.lastLocationSentAt = now
                 val time = SimpleDateFormat("HH:mm", Locale("tr")).format(Date(now))
@@ -130,16 +147,16 @@ object CareMonitor {
 
     // ---------------- Düşük pil ----------------
 
-    /** Pil %15 ve altına düşüp şarja takılmadıysa bir kez uyarır; şarja takılınca ya da %30'u geçince sıfırlanır. */
-    fun checkBattery(ctx: Context, prefs: Prefs) {
-        if (!prefs.lowBatteryAlert) return
-        val bm = ctx.getSystemService(BatteryManager::class.java) ?: return
+    /** Pil %15 ve altına düşüp şarja takılmadıysa bir kez uyarı metni döner; şarja takılınca ya da %30'u geçince sıfırlanır. */
+    private fun checkBattery(ctx: Context, prefs: Prefs): String? {
+        if (!prefs.lowBatteryAlert) return null
+        val bm = ctx.getSystemService(BatteryManager::class.java) ?: return null
         val level = try {
             bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
         } catch (e: Exception) {
             -1
         }
-        if (level !in 0..100) return
+        if (level !in 0..100) return null
         val charging = try {
             bm.isCharging
         } catch (e: Exception) {
@@ -147,15 +164,13 @@ object CareMonitor {
         }
         if (charging || level >= 30) {
             prefs.lowBatteryAlerted = false
-            return
+            return null
         }
         if (level <= 15 && !prefs.lowBatteryAlerted) {
             prefs.lowBatteryAlerted = true
-            Notifier.send(
-                ctx,
-                "🔋 Telefonun pili %$level ve şarja takılı değil. Kapanmadan önce arayıp şarja takmasını hatırlatın.",
-            )
+            return "🔋 Telefonun pili %$level ve şarja takılı değil. Kapanmadan önce arayıp şarja takmasını hatırlatın."
         }
+        return null
     }
 
     /** Telefon yeniden açıldığında aileye haber ver. */
@@ -172,6 +187,7 @@ object CareMonitor {
             Notifier.send(ctx, "📱 Telefon yeniden açıldı.$lastText ${batteryText(ctx)}".trim())
         }
         schedule(ctx)
+        CheckIn.onBoot(ctx)
     }
 
     // ---------------- Hareketsizlik ----------------
@@ -215,6 +231,9 @@ object CareMonitor {
                 while (events != null && events.hasNextEvent()) {
                     events.getNextEvent(e)
                     if (!isUserEvent(e.eventType)) continue
+                    // Kendi açtığımız "İyi misiniz?" ekranı kullanım sayılmaz
+                    if (e.packageName == ctx.packageName && e.className?.endsWith("CheckInActivity") == true) continue
+                    if (prefs.inOwnWindow(e.timeStamp)) continue
                     // Sadece ekranın yanması, gelen arama ya da kendi bildirimimiz yüzünden olduysa sayma
                     if (isScreenOnOnly(e.eventType) && wakes.any { e.timeStamp - it in -5_000L..120_000L }) continue
                     last = maxOf(last, e.timeStamp)
@@ -233,6 +252,7 @@ object CareMonitor {
                     while (c.moveToNext() && n < 20) {
                         n++
                         val type = c.getInt(2)
+                        if (prefs.inOwnWindow(c.getLong(0))) continue // otomatik aramayı kişi yapmadı
                         if (type == CallLog.Calls.INCOMING_TYPE || type == CallLog.Calls.OUTGOING_TYPE) {
                             last = maxOf(last, c.getLong(0) + c.getLong(1) * 1000L)
                             break

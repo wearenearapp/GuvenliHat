@@ -82,6 +82,18 @@ android {
             buildConfigField("String", "APP_NAME", "\"WeAreNear\"")
             resValue("string", "app_name", "WeAreNear")
         }
+        // Bakım özelliklerini (İyi misiniz?, konum, otomatik arama) denemek için: Play sürümünün
+        // yanına ayrı uygulama olarak kurulur, ona dokunmaz. Mağazaya yüklenmez.
+        create("deneme") {
+            dimension = "dagitim"
+            applicationId = "app.wearenear.deneme"
+            versionCode = 1
+            versionName = "0.11.0-deneme1"
+            buildConfigField("boolean", "CARE_FEATURES", "true")
+            buildConfigField("boolean", "LEGACY", "false")
+            buildConfigField("String", "APP_NAME", "\"WeAreNear Deneme\"")
+            resValue("string", "app_name", "WeAreNear Deneme")
+        }
         create("legacy") {
             dimension = "dagitim"
             applicationId = "com.guvenlihat"
