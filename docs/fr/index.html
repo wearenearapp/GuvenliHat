@@ -138,6 +138,19 @@
 
   /* Güven */
   .trust { background:var(--night); color:#fff; }
+  .permlink { display:inline-block; margin-top:6px; color:#BDE8CF; font-size:15px; font-weight:600; }
+  .perms { margin-top:36px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); border-radius:18px; padding:28px; scroll-margin-top:80px; }
+  .perms h3 { font-size:26px; margin:0 0 8px; }
+  .perms > p { color:#C7D4CD; margin:0 0 18px; }
+  .perms .cols { display:grid; grid-template-columns:1fr 1fr; gap:28px; }
+  .perms h4 { margin:0 0 6px; font-size:17px; color:#fff; }
+  .perms ul { list-style:none; padding:0; margin:0; }
+  .perms li { padding:9px 0; border-bottom:1px solid rgba(255,255,255,.08); color:#C7D4CD; }
+  .perms .yes li::before { content:"✓  "; color:#8FD3AC; font-weight:800; }
+  .perms .no li::before { content:"✕  "; color:#F28B82; font-weight:800; }
+  .perms .no li { color:#fff; font-weight:600; }
+  .perms .pnote { margin:16px 0 0; font-size:14px; color:#9FB2A8; }
+  @media (max-width:720px) { .perms .cols { grid-template-columns:1fr; } }
   .trust .lead { color:#C7D4CD; }
   .trust .card { background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.12); }
   .trust .card p { color:#C7D4CD; }
@@ -242,8 +255,9 @@
           <span class="btn soon" title="Bientôt sur Google Play">Google Play · Bientôt disponible</span>
         </div>
         <div class="pills"><span>Gratuite</span><span>Sans publicité</span><span>N'écoute jamais les appels</span><span>Les données restent sur le téléphone</span></div>
+        <a class="permlink" href="#izinler">🔒 Les autorisations que nous demandons, et celles que nous ne demandons jamais</a>
       </div>
-      <div class="phone"><video src="/media/giris-dongu.mp4" poster="/media/giris-kapak.jpg" autoplay muted loop playsinline aria-label="Reconstitution : une femme âgée en larmes au téléphone, dans un commissariat"></video></div>
+      <div class="phone"><video src="/media/giris-ekip.mp4" poster="/media/giris-ekip-kapak.jpg" autoplay muted loop playsinline aria-label="Reconstitution : une équipe de faux procureurs prête à escroquer par téléphone"></video></div>
     </div>
   </section>
 
@@ -275,8 +289,8 @@
         <p class="lead">Pendant des années, ils nous ont protégés. Aujourd'hui, un seul appel suffit à leur faire peur. L'histoire d'une mère et de son fils dont les rôles se sont inversés.</p>
       </div>
       <div class="filmbox">
-        <div class="player"><video src="/media/sirabizde-30sn-fr.mp4" poster="/media/sirabizde-kapak-fr.jpg" controls preload="none" playsinline aria-label="À notre tour : court métrage WeAreNear, sous-titré en français"></video></div>
-        <div class="versions" role="group" aria-label="Version du film"><button type="button" class="on" data-src="/media/sirabizde-30sn-fr.mp4" aria-pressed="true">30 s</button><button type="button" data-src="/media/sirabizde-fr.mp4" aria-pressed="false">Film complet · 63 s</button><button type="button" data-src="/media/sirabizde-15sn-fr.mp4" aria-pressed="false">15 s</button></div>
+        <div class="player"><video src="/media/sirabizde-fr.mp4" poster="/media/sirabizde-kapak-fr.jpg" controls preload="none" playsinline aria-label="À notre tour : court métrage WeAreNear, sous-titré en français"></video></div>
+        <div class="versions" role="group" aria-label="Version du film"><button type="button" class="on" data-src="/media/sirabizde-fr.mp4" aria-pressed="true">Film complet · 63 s</button><button type="button" data-src="/media/sirabizde-30sn-fr.mp4" aria-pressed="false">30 s</button><button type="button" data-src="/media/sirabizde-15sn-fr.mp4" aria-pressed="false">15 s</button></div>
         <p class="vnote">Sans dialogues : musique et sous-titres en français. Activez le son.</p>
       </div>
     </div>
@@ -290,8 +304,8 @@
         <p class="lead">Une journée de travail dans un centre d'appels d'escrocs. Que se passe-t-il quand chaque numéro qu'ils composent est protégé par WeAreNear ? Cette fois, regardez l'histoire de leur côté.</p>
       </div>
       <div class="filmbox">
-        <div class="player"><video src="/media/kotugun-30sn-fr.mp4" poster="/media/kotugun-kapak-fr.jpg" controls preload="none" playsinline aria-label="La mauvaise journée d'un arnaqueur : film WeAreNear, sous-titré en français"></video></div>
-        <div class="versions" role="group" aria-label="Version du film"><button type="button" class="on" data-src="/media/kotugun-30sn-fr.mp4" aria-pressed="true">30 s</button><button type="button" data-src="/media/kotugun-fr.mp4" aria-pressed="false">Film complet · 39 s</button><button type="button" data-src="/media/kotugun-15sn-fr.mp4" aria-pressed="false">15 s</button></div>
+        <div class="player"><video src="/media/kotugun-fr.mp4" poster="/media/kotugun-kapak-fr.jpg" controls preload="none" playsinline aria-label="La mauvaise journée d'un arnaqueur : film WeAreNear, sous-titré en français"></video></div>
+        <div class="versions" role="group" aria-label="Version du film"><button type="button" class="on" data-src="/media/kotugun-fr.mp4" aria-pressed="true">Film complet · 39 s</button><button type="button" data-src="/media/kotugun-30sn-fr.mp4" aria-pressed="false">30 s</button><button type="button" data-src="/media/kotugun-15sn-fr.mp4" aria-pressed="false">15 s</button></div>
         <p class="vnote">Sans dialogues : musique et sous-titres en français. Activez le son.</p>
       </div>
     </div>
@@ -368,6 +382,15 @@
         <div class="card"><span class="ico">📱</span><h3>Aucun serveur</h3><p>Le répertoire et le journal d'appels restent sur le téléphone. Rien ne nous est envoyé.</p></div>
         <div class="card"><span class="ico">🚫</span><h3>Sans publicité</h3><p>Aucune publicité, aucune donnée vendue.</p></div>
         <div class="card"><span class="ico">🏠</span><h3>Née d'une histoire de famille</h3><p>Une solution créée par une famille qui l'a vécu, pour que d'autres ne le vivent pas.</p></div>
+      </div>
+      <div class="perms" id="izinler">
+        <h3>Vos photos ne nous regardent pas.</h3>
+        <p>Beaucoup d'applications demandent votre micro, votre galerie et votre position. WeAreNear ne demande que ce qu'il faut pour protéger les appels. Voici la liste complète :</p>
+        <div class="cols">
+          <div class="yes"><h4>Ce que nous demandons, et pourquoi</h4><ul><li><b>Contacts</b> : pour laisser passer les appels de vos proches</li><li><b>Téléphone et journal d'appels</b> : pour bloquer les appels inconnus</li><li><b>SMS</b> : uniquement pour vous prévenir</li></ul></div>
+          <div class="no"><h4>Ce que nous ne demandons jamais</h4><ul><li>Micro</li><li>Caméra</li><li>Photos et fichiers</li><li>Position</li><li>Identifiant publicitaire</li></ul></div>
+        </div>
+        <p class="pnote">Vérifiez vous-même : Paramètres → Applications → WeAreNear → Autorisations.</p>
       </div>
     </div>
   </section>

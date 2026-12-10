@@ -138,6 +138,19 @@
 
   /* Güven */
   .trust { background:var(--night); color:#fff; }
+  .permlink { display:inline-block; margin-top:6px; color:#BDE8CF; font-size:15px; font-weight:600; }
+  .perms { margin-top:36px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); border-radius:18px; padding:28px; scroll-margin-top:80px; }
+  .perms h3 { font-size:26px; margin:0 0 8px; }
+  .perms > p { color:#C7D4CD; margin:0 0 18px; }
+  .perms .cols { display:grid; grid-template-columns:1fr 1fr; gap:28px; }
+  .perms h4 { margin:0 0 6px; font-size:17px; color:#fff; }
+  .perms ul { list-style:none; padding:0; margin:0; }
+  .perms li { padding:9px 0; border-bottom:1px solid rgba(255,255,255,.08); color:#C7D4CD; }
+  .perms .yes li::before { content:"✓  "; color:#8FD3AC; font-weight:800; }
+  .perms .no li::before { content:"✕  "; color:#F28B82; font-weight:800; }
+  .perms .no li { color:#fff; font-weight:600; }
+  .perms .pnote { margin:16px 0 0; font-size:14px; color:#9FB2A8; }
+  @media (max-width:720px) { .perms .cols { grid-template-columns:1fr; } }
   .trust .lead { color:#C7D4CD; }
   .trust .card { background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.12); }
   .trust .card p { color:#C7D4CD; }
@@ -242,8 +255,9 @@
           <a class="btn play" href="https://play.google.com/store/apps/details?id=app.wearenear" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> Google Play'den ücretsiz indirin</a>
         </div>
         <div class="pills"><span>Ücretsiz</span><span>Reklamsız</span><span>Konuşmaları dinlemez</span><span>Bilgiler telefonda kalır</span></div>
+        <a class="permlink" href="#izinler">🔒 Hangi izinleri istiyoruz, hangilerini asla istemiyoruz?</a>
       </div>
-      <div class="phone"><video src="/media/giris-dongu.mp4" poster="/media/giris-kapak.jpg" autoplay muted loop playsinline aria-label="Canlandırma: karakolda telefonla konuşurken ağlayan yaşlı bir kadın"></video></div>
+      <div class="phone"><video src="/media/giris-ekip.mp4" poster="/media/giris-ekip-kapak.jpg" autoplay muted loop playsinline aria-label="Canlandırma: sahte savcı ekibi, dolandırıcılık için telefon başında"></video></div>
     </div>
   </section>
 
@@ -275,8 +289,8 @@
         <p class="lead">Yıllarca onlar bizi korudu. Bugün onları korkutmaya bir telefon yetiyor. Rolleri değişen bir annenin ve oğlunun hikâyesi.</p>
       </div>
       <div class="filmbox">
-        <div class="player"><video src="/media/sirabizde-30sn.mp4" poster="/media/sirabizde-kapak.jpg" controls preload="none" playsinline aria-label="Sıra Bizde: WeAreNear tanıtım filmi, sesli ve altyazılı"></video></div>
-        <div class="versions" role="group" aria-label="Film sürümü"><button type="button" class="on" data-src="/media/sirabizde-30sn.mp4" aria-pressed="true">30 sn</button><button type="button" data-src="/media/sirabizde.mp4" aria-pressed="false">Tam film · 63 sn</button><button type="button" data-src="/media/sirabizde-15sn.mp4" aria-pressed="false">15 sn</button></div>
+        <div class="player"><video src="/media/sirabizde.mp4" poster="/media/sirabizde-kapak.jpg" controls preload="none" playsinline aria-label="Sıra Bizde: WeAreNear tanıtım filmi, sesli ve altyazılı"></video></div>
+        <div class="versions" role="group" aria-label="Film sürümü"><button type="button" class="on" data-src="/media/sirabizde.mp4" aria-pressed="true">Tam film · 63 sn</button><button type="button" data-src="/media/sirabizde-30sn.mp4" aria-pressed="false">30 sn</button><button type="button" data-src="/media/sirabizde-15sn.mp4" aria-pressed="false">15 sn</button></div>
         <p class="vnote">Sesli ve altyazılı. Sesi açarak izleyin.</p>
       </div>
     </div>
@@ -290,8 +304,8 @@
         <p class="lead">Bir telefon dolandırıcılığı ekibinin iş günü. Aradıkları her numara WeAreNear ile korunuyorsa ne olur? Bu sefer hikâyeyi onların gözünden izleyin.</p>
       </div>
       <div class="filmbox">
-        <div class="player"><video src="/media/kotugun-30sn.mp4" poster="/media/kotugun-kapak.jpg" controls preload="none" playsinline aria-label="Dolandırıcının Kötü Günü: WeAreNear tanıtım filmi, sesli ve altyazılı"></video></div>
-        <div class="versions" role="group" aria-label="Film sürümü"><button type="button" class="on" data-src="/media/kotugun-30sn.mp4" aria-pressed="true">30 sn</button><button type="button" data-src="/media/kotugun.mp4" aria-pressed="false">Tam film · 39 sn</button><button type="button" data-src="/media/kotugun-15sn.mp4" aria-pressed="false">15 sn</button></div>
+        <div class="player"><video src="/media/kotugun.mp4" poster="/media/kotugun-kapak.jpg" controls preload="none" playsinline aria-label="Dolandırıcının Kötü Günü: WeAreNear tanıtım filmi, sesli ve altyazılı"></video></div>
+        <div class="versions" role="group" aria-label="Film sürümü"><button type="button" class="on" data-src="/media/kotugun.mp4" aria-pressed="true">Tam film · 39 sn</button><button type="button" data-src="/media/kotugun-30sn.mp4" aria-pressed="false">30 sn</button><button type="button" data-src="/media/kotugun-15sn.mp4" aria-pressed="false">15 sn</button></div>
         <p class="vnote">Sesli ve altyazılı. Sesi açarak izleyin.</p>
       </div>
     </div>
@@ -368,6 +382,15 @@
         <div class="card"><span class="ico">📱</span><h3>Sunucu yok</h3><p>Rehber ve arama kayıtları telefonda kalır, bize gelmez.</p></div>
         <div class="card"><span class="ico">🚫</span><h3>Reklam yok</h3><p>Reklam gösterilmez, veri satılmaz.</p></div>
         <div class="card"><span class="ico">🏠</span><h3>Bir aile hikâyesinden</h3><p>Aynı şeyi yaşamış bir ailenin, başkaları yaşamasın diye geliştirdiği bir çözüm.</p></div>
+      </div>
+      <div class="perms" id="izinler">
+        <h3>Fotoğraflarınız bizi ilgilendirmez.</h3>
+        <p>Telefonunuzdaki birçok uygulama mikrofonunuzu, galerinizi ve konumunuzu ister. WeAreNear yalnızca aramaları korumak için gereken izinleri ister. Tam listesi burada:</p>
+        <div class="cols">
+          <div class="yes"><h4>İstediklerimiz ve nedeni</h4><ul><li><b>Rehber</b>: tanıdıkların aramaları geçsin diye</li><li><b>Telefon ve arama kaydı</b>: bilinmeyen aramayı engelleyebilmek için</li><li><b>SMS</b>: yalnızca size haber göndermek için</li></ul></div>
+          <div class="no"><h4>Asla istemediklerimiz</h4><ul><li>Mikrofon</li><li>Kamera</li><li>Fotoğraflar ve dosyalar</li><li>Konum</li><li>Reklam kimliği</li></ul></div>
+        </div>
+        <p class="pnote">Kendiniz de kontrol edebilirsiniz: Ayarlar → Uygulamalar → WeAreNear → İzinler.</p>
       </div>
     </div>
   </section>

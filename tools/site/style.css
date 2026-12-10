@@ -94,6 +94,19 @@
 
   /* Güven */
   .trust { background:var(--night); color:#fff; }
+  .permlink { display:inline-block; margin-top:6px; color:#BDE8CF; font-size:15px; font-weight:600; }
+  .perms { margin-top:36px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); border-radius:18px; padding:28px; scroll-margin-top:80px; }
+  .perms h3 { font-size:26px; margin:0 0 8px; }
+  .perms > p { color:#C7D4CD; margin:0 0 18px; }
+  .perms .cols { display:grid; grid-template-columns:1fr 1fr; gap:28px; }
+  .perms h4 { margin:0 0 6px; font-size:17px; color:#fff; }
+  .perms ul { list-style:none; padding:0; margin:0; }
+  .perms li { padding:9px 0; border-bottom:1px solid rgba(255,255,255,.08); color:#C7D4CD; }
+  .perms .yes li::before { content:"✓  "; color:#8FD3AC; font-weight:800; }
+  .perms .no li::before { content:"✕  "; color:#F28B82; font-weight:800; }
+  .perms .no li { color:#fff; font-weight:600; }
+  .perms .pnote { margin:16px 0 0; font-size:14px; color:#9FB2A8; }
+  @media (max-width:720px) { .perms .cols { grid-template-columns:1fr; } }
   .trust .lead { color:#C7D4CD; }
   .trust .card { background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.12); }
   .trust .card p { color:#C7D4CD; }

@@ -138,6 +138,19 @@
 
   /* Güven */
   .trust { background:var(--night); color:#fff; }
+  .permlink { display:inline-block; margin-top:6px; color:#BDE8CF; font-size:15px; font-weight:600; }
+  .perms { margin-top:36px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); border-radius:18px; padding:28px; scroll-margin-top:80px; }
+  .perms h3 { font-size:26px; margin:0 0 8px; }
+  .perms > p { color:#C7D4CD; margin:0 0 18px; }
+  .perms .cols { display:grid; grid-template-columns:1fr 1fr; gap:28px; }
+  .perms h4 { margin:0 0 6px; font-size:17px; color:#fff; }
+  .perms ul { list-style:none; padding:0; margin:0; }
+  .perms li { padding:9px 0; border-bottom:1px solid rgba(255,255,255,.08); color:#C7D4CD; }
+  .perms .yes li::before { content:"✓  "; color:#8FD3AC; font-weight:800; }
+  .perms .no li::before { content:"✕  "; color:#F28B82; font-weight:800; }
+  .perms .no li { color:#fff; font-weight:600; }
+  .perms .pnote { margin:16px 0 0; font-size:14px; color:#9FB2A8; }
+  @media (max-width:720px) { .perms .cols { grid-template-columns:1fr; } }
   .trust .lead { color:#C7D4CD; }
   .trust .card { background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.12); }
   .trust .card p { color:#C7D4CD; }
@@ -242,8 +255,9 @@
           <span class="btn soon" title="قريبًا على Google Play">Google Play · قريبًا</span>
         </div>
         <div class="pills"><span>مجاني</span><span>بلا إعلانات</span><span>لا يستمع إلى المكالمات</span><span>البيانات تبقى على الهاتف</span></div>
+        <a class="permlink" href="#izinler">🔒 ما الأذونات التي نطلبها، وما الذي لا نطلبه أبدًا</a>
       </div>
-      <div class="phone"><video src="/media/giris-dongu.mp4" poster="/media/giris-kapak.jpg" autoplay muted loop playsinline aria-label="مشهد تمثيلي: امرأة مسنّة تبكي وهي تتحدث بالهاتف في مركز للشرطة"></video></div>
+      <div class="phone"><video src="/media/giris-ekip.mp4" poster="/media/giris-ekip-kapak.jpg" autoplay muted loop playsinline aria-label="مشهد تمثيلي: فريق من المدّعين المزيّفين يستعد للاحتيال عبر الهاتف"></video></div>
     </div>
   </section>
 
@@ -275,8 +289,8 @@
         <p class="lead">لسنوات طويلة كانوا يحموننا. واليوم تكفي مكالمة واحدة لإخافتهم. قصة أمّ وابنها تبادلا الأدوار.</p>
       </div>
       <div class="filmbox">
-        <div class="player"><video src="/media/sirabizde-30sn-ar.mp4" poster="/media/sirabizde-kapak-ar.jpg" controls preload="none" playsinline aria-label="جاء دورنا: فيلم قصير من WeAreNear بترجمة عربية"></video></div>
-        <div class="versions" role="group" aria-label="نسخة الفيلم"><button type="button" class="on" data-src="/media/sirabizde-30sn-ar.mp4" aria-pressed="true">30 ث</button><button type="button" data-src="/media/sirabizde-ar.mp4" aria-pressed="false">الفيلم كاملًا · 63 ث</button><button type="button" data-src="/media/sirabizde-15sn-ar.mp4" aria-pressed="false">15 ث</button></div>
+        <div class="player"><video src="/media/sirabizde-ar.mp4" poster="/media/sirabizde-kapak-ar.jpg" controls preload="none" playsinline aria-label="جاء دورنا: فيلم قصير من WeAreNear بترجمة عربية"></video></div>
+        <div class="versions" role="group" aria-label="نسخة الفيلم"><button type="button" class="on" data-src="/media/sirabizde-ar.mp4" aria-pressed="true">الفيلم كاملًا · 63 ث</button><button type="button" data-src="/media/sirabizde-30sn-ar.mp4" aria-pressed="false">30 ث</button><button type="button" data-src="/media/sirabizde-15sn-ar.mp4" aria-pressed="false">15 ث</button></div>
         <p class="vnote">بدون حوار: موسيقى وترجمة عربية. شغّل الصوت.</p>
       </div>
     </div>
@@ -290,8 +304,8 @@
         <p class="lead">يوم عمل في غرفة اتصالات لعصابة احتيال هاتفي. ماذا يحدث عندما يكون كل رقم يتصلون به محميًا بتطبيق WeAreNear؟ هذه المرة، شاهد القصة من جهتهم.</p>
       </div>
       <div class="filmbox">
-        <div class="player"><video src="/media/kotugun-30sn-ar.mp4" poster="/media/kotugun-kapak-ar.jpg" controls preload="none" playsinline aria-label="يوم سيّئ لمحتال: فيلم قصير من WeAreNear مع ترجمة عربية"></video></div>
-        <div class="versions" role="group" aria-label="نسخة الفيلم"><button type="button" class="on" data-src="/media/kotugun-30sn-ar.mp4" aria-pressed="true">30 ث</button><button type="button" data-src="/media/kotugun-ar.mp4" aria-pressed="false">الفيلم كاملًا · 39 ث</button><button type="button" data-src="/media/kotugun-15sn-ar.mp4" aria-pressed="false">15 ث</button></div>
+        <div class="player"><video src="/media/kotugun-ar.mp4" poster="/media/kotugun-kapak-ar.jpg" controls preload="none" playsinline aria-label="يوم سيّئ لمحتال: فيلم قصير من WeAreNear مع ترجمة عربية"></video></div>
+        <div class="versions" role="group" aria-label="نسخة الفيلم"><button type="button" class="on" data-src="/media/kotugun-ar.mp4" aria-pressed="true">الفيلم كاملًا · 39 ث</button><button type="button" data-src="/media/kotugun-30sn-ar.mp4" aria-pressed="false">30 ث</button><button type="button" data-src="/media/kotugun-15sn-ar.mp4" aria-pressed="false">15 ث</button></div>
         <p class="vnote">بدون حوار: موسيقى وترجمة عربية. شغّل الصوت.</p>
       </div>
     </div>
@@ -368,6 +382,15 @@
         <div class="card"><span class="ico">📱</span><h3>بلا خوادم</h3><p>تبقى جهات الاتصال وسجل المكالمات على الهاتف، ولا يصلنا منها شيء.</p></div>
         <div class="card"><span class="ico">🚫</span><h3>بلا إعلانات</h3><p>لا تُعرض إعلانات، ولا تُباع أي بيانات.</p></div>
         <div class="card"><span class="ico">🏠</span><h3>من قصة عائلية</h3><p>حلّ طوّرته عائلة مرّت بالتجربة نفسها، كي لا يمرّ بها غيرها.</p></div>
+      </div>
+      <div class="perms" id="izinler">
+        <h3>صوركم لا تعنينا.</h3>
+        <p>كثير من التطبيقات تطلب الميكروفون والمعرض والموقع. أما WeAreNear فلا يطلب إلا ما يلزم لحماية المكالمات. هذه هي القائمة كاملة:</p>
+        <div class="cols">
+          <div class="yes"><h4>ما نطلبه ولماذا</h4><ul><li><b>جهات الاتصال</b>: لتمرّ مكالمات المعارف</li><li><b>الهاتف وسجل المكالمات</b>: لحظر المكالمات المجهولة</li><li><b>الرسائل القصيرة</b>: لإرسال التنبيهات إليكم فقط</li></ul></div>
+          <div class="no"><h4>ما لا نطلبه أبدًا</h4><ul><li>الميكروفون</li><li>الكاميرا</li><li>الصور والملفات</li><li>الموقع</li><li>معرّف الإعلانات</li></ul></div>
+        </div>
+        <p class="pnote">يمكنكم التحقق بأنفسكم: الإعدادات ← التطبيقات ← WeAreNear ← الأذونات.</p>
       </div>
     </div>
   </section>

@@ -57,8 +57,9 @@
           {{play_btn}}
         </div>
         <div class="pills"><span>{{pill1}}</span><span>{{pill2}}</span><span>{{pill3}}</span><span>{{pill4}}</span></div>
+        <a class="permlink" href="#izinler">{{perm_link}}</a>
       </div>
-      <div class="phone"><video src="/media/giris-dongu.mp4" poster="/media/giris-kapak.jpg" autoplay muted loop playsinline aria-label="{{hero_video_aria}}"></video></div>
+      <div class="phone"><video src="/media/giris-ekip.mp4" poster="/media/giris-ekip-kapak.jpg" autoplay muted loop playsinline aria-label="{{hero_video_aria}}"></video></div>
     </div>
   </section>
 
@@ -183,6 +184,15 @@
         <div class="card"><span class="ico">📱</span><h3>{{r2_h}}</h3><p>{{r2_p}}</p></div>
         <div class="card"><span class="ico">🚫</span><h3>{{r3_h}}</h3><p>{{r3_p}}</p></div>
         <div class="card"><span class="ico">🏠</span><h3>{{r4_h}}</h3><p>{{r4_p}}</p></div>
+      </div>
+      <div class="perms" id="izinler">
+        <h3>{{perm_h}}</h3>
+        <p>{{perm_p}}</p>
+        <div class="cols">
+          <div class="yes"><h4>{{perm_yes_h}}</h4><ul>{{perm_yes}}</ul></div>
+          <div class="no"><h4>{{perm_no_h}}</h4><ul>{{perm_no}}</ul></div>
+        </div>
+        <p class="pnote">{{perm_note}}</p>
       </div>
     </div>
   </section>
