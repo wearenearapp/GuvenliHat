@@ -65,6 +65,13 @@ for c in ORDER:
     v["footer_langs"] = " ".join(
         f'<a href="{path(o)}" hreflang="{o}" lang="{o}">{langs[o]["_name"]}</a>' for o in ORDER)
     v["avail"] = f'<div class="avail" role="note"><div class="wrap">{t["avail"]}</div></div>' if t.get("avail") else ""
+    if t.get("play_url"):
+        play = (f'<a class="btn play" href="{t["play_url"]}" target="_blank" rel="noopener">'
+                f'<span aria-hidden="true">▶</span> {t["play_cta"]}</a>')
+        v["play_btn"] = v["play_btn_cta"] = play
+    else:
+        v["play_btn"] = f'<span class="btn soon" title="{t["soon_title"]}">Google Play · {t["soon"]}</span>'
+        v["play_btn_cta"] = f'<span class="btn soon" style="color:#fff;">Google Play · {t["soon"]}</span>'
     v.pop("lang_label", None)
 
     out = re.sub(r"\{\{(\w+)\}\}", lambda m: v[m.group(1)] if m.group(1) in v else m.group(0), tpl)
