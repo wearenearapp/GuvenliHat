@@ -35,6 +35,7 @@ for c in ORDER:
     sfx = "" if c == DEFAULT else f"-{c}"
     v["film_full"], v["film_30"], v["film_15"] = f"/media/karakolda{sfx}.mp4", f"/media/karakolda-30sn{sfx}.mp4", f"/media/karakolda-15sn{sfx}.mp4"
     v["film_poster"] = f"/media/karakolda-kapak{sfx}.jpg"
+    v["hero_src"], v["hero_poster"] = f"/media/giris-ekip{sfx}.mp4", f"/media/giris-ekip-kapak{sfx}.jpg"
     v["film2_poster"] = f"/media/sirabizde-kapak{sfx}.jpg"
     # Sıra Bizde: her dilde 30 sn (önerilen), tam film ve 15 sn (Türkçe sesli; diğer dillerde konuşmasız, altyazılı)
     btn = lambda src, lab, on: (f'<button type="button"{" class=\"on\"" if on else ""} data-src="{src}" aria-pressed="{"true" if on else "false"}">{lab}</button>')
