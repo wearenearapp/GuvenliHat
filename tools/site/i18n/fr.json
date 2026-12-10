@@ -133,10 +133,10 @@
  "ai_note": "Le film et les images de ce site sont des reconstitutions générées par intelligence artificielle.",
  "perm_link": "🔒 Les autorisations que nous demandons, et celles que nous ne demandons jamais",
  "perm_h": "Vos photos ne nous regardent pas.",
- "perm_p": "Beaucoup d'applications demandent votre micro, votre galerie et votre position. WeAreNear ne demande que ce qu'il faut pour protéger les appels. Voici la liste complète :",
+ "perm_p": "Beaucoup d'applications demandent votre micro, votre galerie et votre position. WeAreNear ne demande que ce qu'il faut pour protéger les appels. Les plus importantes :",
  "perm_yes_h": "Ce que nous demandons, et pourquoi",
  "perm_yes": "<li><b>Contacts</b> : pour laisser passer les appels de vos proches</li><li><b>Téléphone et journal d'appels</b> : pour bloquer les appels inconnus</li><li><b>SMS</b> : uniquement pour vous prévenir</li>",
  "perm_no_h": "Ce que nous ne demandons jamais",
  "perm_no": "<li>Micro</li><li>Caméra</li><li>Photos et fichiers</li><li>Position</li><li>Identifiant publicitaire</li>",
- "perm_note": "Vérifiez vous-même : Paramètres → Applications → WeAreNear → Autorisations."
+ "perm_note": "Vérifiez vous-même : Paramètres → Applications → WeAreNear → Autorisations. La section « sécurité des données » de Google Play mentionne les « contacts » car les alertes partent vers le proche que vous choisissez, par SMS ou Telegram. Rien ne nous parvient."
 }

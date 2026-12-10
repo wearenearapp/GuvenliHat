@@ -133,10 +133,10 @@
  "ai_note": "Film und Bilder auf dieser Website sind mit künstlicher Intelligenz erzeugte, nachgestellte Szenen.",
  "perm_link": "🔒 Welche Berechtigungen wir brauchen – und welche nie",
  "perm_h": "Ihre Fotos gehen uns nichts an.",
- "perm_p": "Viele Apps wollen Ihr Mikrofon, Ihre Galerie und Ihren Standort. WeAreNear fragt nur nach dem, was zum Schutz von Anrufen nötig ist. Die vollständige Liste:",
+ "perm_p": "Viele Apps wollen Ihr Mikrofon, Ihre Galerie und Ihren Standort. WeAreNear fragt nur nach dem, was zum Schutz von Anrufen nötig ist. Die wichtigsten:",
  "perm_yes_h": "Was wir brauchen – und wozu",
  "perm_yes": "<li><b>Kontakte</b>: damit Anrufe von Bekannten durchkommen</li><li><b>Telefon und Anrufliste</b>: um unbekannte Anrufe zu blockieren</li><li><b>SMS</b>: nur um Sie zu benachrichtigen</li>",
  "perm_no_h": "Was wir nie verlangen",
  "perm_no": "<li>Mikrofon</li><li>Kamera</li><li>Fotos und Dateien</li><li>Standort</li><li>Werbe-ID</li>",
- "perm_note": "Prüfen Sie es selbst: Einstellungen → Apps → WeAreNear → Berechtigungen."
+ "perm_note": "Prüfen Sie es selbst: Einstellungen → Apps → WeAreNear → Berechtigungen. Im Abschnitt „Datensicherheit“ bei Google Play stehen „Kontakte“, weil Warnungen per SMS oder Telegram an das von Ihnen gewählte Familienmitglied gehen. Bei uns kommt nichts an."
 }
