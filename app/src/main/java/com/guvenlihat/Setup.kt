@@ -77,6 +77,13 @@ object Setup {
         false
     }
 
+    /**
+     * Pil tarafında sorun yok mu? Varsayılan telefon uygulaması olunca Android pil ayarını
+     * "kısıtlanamaz" diye kilitler (Xiaomi'de düğme gri kalır, kullanıcı değiştiremez);
+     * bu durumda da tamam sayılır. Aksi hâlde kurulum listesi ve haftalık özet boşuna uyarır.
+     */
+    fun batteryOk(ctx: Context): Boolean = isIgnoringBattery(ctx) || isDefaultDialer(ctx)
+
     /** Pil optimizasyonu listesini açar; kullanıcı Güvenli Hat'ı kendisi "Kısıtlama yok" yapar. */
     fun requestIgnoreBattery(act: Activity) {
         if (!tryStart(act, Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))) openAppDetails(act)

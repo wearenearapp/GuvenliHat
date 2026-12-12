@@ -217,15 +217,18 @@ class SettingsActivity : Activity() {
                 Setup.requestScreeningRole(this, RC_SCREENING)
             }
         }
-        statusRow("Pil kısıtlaması kaldırıldı", Setup.isIgnoringBattery(this), "Kısıtlamayı kaldır") {
+        statusRow("Pil kısıtlaması kaldırıldı", Setup.batteryOk(this), "Kısıtlamayı kaldır") {
             toast("Listede ${BuildConfig.APP_NAME} uygulamasını bulun ve \"Kısıtlama yok\" / \"Optimize etme\" seçin")
             Setup.requestIgnoreBattery(this)
         }
         if (Setup.isXiaomi()) {
-            note("Xiaomi telefonlarda şu iki ayar da mutlaka açılmalı (durumları buradan görülemiyor):")
+            note("Xiaomi telefonlarda şu ayarlar da mutlaka yapılmalı (durumları buradan görülemiyor):")
             smallButton("Otomatik başlatmayı aç") { Setup.openXiaomiAutostart(this) }
             smallButton("Diğer izinler: 'Kilit ekranında göster' ve 'Arka planda açılır pencere'") {
                 Setup.openXiaomiPermissions(this)
+            }
+            smallButton("Uygulama bilgisi: 'Kullanılmıyorsa uygulama etkinliğini duraklat' KAPALI olsun") {
+                Setup.openAppDetails(this)
             }
         }
         note("Cevapsız arama sayısının ${BuildConfig.APP_NAME} simgesinde görünmesi için bildirim ayarlarında 'Uygulama simgesi işaretleri' (rozet) açık olmalı.")

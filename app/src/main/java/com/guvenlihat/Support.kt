@@ -102,7 +102,7 @@ object Support {
         sb.append("Varsayılan telefon uygulaması: ${yesNo(Setup.isDefaultDialer(act))}\n")
         sb.append("Eksik izinler: ${if (missing.isEmpty()) "yok" else missing.joinToString { it.substringAfterLast('.') }}\n")
         sb.append("Sessiz engelleme: ${yesNo(Setup.hasScreeningRole(act))}\n")
-        sb.append("Pil kısıtlaması kaldırıldı: ${yesNo(Setup.isIgnoringBattery(act))}\n")
+        sb.append("Pil kısıtlaması kaldırıldı: ${yesNo(Setup.batteryOk(act))} (optimizasyon dışı: ${yesNo(Setup.isIgnoringBattery(act))})\n")
         sb.append("\n--- Ayarlar ---\n")
         sb.append("Süre sınırı: ${prefs.limitMinutes} dk (${prefs.limitMode.name})\n")
         sb.append("Kesilen numara engeli: ${prefs.redialBlockMinutes} dk\n")

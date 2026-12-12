@@ -64,7 +64,7 @@ object WeeklyReport {
         val problems = mutableListOf<String>()
         if (!Setup.isDefaultDialer(ctx)) problems.add("varsayılan telefon uygulaması değil")
         if (Setup.missingPermissions(ctx, prefs).isNotEmpty()) problems.add("bazı izinler kapalı")
-        if (!Setup.isIgnoringBattery(ctx)) problems.add("pil kısıtlaması açık")
+        if (!Setup.batteryOk(ctx)) problems.add("pil kısıtlaması açık")
         if (problems.isEmpty()) sb.append(" ✓ Koruma açık, her şey yolunda.")
         else sb.append(" ⚠ Dikkat: " + problems.joinToString(", ") + ". Telefonu kontrol edin.")
         return sb.toString()

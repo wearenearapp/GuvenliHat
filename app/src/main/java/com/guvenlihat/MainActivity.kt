@@ -473,18 +473,25 @@ class MainActivity : Activity() {
         }
         WeeklyReport.count(this, WeeklyReport.HELP)
         val first = prefs.safeContacts.firstOrNull()
+        // Konum yalnızca konum özelliği olan sürümde ve izin varsa gönderilir; Play sürümünde
+        // konum izni yok, "konum gelecek" deyip ardından "konum alınamadı" yazmak aileyi yanıltır.
+        val withLocation = BuildConfig.CARE_FEATURES && CareMonitor.hasLocationPermission(this)
+        val battery = CareMonitor.batteryText(this)
         Notifier.send(
             this,
             "🆘 YARDIM İSTEDİ! Telefonundaki Yardım düğmesine bastı." +
-                (if (first != null) " ${first.name} aranıyor." else "") + " Konum birkaç saniye içinde gelecek.",
+                (if (first != null) " ${first.name} aranıyor." else "") +
+                (if (withLocation) " Konum birkaç saniye içinde gelecek." else if (battery.isNotEmpty()) " $battery" else ""),
             userInitiated = true,
         )
-        val app = applicationContext
-        CareMonitor.getLocation(app) { loc ->
-            Notifier.send(
-                app, "🆘 Yardım isteyenin konumu: " + CareMonitor.locationText(loc) + " " + CareMonitor.batteryText(app),
-                userInitiated = true,
-            )
+        if (withLocation) {
+            val app = applicationContext
+            CareMonitor.getLocation(app) { loc ->
+                Notifier.send(
+                    app, "🆘 Yardım isteyenin konumu: " + CareMonitor.locationText(loc) + " " + CareMonitor.batteryText(app),
+                    userInitiated = true,
+                )
+            }
         }
         CallManager.startHelp(this)
         build()
