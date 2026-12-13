@@ -35,20 +35,21 @@ for c in ORDER:
     sfx = "" if c == DEFAULT else f"-{c}"
     v["film_full"], v["film_30"], v["film_15"] = f"/media/karakolda{sfx}.mp4", f"/media/karakolda-30sn{sfx}.mp4", f"/media/karakolda-15sn{sfx}.mp4"
     v["film_poster"] = f"/media/karakolda-kapak{sfx}.jpg"
+    v["hero_src"], v["hero_poster"] = f"/media/giris-ekip{sfx}.mp4", f"/media/giris-ekip-kapak{sfx}.jpg"
     v["film2_poster"] = f"/media/sirabizde-kapak{sfx}.jpg"
     # Sıra Bizde: her dilde 30 sn (önerilen), tam film ve 15 sn (Türkçe sesli; diğer dillerde konuşmasız, altyazılı)
     btn = lambda src, lab, on: (f'<button type="button"{" class=\"on\"" if on else ""} data-src="{src}" aria-pressed="{"true" if on else "false"}">{lab}</button>')
-    v["film2_src"] = f"/media/sirabizde-30sn{sfx}.mp4"
+    v["film2_src"] = f"/media/sirabizde{sfx}.mp4"
     v["film2_versions"] = (f'<div class="versions" role="group" aria-label="{t["versions_aria"]}">'
-                           + btn(f"/media/sirabizde-30sn{sfx}.mp4", t["v_30"], True)
-                           + btn(f"/media/sirabizde{sfx}.mp4", re.sub(r"\d+", "63", t["v_full"]), False)
+                           + btn(f"/media/sirabizde{sfx}.mp4", re.sub(r"\d+", "63", t["v_full"]), True)
+                           + btn(f"/media/sirabizde-30sn{sfx}.mp4", t["v_30"], False)
                            + btn(f"/media/sirabizde-15sn{sfx}.mp4", t["v_15"], False) + "</div>")
     # Dolandırıcının Kötü Günü: 30 sn (önerilen), tam film ve 15 sn
     v["film3_poster"] = f"/media/kotugun-kapak{sfx}.jpg"
-    v["film3_src"] = f"/media/kotugun-30sn{sfx}.mp4"
+    v["film3_src"] = f"/media/kotugun{sfx}.mp4"
     v["film3_versions"] = (f'<div class="versions" role="group" aria-label="{t["versions_aria"]}">'
-                           + btn(f"/media/kotugun-30sn{sfx}.mp4", t["v_30"], True)
-                           + btn(f"/media/kotugun{sfx}.mp4", re.sub(r"\d+", "39", t["v_full"]), False)
+                           + btn(f"/media/kotugun{sfx}.mp4", re.sub(r"\d+", "39", t["v_full"]), True)
+                           + btn(f"/media/kotugun-30sn{sfx}.mp4", t["v_30"], False)
                            + btn(f"/media/kotugun-15sn{sfx}.mp4", t["v_15"], False) + "</div>")
     v["privacy_url"] = "/privacy/" if c == DEFAULT else "/privacy/#en"
     v["support_url"] = "/support/" if c == DEFAULT else "/support/#en"
@@ -65,6 +66,13 @@ for c in ORDER:
     v["footer_langs"] = " ".join(
         f'<a href="{path(o)}" hreflang="{o}" lang="{o}">{langs[o]["_name"]}</a>' for o in ORDER)
     v["avail"] = f'<div class="avail" role="note"><div class="wrap">{t["avail"]}</div></div>' if t.get("avail") else ""
+    if t.get("play_url"):
+        play = (f'<a class="btn play" href="{t["play_url"]}" target="_blank" rel="noopener">'
+                f'<span aria-hidden="true">▶</span> {t["play_cta"]}</a>')
+        v["play_btn"] = v["play_btn_cta"] = play
+    else:
+        v["play_btn"] = f'<span class="btn soon" title="{t["soon_title"]}">Google Play · {t["soon"]}</span>'
+        v["play_btn_cta"] = f'<span class="btn soon" style="color:#fff;">Google Play · {t["soon"]}</span>'
     v.pop("lang_label", None)
 
     out = re.sub(r"\{\{(\w+)\}\}", lambda m: v[m.group(1)] if m.group(1) in v else m.group(0), tpl)
@@ -83,7 +91,7 @@ for c in ORDER:
 alts = "".join(f'\n    <xhtml:link rel="alternate" hreflang="{o}" href="{url(o)}"/>' for o in ORDER) + \
        f'\n    <xhtml:link rel="alternate" hreflang="x-default" href="{url(X_DEFAULT)}"/>'
 entries = "".join(f"\n  <url>\n    <loc>{url(c)}</loc>{alts}\n  </url>" for c in ORDER)
-entries += "".join(f"\n  <url>\n    <loc>{BASE}/{p}/</loc>\n  </url>" for p in ("privacy", "support"))
+entries += "".join(f"\n  <url>\n    <loc>{BASE}/{p}/</loc>\n  </url>" for p in ("privacy", "support", "kurulum/xiaomi", "kurulum/samsung"))
 (DOCS / "sitemap.xml").write_text(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
     'xmlns:xhtml="http://www.w3.org/1999/xhtml">' + entries + "\n</urlset>\n", encoding="utf-8")
