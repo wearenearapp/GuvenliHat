@@ -106,7 +106,7 @@ object Support {
         sb.append("\n--- Ayarlar ---\n")
         sb.append("Süre sınırı: ${prefs.limitMinutes} dk (${prefs.limitMode.name})\n")
         sb.append("Kesilen numara engeli: ${prefs.redialBlockMinutes} dk\n")
-        sb.append("Bilinmeyen filtre: ${yesNo(prefs.filterUnknown)}\n")
+        sb.append("Rehberde kayıtlı olmayan filtresi: ${yesNo(prefs.filterUnknown)}\n")
         sb.append("Arama bekliyorum açık: ${yesNo(prefs.relaxActive)}\n")
         sb.append("Bildirim yöntemi: ${prefs.notifyMethod.name}\n")
         sb.append("Güvenli kişi sayısı: ${prefs.safeContacts.size}\n")

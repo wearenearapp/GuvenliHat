@@ -287,7 +287,7 @@ class SettingsActivity : Activity() {
         root.addView(Ui.label(this, "Kimlere uygulansın?", 20f, bold = true))
         choice(
             listOf(
-                LimitMode.UNKNOWN_ONLY to "Sadece rehberde olmayan numaralar (önerilen)",
+                LimitMode.UNKNOWN_ONLY to "Sadece rehberde kayıtlı olmayan numaralar (önerilen)",
                 LimitMode.ALL_EXCEPT_SAFE to "Güvenli kişiler dışında herkes",
             ),
             prefs.limitMode,
@@ -306,7 +306,7 @@ class SettingsActivity : Activity() {
         section("5. Rehberde kayıtlı olmayan numaralar")
         @Suppress("DEPRECATION")
         val sw = Switch(this)
-        sw.text = "Rehberde olmayan ve gizli numaralar çalmasın"
+        sw.text = "Rehberde kayıtlı olmayan ve gizli numaralar çalmasın"
         sw.textSize = 20f
         sw.isChecked = prefs.filterUnknown
         sw.setOnCheckedChangeListener { _, checked -> prefs.filterUnknown = checked }

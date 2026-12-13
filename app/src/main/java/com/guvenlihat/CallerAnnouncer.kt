@@ -81,7 +81,7 @@ object CallerAnnouncer : TextToSpeech.OnInitListener {
         val name = PhoneUtils.contactName(ctx, number) ?: PhoneUtils.safeName(Prefs(ctx), number)
         return when {
             name != null -> "$name arıyor"
-            unknown -> "Dikkat. Rehberde olmayan bir numara arıyor"
+            unknown -> "Dikkat. Rehberde kayıtlı olmayan bir numara arıyor"
             else -> "Bir numara arıyor"
         }
     }

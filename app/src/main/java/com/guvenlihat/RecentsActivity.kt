@@ -134,7 +134,7 @@ class RecentsActivity : Activity() {
                     Ui.avatar(this, "?", null, 52, Ui.RED_TINT, Ui.RED).also {
                         (it as? android.widget.TextView)?.text = "!"
                     },
-                    r.title, "⚠ Rehberde Yok · $typeText · $time",
+                    r.title, "⚠ Rehberde Kayıtlı Değil · $typeText · $time",
                     titleColor = Ui.RED_DARK, subColor = Ui.RED,
                     fill = Ui.RED_TINT, stroke = Ui.RED, strokeDp = 2, onClick = onClick,
                 )

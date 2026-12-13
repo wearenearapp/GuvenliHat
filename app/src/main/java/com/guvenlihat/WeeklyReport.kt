@@ -59,7 +59,7 @@ object WeeklyReport {
             else "Rehberde kayıtlı olmayan numaralardan $blocked arama engellendi" + (if (distinct > 1) " ($distinct farklı numara)." else "."),
         )
         if (cut > 0) sb.append(" $cut uzun görüşme otomatik kesildi.")
-        if (out > 0) sb.append(" Rehberde olmayan numaraları $out kez aradı.")
+        if (out > 0) sb.append(" Rehberde kayıtlı olmayan numaraları $out kez aradı.")
         if (help > 0) sb.append(" Yardım düğmesine $help kez basıldı.")
         val problems = mutableListOf<String>()
         if (!Setup.isDefaultDialer(ctx)) problems.add("varsayılan telefon uygulaması değil")
