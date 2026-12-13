@@ -303,7 +303,7 @@ class SettingsActivity : Activity() {
         note("Dolandırıcılar kesilen hattı genelde hemen geri arar; kısa süreler bu yüzden daha az korur.")
 
         // 5. Filtre
-        section("5. Bilinmeyen arama filtresi")
+        section("5. Rehberde kayıtlı olmayan numaralar")
         @Suppress("DEPRECATION")
         val sw = Switch(this)
         sw.text = "Rehberde olmayan ve gizli numaralar çalmasın"

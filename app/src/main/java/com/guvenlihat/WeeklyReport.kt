@@ -56,7 +56,7 @@ object WeeklyReport {
         val sb = StringBuilder("📊 Haftalık özet: ")
         sb.append(
             if (blocked == 0) "Bu hafta engellenen arama yok."
-            else "$blocked bilinmeyen arama engellendi" + (if (distinct > 1) " ($distinct farklı numara)." else "."),
+            else "Rehberde kayıtlı olmayan numaralardan $blocked arama engellendi" + (if (distinct > 1) " ($distinct farklı numara)." else "."),
         )
         if (cut > 0) sb.append(" $cut uzun görüşme otomatik kesildi.")
         if (out > 0) sb.append(" Rehberde olmayan numaraları $out kez aradı.")
