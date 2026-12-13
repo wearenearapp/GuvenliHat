@@ -337,8 +337,8 @@ object CallFlow {
             Ui.ask(
                 act, "Dikkat!",
                 "$number rehberinizde kayıtlı değil.\n\n" +
-                    "Tanımadığınız kişiler sizden para, şifre veya kod isteyebilir. " +
-                    "Böyle bir şey istenirse hemen kapatın.\n\nYine de aransın mı?",
+                    "Bu numaradaki kişi sizden para, şifre veya kod isterse " +
+                    "hemen kapatın.\n\nYine de aransın mı?",
                 yes = "Ara",
             ) { PhoneUtils.placeCall(act, number) }
         } else {

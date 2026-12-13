@@ -122,7 +122,7 @@ object CallManager {
         val text = when {
             reason == REASON_REDIAL -> "Az önce görüşmesi kesilen $number numarası tekrar aradı, engellendi."
             number == null -> "Gizli numaradan arandı, arama engellendi."
-            else -> "Rehberde olmayan $number numarası aradı, arama engellendi."
+            else -> "Rehberde kayıtlı olmayan $number numarası aradı, arama engellendi."
         }
         Notifier.send(ctx, text, throttleKey = "blk_" + PhoneUtils.key(number).ifEmpty { "gizli" })
     }
@@ -190,14 +190,14 @@ object CallManager {
 
         if (incoming && unknown && prefs.filterUnknown && prefs.relaxActive) {
             Notifier.send(
-                app, "\"Arama bekliyorum\" açıkken rehberde olmayan ${number ?: "gizli numara"} aradı, arama çalıyor.",
+                app, "\"Arama bekliyorum\" açıkken rehberde kayıtlı olmayan ${number ?: "gizli numara"} aradı, arama çalıyor.",
                 throttleKey = "relaxin_" + PhoneUtils.key(number).ifEmpty { "gizli" },
             )
         }
         if (!incoming && unknown && !emergency && !safe) {
             WeeklyReport.count(app, WeeklyReport.OUT_UNKNOWN)
             Notifier.send(
-                app, "Rehberde olmayan $number numarasını arıyor.",
+                app, "Rehberde kayıtlı olmayan $number numarasını arıyor.",
                 throttleKey = "out_" + PhoneUtils.key(number), throttleMs = 30 * 60_000L,
             )
         }
@@ -329,7 +329,7 @@ object CallManager {
 
     private fun who(info: CallInfo): String {
         val n = info.number ?: return "Gizli numara"
-        if (info.unknown) return "$n (rehberde yok)"
+        if (info.unknown) return "$n (rehberde kayıtlı değil)"
         val name = PhoneUtils.contactName(app, n)
         val tag = if (info.recent) ", rehbere yeni eklendi" else ""
         return if (name != null) "$name ($n$tag)" else n
@@ -409,7 +409,7 @@ object CallManager {
         prefs.relaxUntil = System.currentTimeMillis() + minutes * 60_000L
         Notifier.send(
             ctx,
-            "\"Arama bekliyorum\" açıldı: $minutes dakika boyunca rehberde olmayan numaralar da arayabilir. " +
+            "\"Arama bekliyorum\" açıldı: $minutes dakika boyunca rehberde kayıtlı olmayan numaralar da arayabilir. " +
                 "Süre sınırı açık kalıyor.",
         )
     }

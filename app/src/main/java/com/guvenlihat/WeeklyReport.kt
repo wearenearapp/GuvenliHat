@@ -56,15 +56,15 @@ object WeeklyReport {
         val sb = StringBuilder("📊 Haftalık özet: ")
         sb.append(
             if (blocked == 0) "Bu hafta engellenen arama yok."
-            else "$blocked bilinmeyen arama engellendi" + (if (distinct > 1) " ($distinct farklı numara)." else "."),
+            else "Rehberde kayıtlı olmayan numaralardan $blocked arama engellendi" + (if (distinct > 1) " ($distinct farklı numara)." else "."),
         )
         if (cut > 0) sb.append(" $cut uzun görüşme otomatik kesildi.")
-        if (out > 0) sb.append(" Rehberde olmayan numaraları $out kez aradı.")
+        if (out > 0) sb.append(" Rehberde kayıtlı olmayan numaraları $out kez aradı.")
         if (help > 0) sb.append(" Yardım düğmesine $help kez basıldı.")
         val problems = mutableListOf<String>()
         if (!Setup.isDefaultDialer(ctx)) problems.add("varsayılan telefon uygulaması değil")
         if (Setup.missingPermissions(ctx, prefs).isNotEmpty()) problems.add("bazı izinler kapalı")
-        if (!Setup.isIgnoringBattery(ctx)) problems.add("pil kısıtlaması açık")
+        if (!Setup.batteryOk(ctx)) problems.add("pil kısıtlaması açık")
         if (problems.isEmpty()) sb.append(" ✓ Koruma açık, her şey yolunda.")
         else sb.append(" ⚠ Dikkat: " + problems.joinToString(", ") + ". Telefonu kontrol edin.")
         return sb.toString()

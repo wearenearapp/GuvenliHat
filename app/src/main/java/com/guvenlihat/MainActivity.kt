@@ -158,7 +158,7 @@ class MainActivity : Activity() {
             if (prefs.relaxActive) {
                 val left = (prefs.relaxUntil - System.currentTimeMillis()) / 60_000L + 1
                 val box = Ui.label(
-                    this, "⏳ Tanımadığınız numaralar da arayabilir.\nKalan süre: $left dakika", 21f, Ui.TEXT, bold = true,
+                    this, "⏳ Rehberde kayıtlı olmayan numaralar da arayabilir.\nKalan süre: $left dakika", 21f, Ui.TEXT, bold = true,
                 )
                 val p = Ui.dp(this, 14)
                 box.setPadding(p, p, p, p)
@@ -328,7 +328,7 @@ class MainActivity : Activity() {
         val text = StringBuilder()
         text.append("${BuildConfig.APP_NAME} sizi telefon dolandırıcılığından korur. Bunun için:\n\n")
         text.append("• Rehberinizi ve arama kayıtlarınızı telefonunuzda okur. Bunlar internete gönderilmez.\n\n")
-        text.append("• Rehberde olmayan numaraların aramalarını engeller, tanımadığınız biriyle uzun görüşmeleri keser ve bir yakınınızı arar.\n\n")
+        text.append("• Rehberde kayıtlı olmayan numaraların aramalarını engeller, bu numaralarla uzun görüşmeleri keser ve bir yakınınızı arar.\n\n")
         text.append("• Engellenen aramaları, kesilen görüşmeleri, rehber değişikliklerini ve Yardım çağrılarını, arayan numarayla birlikte, seçtiğiniz yakınlarınıza SMS veya Telegram ile bildirir.\n\n")
         if (BuildConfig.CARE_FEATURES) {
             text.append("• Aileniz açarsa: konumunuzu ve telefonu en son ne zaman kullandığınızı yakınlarınızla paylaşır. Konum her paylaşıldığında telefonunuzda bildirim görürsünüz.\n\n")
@@ -473,18 +473,25 @@ class MainActivity : Activity() {
         }
         WeeklyReport.count(this, WeeklyReport.HELP)
         val first = prefs.safeContacts.firstOrNull()
+        // Konum yalnızca konum özelliği olan sürümde ve izin varsa gönderilir; Play sürümünde
+        // konum izni yok, "konum gelecek" deyip ardından "konum alınamadı" yazmak aileyi yanıltır.
+        val withLocation = BuildConfig.CARE_FEATURES && CareMonitor.hasLocationPermission(this)
+        val battery = CareMonitor.batteryText(this)
         Notifier.send(
             this,
             "🆘 YARDIM İSTEDİ! Telefonundaki Yardım düğmesine bastı." +
-                (if (first != null) " ${first.name} aranıyor." else "") + " Konum birkaç saniye içinde gelecek.",
+                (if (first != null) " ${first.name} aranıyor." else "") +
+                (if (withLocation) " Konum birkaç saniye içinde gelecek." else if (battery.isNotEmpty()) " $battery" else ""),
             userInitiated = true,
         )
-        val app = applicationContext
-        CareMonitor.getLocation(app) { loc ->
-            Notifier.send(
-                app, "🆘 Yardım isteyenin konumu: " + CareMonitor.locationText(loc) + " " + CareMonitor.batteryText(app),
-                userInitiated = true,
-            )
+        if (withLocation) {
+            val app = applicationContext
+            CareMonitor.getLocation(app) { loc ->
+                Notifier.send(
+                    app, "🆘 Yardım isteyenin konumu: " + CareMonitor.locationText(loc) + " " + CareMonitor.batteryText(app),
+                    userInitiated = true,
+                )
+            }
         }
         CallManager.startHelp(this)
         build()
@@ -591,7 +598,7 @@ class MainActivity : Activity() {
         }
         Ui.actions(
             this,
-            "Tanımadığınız bir numaradan (hastane, doktor, kargo) arama mı bekliyorsunuz?\n\n" +
+            "Rehberde kayıtlı olmayan bir numaradan (hastane, doktor, kargo) arama mı bekliyorsunuz?\n\n" +
                 "Seçtiğiniz süre boyunca bu aramalar engellenmez. Aileniz bilgilendirilir.",
             options,
         )

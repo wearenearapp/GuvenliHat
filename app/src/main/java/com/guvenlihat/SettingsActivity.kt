@@ -217,15 +217,18 @@ class SettingsActivity : Activity() {
                 Setup.requestScreeningRole(this, RC_SCREENING)
             }
         }
-        statusRow("Pil kısıtlaması kaldırıldı", Setup.isIgnoringBattery(this), "Kısıtlamayı kaldır") {
+        statusRow("Pil kısıtlaması kaldırıldı", Setup.batteryOk(this), "Kısıtlamayı kaldır") {
             toast("Listede ${BuildConfig.APP_NAME} uygulamasını bulun ve \"Kısıtlama yok\" / \"Optimize etme\" seçin")
             Setup.requestIgnoreBattery(this)
         }
         if (Setup.isXiaomi()) {
-            note("Xiaomi telefonlarda şu iki ayar da mutlaka açılmalı (durumları buradan görülemiyor):")
+            note("Xiaomi telefonlarda şu ayarlar da mutlaka yapılmalı (durumları buradan görülemiyor):")
             smallButton("Otomatik başlatmayı aç") { Setup.openXiaomiAutostart(this) }
             smallButton("Diğer izinler: 'Kilit ekranında göster' ve 'Arka planda açılır pencere'") {
                 Setup.openXiaomiPermissions(this)
+            }
+            smallButton("Uygulama bilgisi: 'Kullanılmıyorsa uygulama etkinliğini duraklat' KAPALI olsun") {
+                Setup.openAppDetails(this)
             }
         }
         note("Cevapsız arama sayısının ${BuildConfig.APP_NAME} simgesinde görünmesi için bildirim ayarlarında 'Uygulama simgesi işaretleri' (rozet) açık olmalı.")
@@ -284,7 +287,7 @@ class SettingsActivity : Activity() {
         root.addView(Ui.label(this, "Kimlere uygulansın?", 20f, bold = true))
         choice(
             listOf(
-                LimitMode.UNKNOWN_ONLY to "Sadece rehberde olmayan numaralar (önerilen)",
+                LimitMode.UNKNOWN_ONLY to "Sadece rehberde kayıtlı olmayan numaralar (önerilen)",
                 LimitMode.ALL_EXCEPT_SAFE to "Güvenli kişiler dışında herkes",
             ),
             prefs.limitMode,
@@ -300,10 +303,10 @@ class SettingsActivity : Activity() {
         note("Dolandırıcılar kesilen hattı genelde hemen geri arar; kısa süreler bu yüzden daha az korur.")
 
         // 5. Filtre
-        section("5. Bilinmeyen arama filtresi")
+        section("5. Rehberde kayıtlı olmayan numaralar")
         @Suppress("DEPRECATION")
         val sw = Switch(this)
-        sw.text = "Rehberde olmayan ve gizli numaralar çalmasın"
+        sw.text = "Rehberde kayıtlı olmayan ve gizli numaralar çalmasın"
         sw.textSize = 20f
         sw.isChecked = prefs.filterUnknown
         sw.setOnCheckedChangeListener { _, checked -> prefs.filterUnknown = checked }
