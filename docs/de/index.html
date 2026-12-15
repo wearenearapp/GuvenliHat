@@ -232,6 +232,12 @@
     header .wrap { gap:8px; }
   }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
+  .product { background:#F4F7F5; }
+  .checks { list-style:none; padding:0; margin:18px 0 0; }
+  .checks li { padding:6px 0 6px 34px; position:relative; font-size:19px; }
+  .checks li::before { content:"✓"; position:absolute; left:0; top:4px; width:24px; height:24px; border-radius:50%; background:#2EA064; color:#fff; font-size:15px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .guides { font-size:18px; margin-top:14px; }
+  .guides a { font-weight:700; }
 </style>
 </head>
 <body>
@@ -251,13 +257,43 @@
         <h1>Würde Ihre Mutter Ihnen erzählen, was ihr passiert ist?</h1>
         <p>Betrüger rufen unsere Eltern an und geben sich als Staatsanwalt oder Polizist aus. Sie halten sie stundenlang in der Leitung, machen ihnen Angst und verbieten ihnen, mit jemandem darüber zu sprechen. <strong>Mit WeAreNear klingelt dieser Anruf gar nicht erst, und Sie werden sofort informiert.</strong></p>
         <div class="btns">
-          <a class="btn primary" href="#video">▶ Film ansehen</a>
           <span class="btn soon" title="Bald bei Google Play">Google Play · Bald verfügbar</span>
+          <a class="btn ghost" href="#video">▶ Film ansehen</a>
         </div>
         <div class="pills"><span>Kostenlos</span><span>Werbefrei</span><span>Hört keine Gespräche mit</span><span>Daten bleiben auf dem Telefon</span></div>
         <a class="permlink" href="#izinler">🔒 Welche Berechtigungen wir brauchen – und welche nie</a>
       </div>
       <div class="phone"><video src="/media/giris-ekip-de.mp4" poster="/media/giris-ekip-kapak-de.jpg" autoplay muted loop playsinline aria-label="Nachgestellte Szene: ein Team falscher Staatsanwälte bereit zum Telefonbetrug"></video></div>
+    </div>
+  </section>
+
+
+  <section>
+    <div class="wrap">
+      <h2>Was macht die App?</h2>
+      <div class="grid six">
+        <div class="card"><span class="ico">🛡️</span><h3>Blockiert Unbekannte</h3><p>Nummern, die nicht im Telefonbuch stehen, und unterdrückte Nummern lassen das Telefon nicht klingeln. Die Familie kann diesen Filter ausschalten.</p></div>
+        <div class="card"><span class="ico">⏱️</span><h3>Beendet lange Gespräche</h3><p>Ein Gespräch mit einer unbekannten Nummer endet nach der eingestellten Zeit automatisch, danach wird eine Vertrauensperson angerufen.</p></div>
+        <div class="card"><span class="ico">🔁</span><h3>Sperrt Rückrufe</h3><p>Gegen den Trick „Rufen Sie mich zurück, wenn die Verbindung abbricht“ kann die getrennte Nummer eine Zeit lang nicht angerufen werden.</p></div>
+        <div class="card"><span class="ico">👨‍👩‍👧</span><h3>Informiert die Familie</h3><p>Blockierte und beendete Anrufe werden auf dem von der Familie gewählten Weg gemeldet: SMS oder Telegram.</p></div>
+        <div class="card"><span class="ico">❤️</span><h3>Hilfe-Taste</h3><p>Wird die Taste auf dem Startbildschirm 3 Sekunden gedrückt, werden die Angehörigen nacheinander angerufen und benachrichtigt.</p></div>
+        <div class="card"><span class="ico">👵</span><h3>Seniorenfreundlich</h3><p>Große Schrift, große Tasten, ruhige Farben. Rot wird nur für verdächtige Anrufe verwendet.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="notify">
+    <div class="wrap">
+      <div class="photo">
+        <img src="/media/serkan-ofis.webp" alt="Nachgestellte Szene: ein Mann liest in seinem Büro eine Benachrichtigung auf dem Telefon und wirkt erleichtert" loading="lazy">
+        <div class="sms"><small>SMS · WeAreNear</small>Eine unbekannte Nummer (+XX XXX XXXXXXX) hat angerufen. Der Anruf wurde blockiert.</div>
+      </div>
+      <div>
+        <span class="eyebrow">Die Familie weiß es sofort</span>
+        <h2>Sie erfahren als Erste, was auf dem Telefon Ihrer Mutter passiert.</h2>
+        <p class="lead">Jeder blockierte Anruf, jedes beendete verdächtige Gespräch, jede Änderung im Telefonbuch und jeder Hilferuf wird an die Personen Ihrer Wahl gemeldet, per SMS oder Telegram und mit der Nummer des Anrufers.</p>
+        <p class="lead" style="margin-bottom:0">So wissen Sie Bescheid, auch wenn Ihre Mutter sich schämt, es zu erzählen.</p>
+      </div>
     </div>
   </section>
 
@@ -276,36 +312,6 @@
           <button type="button" data-src="/media/karakolda-30sn-de.mp4" aria-pressed="false">30 s</button>
           <button type="button" data-src="/media/karakolda-15sn-de.mp4" aria-pressed="false">15 s</button>
         </div>
-        <p class="vnote">Ohne Dialog: Musik und deutsche Untertitel. Ton einschalten.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="film film2" id="sira-bizde">
-    <div class="wrap">
-      <div>
-        <span class="eyebrow">Zweiter Film</span>
-        <h2>Jetzt sind wir dran.</h2>
-        <p class="lead">Jahrelang haben sie uns beschützt. Heute genügt ein einziger Anruf, um ihnen Angst zu machen. Die Geschichte einer Mutter und ihres Sohnes, deren Rollen sich umgekehrt haben.</p>
-      </div>
-      <div class="filmbox">
-        <div class="player"><video src="/media/sirabizde-de.mp4" poster="/media/sirabizde-kapak-de.jpg" controls preload="none" playsinline aria-label="Jetzt sind wir dran: WeAreNear-Kurzfilm mit deutschen Untertiteln"></video></div>
-        <div class="versions" role="group" aria-label="Filmversion"><button type="button" class="on" data-src="/media/sirabizde-de.mp4" aria-pressed="true">Ganzer Film · 63 s</button><button type="button" data-src="/media/sirabizde-30sn-de.mp4" aria-pressed="false">30 s</button><button type="button" data-src="/media/sirabizde-15sn-de.mp4" aria-pressed="false">15 s</button></div>
-        <p class="vnote">Ohne Dialog: Musik und deutsche Untertitel. Ton einschalten.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="film film3" id="kotu-gun">
-    <div class="wrap">
-      <div>
-        <span class="eyebrow">Dritter Film</span>
-        <h2>Ein schlechter Tag für Betrüger.</h2>
-        <p class="lead">Ein Arbeitstag in einer Betrüger-Telefonzentrale. Was passiert, wenn jede Nummer, die sie wählen, von WeAreNear geschützt ist? Diesmal sehen Sie die Geschichte aus ihrer Sicht.</p>
-      </div>
-      <div class="filmbox">
-        <div class="player"><video src="/media/kotugun-de.mp4" poster="/media/kotugun-kapak-de.jpg" controls preload="none" playsinline aria-label="Ein schlechter Tag für Betrüger: WeAreNear-Kurzfilm mit deutschen Untertiteln"></video></div>
-        <div class="versions" role="group" aria-label="Filmversion"><button type="button" class="on" data-src="/media/kotugun-de.mp4" aria-pressed="true">Ganzer Film · 39 s</button><button type="button" data-src="/media/kotugun-30sn-de.mp4" aria-pressed="false">30 s</button><button type="button" data-src="/media/kotugun-15sn-de.mp4" aria-pressed="false">15 s</button></div>
         <p class="vnote">Ohne Dialog: Musik und deutsche Untertitel. Ton einschalten.</p>
       </div>
     </div>
@@ -343,32 +349,18 @@
     </div>
   </section>
 
-  <section class="notify">
+  <section id="kurulum">
     <div class="wrap">
-      <div class="photo">
-        <img src="/media/serkan-ofis.webp" alt="Nachgestellte Szene: ein Mann liest in seinem Büro eine Benachrichtigung auf dem Telefon und wirkt erleichtert" loading="lazy">
-        <div class="sms"><small>SMS · WeAreNear</small>Eine unbekannte Nummer (+XX XXX XXXXXXX) hat angerufen. Der Anruf wurde blockiert.</div>
+      <span class="eyebrow">Einfach eingerichtet</span>
+      <h2>So wird sie eingerichtet</h2>
+      <p class="lead">Meist richtet ein Familienmitglied die App gemeinsam mit Mutter oder Vater auf deren Telefon ein.</p>
+      <div class="steps">
+        <div class="step"><p><b>Herunterladen.</b> Installieren Sie WeAreNear aus Google Play auf dem Telefon Ihres Angehörigen.</p></div>
+        <div class="step"><p><b>Als Standard-Telefon-App festlegen.</b> Vertrauenspersonen und Ihre eigene Nummer hinzufügen.</p></div>
+        <div class="step"><p><b>Benachrichtigungsweg wählen.</b> SMS oder Telegram. Einstellungen mit einer PIN sperren, fertig.</p></div>
       </div>
-      <div>
-        <span class="eyebrow">Die Familie weiß es sofort</span>
-        <h2>Sie erfahren als Erste, was auf dem Telefon Ihrer Mutter passiert.</h2>
-        <p class="lead">Jeder blockierte Anruf, jedes beendete verdächtige Gespräch, jede Änderung im Telefonbuch und jeder Hilferuf wird an die Personen Ihrer Wahl gemeldet, per SMS oder Telegram und mit der Nummer des Anrufers.</p>
-        <p class="lead" style="margin-bottom:0">So wissen Sie Bescheid, auch wenn Ihre Mutter sich schämt, es zu erzählen.</p>
-      </div>
-    </div>
-  </section>
-
-  <section style="padding-top:0;">
-    <div class="wrap">
-      <h2>Was macht die App?</h2>
-      <div class="grid six">
-        <div class="card"><span class="ico">🛡️</span><h3>Blockiert Unbekannte</h3><p>Nummern, die nicht im Telefonbuch stehen, und unterdrückte Nummern lassen das Telefon nicht klingeln. Die Familie kann diesen Filter ausschalten.</p></div>
-        <div class="card"><span class="ico">⏱️</span><h3>Beendet lange Gespräche</h3><p>Ein Gespräch mit einer unbekannten Nummer endet nach der eingestellten Zeit automatisch, danach wird eine Vertrauensperson angerufen.</p></div>
-        <div class="card"><span class="ico">🔁</span><h3>Sperrt Rückrufe</h3><p>Gegen den Trick „Rufen Sie mich zurück, wenn die Verbindung abbricht“ kann die getrennte Nummer eine Zeit lang nicht angerufen werden.</p></div>
-        <div class="card"><span class="ico">👨‍👩‍👧</span><h3>Informiert die Familie</h3><p>Blockierte und beendete Anrufe werden auf dem von der Familie gewählten Weg gemeldet: SMS oder Telegram.</p></div>
-        <div class="card"><span class="ico">❤️</span><h3>Hilfe-Taste</h3><p>Wird die Taste auf dem Startbildschirm 3 Sekunden gedrückt, werden die Angehörigen nacheinander angerufen und benachrichtigt.</p></div>
-        <div class="card"><span class="ico">👵</span><h3>Seniorenfreundlich</h3><p>Große Schrift, große Tasten, ruhige Farben. Rot wird nur für verdächtige Anrufe verwendet.</p></div>
-      </div>
+      <p class="note">Beim ersten Start sieht die geschützte Person einen Bildschirm, der erklärt, was die App tut, und stimmt zu. Danach wird das Telefon wie gewohnt benutzt.</p>
+      
     </div>
   </section>
 
@@ -395,19 +387,36 @@
     </div>
   </section>
 
-  <section id="kurulum">
+  <section class="film film2" id="sira-bizde">
     <div class="wrap">
-      <span class="eyebrow">Einfach eingerichtet</span>
-      <h2>So wird sie eingerichtet</h2>
-      <p class="lead">Meist richtet ein Familienmitglied die App gemeinsam mit Mutter oder Vater auf deren Telefon ein.</p>
-      <div class="steps">
-        <div class="step"><p><b>Herunterladen.</b> Installieren Sie WeAreNear aus Google Play auf dem Telefon Ihres Angehörigen.</p></div>
-        <div class="step"><p><b>Als Standard-Telefon-App festlegen.</b> Vertrauenspersonen und Ihre eigene Nummer hinzufügen.</p></div>
-        <div class="step"><p><b>Benachrichtigungsweg wählen.</b> SMS oder Telegram. Einstellungen mit einer PIN sperren, fertig.</p></div>
+      <div>
+        <span class="eyebrow">Zweiter Film</span>
+        <h2>Jetzt sind wir dran.</h2>
+        <p class="lead">Jahrelang haben sie uns beschützt. Heute genügt ein einziger Anruf, um ihnen Angst zu machen. Die Geschichte einer Mutter und ihres Sohnes, deren Rollen sich umgekehrt haben.</p>
       </div>
-      <p class="note">Beim ersten Start sieht die geschützte Person einen Bildschirm, der erklärt, was die App tut, und stimmt zu. Danach wird das Telefon wie gewohnt benutzt.</p>
+      <div class="filmbox">
+        <div class="player"><video src="/media/sirabizde-de.mp4" poster="/media/sirabizde-kapak-de.jpg" controls preload="none" playsinline aria-label="Jetzt sind wir dran: WeAreNear-Kurzfilm mit deutschen Untertiteln"></video></div>
+        <div class="versions" role="group" aria-label="Filmversion"><button type="button" class="on" data-src="/media/sirabizde-de.mp4" aria-pressed="true">Ganzer Film · 63 s</button><button type="button" data-src="/media/sirabizde-30sn-de.mp4" aria-pressed="false">30 s</button><button type="button" data-src="/media/sirabizde-15sn-de.mp4" aria-pressed="false">15 s</button></div>
+        <p class="vnote">Ohne Dialog: Musik und deutsche Untertitel. Ton einschalten.</p>
+      </div>
     </div>
   </section>
+
+  <section class="film film3" id="kotu-gun">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">Dritter Film</span>
+        <h2>Ein schlechter Tag für Betrüger.</h2>
+        <p class="lead">Ein Arbeitstag in einer Betrüger-Telefonzentrale. Was passiert, wenn jede Nummer, die sie wählen, von WeAreNear geschützt ist? Diesmal sehen Sie die Geschichte aus ihrer Sicht.</p>
+      </div>
+      <div class="filmbox">
+        <div class="player"><video src="/media/kotugun-de.mp4" poster="/media/kotugun-kapak-de.jpg" controls preload="none" playsinline aria-label="Ein schlechter Tag für Betrüger: WeAreNear-Kurzfilm mit deutschen Untertiteln"></video></div>
+        <div class="versions" role="group" aria-label="Filmversion"><button type="button" class="on" data-src="/media/kotugun-de.mp4" aria-pressed="true">Ganzer Film · 39 s</button><button type="button" data-src="/media/kotugun-30sn-de.mp4" aria-pressed="false">30 s</button><button type="button" data-src="/media/kotugun-15sn-de.mp4" aria-pressed="false">15 s</button></div>
+        <p class="vnote">Ohne Dialog: Musik und deutsche Untertitel. Ton einschalten.</p>
+      </div>
+    </div>
+  </section>
+
 
   <section style="padding-top:0;">
     <div class="wrap">

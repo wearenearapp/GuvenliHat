@@ -232,6 +232,12 @@
     header .wrap { gap:8px; }
   }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
+  .product { background:#F4F7F5; }
+  .checks { list-style:none; padding:0; margin:18px 0 0; }
+  .checks li { padding:6px 0 6px 34px; position:relative; font-size:19px; }
+  .checks li::before { content:"✓"; position:absolute; left:0; top:4px; width:24px; height:24px; border-radius:50%; background:#2EA064; color:#fff; font-size:15px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .guides { font-size:18px; margin-top:14px; }
+  .guides a { font-weight:700; }
 </style>
 </head>
 <body>
@@ -251,13 +257,43 @@
         <h1>Votre mère vous raconterait-elle ce qui lui est arrivé ?</h1>
         <p>Des escrocs appellent nos parents en se faisant passer pour un procureur ou un policier. Ils les gardent des heures au téléphone, leur font peur et leur interdisent d'en parler. <strong>Avec WeAreNear, cet appel ne sonne jamais, et vous êtes prévenu aussitôt.</strong></p>
         <div class="btns">
-          <a class="btn primary" href="#video">▶ Voir le film</a>
           <span class="btn soon" title="Bientôt sur Google Play">Google Play · Bientôt disponible</span>
+          <a class="btn ghost" href="#video">▶ Voir le film</a>
         </div>
         <div class="pills"><span>Gratuite</span><span>Sans publicité</span><span>N'écoute jamais les appels</span><span>Les données restent sur le téléphone</span></div>
         <a class="permlink" href="#izinler">🔒 Les autorisations que nous demandons, et celles que nous ne demandons jamais</a>
       </div>
       <div class="phone"><video src="/media/giris-ekip-fr.mp4" poster="/media/giris-ekip-kapak-fr.jpg" autoplay muted loop playsinline aria-label="Reconstitution : une équipe de faux procureurs prête à escroquer par téléphone"></video></div>
+    </div>
+  </section>
+
+
+  <section>
+    <div class="wrap">
+      <h2>Que fait l'application ?</h2>
+      <div class="grid six">
+        <div class="card"><span class="ico">🛡️</span><h3>Bloque les inconnus</h3><p>Les numéros absents du répertoire et les numéros masqués ne font jamais sonner le téléphone. La famille peut désactiver ce filtre.</p></div>
+        <div class="card"><span class="ico">⏱️</span><h3>Coupe les appels trop longs</h3><p>Un appel avec un numéro inconnu se coupe automatiquement après la durée choisie, puis un proche de confiance est appelé.</p></div>
+        <div class="card"><span class="ico">🔁</span><h3>Bloque le rappel</h3><p>Contre la ruse du « rappelez-moi si ça coupe », le numéro coupé ne peut plus être appelé pendant un moment.</p></div>
+        <div class="card"><span class="ico">👨‍👩‍👧</span><h3>Informe la famille</h3><p>Les appels bloqués et coupés sont signalés par le moyen choisi par la famille : SMS ou Telegram.</p></div>
+        <div class="card"><span class="ico">❤️</span><h3>Bouton d'aide</h3><p>Un appui de 3 secondes sur le bouton de l'écran d'accueil appelle les proches un par un et les prévient.</p></div>
+        <div class="card"><span class="ico">👵</span><h3>Pensée pour les seniors</h3><p>Grands caractères, grands boutons, couleurs sobres. Le rouge n'est utilisé que pour les appels suspects.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="notify">
+    <div class="wrap">
+      <div class="photo">
+        <img src="/media/serkan-ofis.webp" alt="Reconstitution : un homme lit une notification sur son téléphone dans son bureau et semble soulagé" loading="lazy">
+        <div class="sms"><small>SMS · WeAreNear</small>Un numéro inconnu (+XX X XX XX XX XX) a appelé. L'appel a été bloqué.</div>
+      </div>
+      <div>
+        <span class="eyebrow">La famille prévenue aussitôt</span>
+        <h2>Vous êtes le premier à savoir ce qui se passe sur le téléphone de votre mère.</h2>
+        <p class="lead">Chaque appel bloqué, chaque appel suspect coupé, chaque modification du répertoire et chaque appel à l'aide est envoyé aux proches de votre choix, par SMS ou Telegram, avec le numéro de l'appelant.</p>
+        <p class="lead" style="margin-bottom:0">Ainsi, même si votre mère n'ose pas en parler par honte, vous le savez.</p>
+      </div>
     </div>
   </section>
 
@@ -276,36 +312,6 @@
           <button type="button" data-src="/media/karakolda-30sn-fr.mp4" aria-pressed="false">30 s</button>
           <button type="button" data-src="/media/karakolda-15sn-fr.mp4" aria-pressed="false">15 s</button>
         </div>
-        <p class="vnote">Sans dialogues : musique et sous-titres en français. Activez le son.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="film film2" id="sira-bizde">
-    <div class="wrap">
-      <div>
-        <span class="eyebrow">Deuxième film</span>
-        <h2>Maintenant, c'est notre tour.</h2>
-        <p class="lead">Pendant des années, ils nous ont protégés. Aujourd'hui, un seul appel suffit à leur faire peur. L'histoire d'une mère et de son fils dont les rôles se sont inversés.</p>
-      </div>
-      <div class="filmbox">
-        <div class="player"><video src="/media/sirabizde-fr.mp4" poster="/media/sirabizde-kapak-fr.jpg" controls preload="none" playsinline aria-label="À notre tour : court métrage WeAreNear, sous-titré en français"></video></div>
-        <div class="versions" role="group" aria-label="Version du film"><button type="button" class="on" data-src="/media/sirabizde-fr.mp4" aria-pressed="true">Film complet · 63 s</button><button type="button" data-src="/media/sirabizde-30sn-fr.mp4" aria-pressed="false">30 s</button><button type="button" data-src="/media/sirabizde-15sn-fr.mp4" aria-pressed="false">15 s</button></div>
-        <p class="vnote">Sans dialogues : musique et sous-titres en français. Activez le son.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="film film3" id="kotu-gun">
-    <div class="wrap">
-      <div>
-        <span class="eyebrow">Troisième film</span>
-        <h2>La mauvaise journée d'un arnaqueur.</h2>
-        <p class="lead">Une journée de travail dans un centre d'appels d'escrocs. Que se passe-t-il quand chaque numéro qu'ils composent est protégé par WeAreNear ? Cette fois, regardez l'histoire de leur côté.</p>
-      </div>
-      <div class="filmbox">
-        <div class="player"><video src="/media/kotugun-fr.mp4" poster="/media/kotugun-kapak-fr.jpg" controls preload="none" playsinline aria-label="La mauvaise journée d'un arnaqueur : film WeAreNear, sous-titré en français"></video></div>
-        <div class="versions" role="group" aria-label="Version du film"><button type="button" class="on" data-src="/media/kotugun-fr.mp4" aria-pressed="true">Film complet · 39 s</button><button type="button" data-src="/media/kotugun-30sn-fr.mp4" aria-pressed="false">30 s</button><button type="button" data-src="/media/kotugun-15sn-fr.mp4" aria-pressed="false">15 s</button></div>
         <p class="vnote">Sans dialogues : musique et sous-titres en français. Activez le son.</p>
       </div>
     </div>
@@ -343,32 +349,18 @@
     </div>
   </section>
 
-  <section class="notify">
+  <section id="kurulum">
     <div class="wrap">
-      <div class="photo">
-        <img src="/media/serkan-ofis.webp" alt="Reconstitution : un homme lit une notification sur son téléphone dans son bureau et semble soulagé" loading="lazy">
-        <div class="sms"><small>SMS · WeAreNear</small>Un numéro inconnu (+XX X XX XX XX XX) a appelé. L'appel a été bloqué.</div>
+      <span class="eyebrow">Facile à installer</span>
+      <h2>Comment l'installer ?</h2>
+      <p class="lead">En général, un membre de la famille l'installe avec sa mère ou son père, sur le téléphone du parent.</p>
+      <div class="steps">
+        <div class="step"><p><b>Téléchargez.</b> Installez WeAreNear depuis Google Play sur le téléphone de votre proche.</p></div>
+        <div class="step"><p><b>Définissez-la comme application de téléphone par défaut.</b> Ajoutez les contacts de confiance et votre propre numéro.</p></div>
+        <div class="step"><p><b>Choisissez comment être prévenu.</b> SMS ou Telegram. Verrouillez les réglages avec un code PIN, et c'est tout.</p></div>
       </div>
-      <div>
-        <span class="eyebrow">La famille prévenue aussitôt</span>
-        <h2>Vous êtes le premier à savoir ce qui se passe sur le téléphone de votre mère.</h2>
-        <p class="lead">Chaque appel bloqué, chaque appel suspect coupé, chaque modification du répertoire et chaque appel à l'aide est envoyé aux proches de votre choix, par SMS ou Telegram, avec le numéro de l'appelant.</p>
-        <p class="lead" style="margin-bottom:0">Ainsi, même si votre mère n'ose pas en parler par honte, vous le savez.</p>
-      </div>
-    </div>
-  </section>
-
-  <section style="padding-top:0;">
-    <div class="wrap">
-      <h2>Que fait l'application ?</h2>
-      <div class="grid six">
-        <div class="card"><span class="ico">🛡️</span><h3>Bloque les inconnus</h3><p>Les numéros absents du répertoire et les numéros masqués ne font jamais sonner le téléphone. La famille peut désactiver ce filtre.</p></div>
-        <div class="card"><span class="ico">⏱️</span><h3>Coupe les appels trop longs</h3><p>Un appel avec un numéro inconnu se coupe automatiquement après la durée choisie, puis un proche de confiance est appelé.</p></div>
-        <div class="card"><span class="ico">🔁</span><h3>Bloque le rappel</h3><p>Contre la ruse du « rappelez-moi si ça coupe », le numéro coupé ne peut plus être appelé pendant un moment.</p></div>
-        <div class="card"><span class="ico">👨‍👩‍👧</span><h3>Informe la famille</h3><p>Les appels bloqués et coupés sont signalés par le moyen choisi par la famille : SMS ou Telegram.</p></div>
-        <div class="card"><span class="ico">❤️</span><h3>Bouton d'aide</h3><p>Un appui de 3 secondes sur le bouton de l'écran d'accueil appelle les proches un par un et les prévient.</p></div>
-        <div class="card"><span class="ico">👵</span><h3>Pensée pour les seniors</h3><p>Grands caractères, grands boutons, couleurs sobres. Le rouge n'est utilisé que pour les appels suspects.</p></div>
-      </div>
+      <p class="note">Au premier lancement, la personne protégée voit un écran qui explique ce que fait l'application, et donne son accord. Ensuite, le téléphone s'utilise comme avant.</p>
+      
     </div>
   </section>
 
@@ -395,19 +387,36 @@
     </div>
   </section>
 
-  <section id="kurulum">
+  <section class="film film2" id="sira-bizde">
     <div class="wrap">
-      <span class="eyebrow">Facile à installer</span>
-      <h2>Comment l'installer ?</h2>
-      <p class="lead">En général, un membre de la famille l'installe avec sa mère ou son père, sur le téléphone du parent.</p>
-      <div class="steps">
-        <div class="step"><p><b>Téléchargez.</b> Installez WeAreNear depuis Google Play sur le téléphone de votre proche.</p></div>
-        <div class="step"><p><b>Définissez-la comme application de téléphone par défaut.</b> Ajoutez les contacts de confiance et votre propre numéro.</p></div>
-        <div class="step"><p><b>Choisissez comment être prévenu.</b> SMS ou Telegram. Verrouillez les réglages avec un code PIN, et c'est tout.</p></div>
+      <div>
+        <span class="eyebrow">Deuxième film</span>
+        <h2>Maintenant, c'est notre tour.</h2>
+        <p class="lead">Pendant des années, ils nous ont protégés. Aujourd'hui, un seul appel suffit à leur faire peur. L'histoire d'une mère et de son fils dont les rôles se sont inversés.</p>
       </div>
-      <p class="note">Au premier lancement, la personne protégée voit un écran qui explique ce que fait l'application, et donne son accord. Ensuite, le téléphone s'utilise comme avant.</p>
+      <div class="filmbox">
+        <div class="player"><video src="/media/sirabizde-fr.mp4" poster="/media/sirabizde-kapak-fr.jpg" controls preload="none" playsinline aria-label="À notre tour : court métrage WeAreNear, sous-titré en français"></video></div>
+        <div class="versions" role="group" aria-label="Version du film"><button type="button" class="on" data-src="/media/sirabizde-fr.mp4" aria-pressed="true">Film complet · 63 s</button><button type="button" data-src="/media/sirabizde-30sn-fr.mp4" aria-pressed="false">30 s</button><button type="button" data-src="/media/sirabizde-15sn-fr.mp4" aria-pressed="false">15 s</button></div>
+        <p class="vnote">Sans dialogues : musique et sous-titres en français. Activez le son.</p>
+      </div>
     </div>
   </section>
+
+  <section class="film film3" id="kotu-gun">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">Troisième film</span>
+        <h2>La mauvaise journée d'un arnaqueur.</h2>
+        <p class="lead">Une journée de travail dans un centre d'appels d'escrocs. Que se passe-t-il quand chaque numéro qu'ils composent est protégé par WeAreNear ? Cette fois, regardez l'histoire de leur côté.</p>
+      </div>
+      <div class="filmbox">
+        <div class="player"><video src="/media/kotugun-fr.mp4" poster="/media/kotugun-kapak-fr.jpg" controls preload="none" playsinline aria-label="La mauvaise journée d'un arnaqueur : film WeAreNear, sous-titré en français"></video></div>
+        <div class="versions" role="group" aria-label="Version du film"><button type="button" class="on" data-src="/media/kotugun-fr.mp4" aria-pressed="true">Film complet · 39 s</button><button type="button" data-src="/media/kotugun-30sn-fr.mp4" aria-pressed="false">30 s</button><button type="button" data-src="/media/kotugun-15sn-fr.mp4" aria-pressed="false">15 s</button></div>
+        <p class="vnote">Sans dialogues : musique et sous-titres en français. Activez le son.</p>
+      </div>
+    </div>
+  </section>
+
 
   <section style="padding-top:0;">
     <div class="wrap">

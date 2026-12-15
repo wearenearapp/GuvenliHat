@@ -188,3 +188,9 @@
     header .wrap { gap:8px; }
   }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
+  .product { background:#F4F7F5; }
+  .checks { list-style:none; padding:0; margin:18px 0 0; }
+  .checks li { padding:6px 0 6px 34px; position:relative; font-size:19px; }
+  .checks li::before { content:"✓"; position:absolute; left:0; top:4px; width:24px; height:24px; border-radius:50%; background:#2EA064; color:#fff; font-size:15px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .guides { font-size:18px; margin-top:14px; }
+  .guides a { font-weight:700; }

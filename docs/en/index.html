@@ -232,6 +232,12 @@
     header .wrap { gap:8px; }
   }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
+  .product { background:#F4F7F5; }
+  .checks { list-style:none; padding:0; margin:18px 0 0; }
+  .checks li { padding:6px 0 6px 34px; position:relative; font-size:19px; }
+  .checks li::before { content:"✓"; position:absolute; left:0; top:4px; width:24px; height:24px; border-radius:50%; background:#2EA064; color:#fff; font-size:15px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .guides { font-size:18px; margin-top:14px; }
+  .guides a { font-weight:700; }
 </style>
 </head>
 <body>
@@ -251,13 +257,43 @@
         <h1>Would your mother tell you if it happened to her?</h1>
         <p>Scammers call our parents pretending to be prosecutors or police officers. They keep them on the line for hours, frighten them and tell them not to say a word to anyone. <strong>With WeAreNear, that call never rings, and you are told straight away.</strong></p>
         <div class="btns">
-          <a class="btn primary" href="#video">▶ Watch the film</a>
           <span class="btn soon" title="Coming soon to Google Play">Google Play · Coming soon</span>
+          <a class="btn ghost" href="#video">▶ Watch the film</a>
         </div>
         <div class="pills"><span>Free</span><span>No ads</span><span>Never listens to calls</span><span>Data stays on the phone</span></div>
         <a class="permlink" href="#izinler">🔒 Which permissions we ask for, and which we never do</a>
       </div>
       <div class="phone"><video src="/media/giris-ekip-en.mp4" poster="/media/giris-ekip-kapak-en.jpg" autoplay muted loop playsinline aria-label="Dramatisation: a fake prosecutor team getting ready to scam by phone"></video></div>
+    </div>
+  </section>
+
+
+  <section>
+    <div class="wrap">
+      <h2>What does it do?</h2>
+      <div class="grid six">
+        <div class="card"><span class="ico">🛡️</span><h3>Blocks unknown callers</h3><p>Numbers that aren't in the contacts, and hidden numbers, never make the phone ring. The family can switch this filter off.</p></div>
+        <div class="card"><span class="ico">⏱️</span><h3>Ends long calls</h3><p>A call with an unknown number ends automatically after a set time, and then a trusted contact is called.</p></div>
+        <div class="card"><span class="ico">🔁</span><h3>Blocks call-backs</h3><p>Against the “call me straight back if we get cut off” trick, the number that was cut off can't be called for a while.</p></div>
+        <div class="card"><span class="ico">👨‍👩‍👧</span><h3>Keeps the family informed</h3><p>Blocked and ended calls are reported the way the family chooses: SMS or Telegram.</p></div>
+        <div class="card"><span class="ico">❤️</span><h3>Help button</h3><p>Holding the button on the home screen for 3 seconds calls trusted contacts one by one and alerts them.</p></div>
+        <div class="card"><span class="ico">👵</span><h3>Designed for older eyes</h3><p>Large text, large buttons, calm colours. Red is used only for suspicious calls.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="notify">
+    <div class="wrap">
+      <div class="photo">
+        <img src="/media/serkan-ofis.webp" alt="Dramatisation: a man in his office reading a notification on his phone and looking relieved" loading="lazy">
+        <div class="sms"><small>SMS · WeAreNear</small>An unknown number (+XX XXX XXX XXXX) called. The call was blocked.</div>
+      </div>
+      <div>
+        <span class="eyebrow">The family is told at once</span>
+        <h2>You are the first to know what happens on your mother's phone.</h2>
+        <p class="lead">Every blocked call, every ended suspicious call, every change to the contacts and every call for help is sent to the people you choose, by SMS or Telegram, together with the caller's number.</p>
+        <p class="lead" style="margin-bottom:0">So even if your mother is too ashamed to tell you, you'll know.</p>
+      </div>
     </div>
   </section>
 
@@ -276,36 +312,6 @@
           <button type="button" data-src="/media/karakolda-30sn-en.mp4" aria-pressed="false">30 s</button>
           <button type="button" data-src="/media/karakolda-15sn-en.mp4" aria-pressed="false">15 s</button>
         </div>
-        <p class="vnote">No dialogue: music and English subtitles. Turn the sound on.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="film film2" id="sira-bizde">
-    <div class="wrap">
-      <div>
-        <span class="eyebrow">Second film</span>
-        <h2>Now it's our turn.</h2>
-        <p class="lead">For years, they protected us. Today, a single phone call is enough to frighten them. The story of a mother and son whose roles have changed.</p>
-      </div>
-      <div class="filmbox">
-        <div class="player"><video src="/media/sirabizde-en.mp4" poster="/media/sirabizde-kapak-en.jpg" controls preload="none" playsinline aria-label="Our Turn: WeAreNear short film, with English subtitles"></video></div>
-        <div class="versions" role="group" aria-label="Film version"><button type="button" class="on" data-src="/media/sirabizde-en.mp4" aria-pressed="true">Full film · 63 s</button><button type="button" data-src="/media/sirabizde-30sn-en.mp4" aria-pressed="false">30 s</button><button type="button" data-src="/media/sirabizde-15sn-en.mp4" aria-pressed="false">15 s</button></div>
-        <p class="vnote">No dialogue: music and English subtitles. Turn the sound on.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="film film3" id="kotu-gun">
-    <div class="wrap">
-      <div>
-        <span class="eyebrow">Third film</span>
-        <h2>A scammer's bad day.</h2>
-        <p class="lead">A working day in a phone-scam call room. What happens when every number they dial is protected by WeAreNear? This time, watch the story from their side.</p>
-      </div>
-      <div class="filmbox">
-        <div class="player"><video src="/media/kotugun-en.mp4" poster="/media/kotugun-kapak-en.jpg" controls preload="none" playsinline aria-label="A Scammer's Bad Day: WeAreNear short film, with English subtitles"></video></div>
-        <div class="versions" role="group" aria-label="Film version"><button type="button" class="on" data-src="/media/kotugun-en.mp4" aria-pressed="true">Full film · 39 s</button><button type="button" data-src="/media/kotugun-30sn-en.mp4" aria-pressed="false">30 s</button><button type="button" data-src="/media/kotugun-15sn-en.mp4" aria-pressed="false">15 s</button></div>
         <p class="vnote">No dialogue: music and English subtitles. Turn the sound on.</p>
       </div>
     </div>
@@ -343,32 +349,18 @@
     </div>
   </section>
 
-  <section class="notify">
+  <section id="kurulum">
     <div class="wrap">
-      <div class="photo">
-        <img src="/media/serkan-ofis.webp" alt="Dramatisation: a man in his office reading a notification on his phone and looking relieved" loading="lazy">
-        <div class="sms"><small>SMS · WeAreNear</small>An unknown number (+XX XXX XXX XXXX) called. The call was blocked.</div>
+      <span class="eyebrow">Easy to set up</span>
+      <h2>How to set it up</h2>
+      <p class="lead">Usually a family member sets it up together with their mother or father, on the parent's phone.</p>
+      <div class="steps">
+        <div class="step"><p><b>Download.</b> Install WeAreNear from Google Play on your loved one's phone.</p></div>
+        <div class="step"><p><b>Make it the default phone app.</b> Add trusted contacts and your own number.</p></div>
+        <div class="step"><p><b>Choose how to be notified.</b> SMS or Telegram. Lock the settings with a PIN, and that's it.</p></div>
       </div>
-      <div>
-        <span class="eyebrow">The family is told at once</span>
-        <h2>You are the first to know what happens on your mother's phone.</h2>
-        <p class="lead">Every blocked call, every ended suspicious call, every change to the contacts and every call for help is sent to the people you choose, by SMS or Telegram, together with the caller's number.</p>
-        <p class="lead" style="margin-bottom:0">So even if your mother is too ashamed to tell you, you'll know.</p>
-      </div>
-    </div>
-  </section>
-
-  <section style="padding-top:0;">
-    <div class="wrap">
-      <h2>What does it do?</h2>
-      <div class="grid six">
-        <div class="card"><span class="ico">🛡️</span><h3>Blocks unknown callers</h3><p>Numbers that aren't in the contacts, and hidden numbers, never make the phone ring. The family can switch this filter off.</p></div>
-        <div class="card"><span class="ico">⏱️</span><h3>Ends long calls</h3><p>A call with an unknown number ends automatically after a set time, and then a trusted contact is called.</p></div>
-        <div class="card"><span class="ico">🔁</span><h3>Blocks call-backs</h3><p>Against the “call me straight back if we get cut off” trick, the number that was cut off can't be called for a while.</p></div>
-        <div class="card"><span class="ico">👨‍👩‍👧</span><h3>Keeps the family informed</h3><p>Blocked and ended calls are reported the way the family chooses: SMS or Telegram.</p></div>
-        <div class="card"><span class="ico">❤️</span><h3>Help button</h3><p>Holding the button on the home screen for 3 seconds calls trusted contacts one by one and alerts them.</p></div>
-        <div class="card"><span class="ico">👵</span><h3>Designed for older eyes</h3><p>Large text, large buttons, calm colours. Red is used only for suspicious calls.</p></div>
-      </div>
+      <p class="note">On first launch, the protected person sees a screen explaining what the app does and agrees to it. After setup, the phone is used just as before.</p>
+      
     </div>
   </section>
 
@@ -395,19 +387,36 @@
     </div>
   </section>
 
-  <section id="kurulum">
+  <section class="film film2" id="sira-bizde">
     <div class="wrap">
-      <span class="eyebrow">Easy to set up</span>
-      <h2>How to set it up</h2>
-      <p class="lead">Usually a family member sets it up together with their mother or father, on the parent's phone.</p>
-      <div class="steps">
-        <div class="step"><p><b>Download.</b> Install WeAreNear from Google Play on your loved one's phone.</p></div>
-        <div class="step"><p><b>Make it the default phone app.</b> Add trusted contacts and your own number.</p></div>
-        <div class="step"><p><b>Choose how to be notified.</b> SMS or Telegram. Lock the settings with a PIN, and that's it.</p></div>
+      <div>
+        <span class="eyebrow">Second film</span>
+        <h2>Now it's our turn.</h2>
+        <p class="lead">For years, they protected us. Today, a single phone call is enough to frighten them. The story of a mother and son whose roles have changed.</p>
       </div>
-      <p class="note">On first launch, the protected person sees a screen explaining what the app does and agrees to it. After setup, the phone is used just as before.</p>
+      <div class="filmbox">
+        <div class="player"><video src="/media/sirabizde-en.mp4" poster="/media/sirabizde-kapak-en.jpg" controls preload="none" playsinline aria-label="Our Turn: WeAreNear short film, with English subtitles"></video></div>
+        <div class="versions" role="group" aria-label="Film version"><button type="button" class="on" data-src="/media/sirabizde-en.mp4" aria-pressed="true">Full film · 63 s</button><button type="button" data-src="/media/sirabizde-30sn-en.mp4" aria-pressed="false">30 s</button><button type="button" data-src="/media/sirabizde-15sn-en.mp4" aria-pressed="false">15 s</button></div>
+        <p class="vnote">No dialogue: music and English subtitles. Turn the sound on.</p>
+      </div>
     </div>
   </section>
+
+  <section class="film film3" id="kotu-gun">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">Third film</span>
+        <h2>A scammer's bad day.</h2>
+        <p class="lead">A working day in a phone-scam call room. What happens when every number they dial is protected by WeAreNear? This time, watch the story from their side.</p>
+      </div>
+      <div class="filmbox">
+        <div class="player"><video src="/media/kotugun-en.mp4" poster="/media/kotugun-kapak-en.jpg" controls preload="none" playsinline aria-label="A Scammer's Bad Day: WeAreNear short film, with English subtitles"></video></div>
+        <div class="versions" role="group" aria-label="Film version"><button type="button" class="on" data-src="/media/kotugun-en.mp4" aria-pressed="true">Full film · 39 s</button><button type="button" data-src="/media/kotugun-30sn-en.mp4" aria-pressed="false">30 s</button><button type="button" data-src="/media/kotugun-15sn-en.mp4" aria-pressed="false">15 s</button></div>
+        <p class="vnote">No dialogue: music and English subtitles. Turn the sound on.</p>
+      </div>
+    </div>
+  </section>
+
 
   <section style="padding-top:0;">
     <div class="wrap">

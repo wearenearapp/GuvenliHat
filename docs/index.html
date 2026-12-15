@@ -232,6 +232,12 @@
     header .wrap { gap:8px; }
   }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
+  .product { background:#F4F7F5; }
+  .checks { list-style:none; padding:0; margin:18px 0 0; }
+  .checks li { padding:6px 0 6px 34px; position:relative; font-size:19px; }
+  .checks li::before { content:"✓"; position:absolute; left:0; top:4px; width:24px; height:24px; border-radius:50%; background:#2EA064; color:#fff; font-size:15px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .guides { font-size:18px; margin-top:14px; }
+  .guides a { font-weight:700; }
 </style>
 </head>
 <body>
@@ -248,11 +254,11 @@
     <div class="wrap">
       <div>
         <span class="eyebrow">Telefon dolandırıcılığına karşı aile koruması</span>
-        <h1>Anneniz başına geleni size anlatır mı?</h1>
-        <p>Dolandırıcılar anne babalarımızı savcı ya da polis diye arıyor; saatlerce hatta tutuyor, korkutuyor, kimseye söyletmiyor. <strong>WeAreNear o aramayı hiç çaldırmaz ve size haber verir.</strong></p>
+        <h1>Sevdikleriniz telefonda yalnız değil.</h1>
+        <p>Anne ve babanızın telefonuna dolandırıcılığa karşı ek bir güvenlik katmanı ekleyin: <strong>rehberde kayıtlı olmayan numaralar telefonu çaldıramaz</strong>, riskli görüşmeler sınırlanır, önemli bir durumda size hemen haber gelir.</p>
         <div class="btns">
-          <a class="btn primary" href="#video">▶ Videoyu izleyin</a>
           <a class="btn play" href="https://play.google.com/store/apps/details?id=app.wearenear" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> Google Play'den ücretsiz indirin</a>
+          <a class="btn ghost" href="#video">▶ Videoyu izleyin</a>
         </div>
         <div class="pills"><span>Ücretsiz</span><span>Reklamsız</span><span>Konuşmaları dinlemez</span><span>Bilgiler telefonda kalır</span></div>
         <a class="permlink" href="#izinler">🔒 Hangi izinleri istiyoruz, hangilerini asla istemiyoruz?</a>
@@ -261,11 +267,51 @@
     </div>
   </section>
 
+  <section class="film product" id="nasil-calisir">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">Gerçek uygulama ekranları</span>
+        <h2>20 saniyede nasıl çalıştığını görün.</h2>
+        <p class="lead">Rehberde kayıtlı olmayan bir numara aradığında sevdiğinizin telefonu çalmaz; size hemen SMS gelir.</p>
+        <ul class="checks"><li>Rehberde kayıtlı olmayan ve gizli numaralar çalmaz</li><li>Şüpheli bir arama olursa aileye anında SMS</li><li>Tek tuşla yardım mesajı</li><li>Her pazar haftalık kısa özet</li></ul>
+      </div>
+      <div class="filmbox"><div class="player"><video src="/media/urun-20sn.mp4" poster="/media/urun-kapak.jpg" controls preload="none" playsinline aria-label="WeAreNear ürün videosu, 20 saniye"></video></div></div>
+    </div>
+  </section>
+  <section>
+    <div class="wrap">
+      <h2>Neler yapar?</h2>
+      <div class="grid six">
+        <div class="card"><span class="ico">🛡️</span><h3>Rehberde kayıtlı olmayan aramaları engeller</h3><p>Rehberde olmayan ve gizli numaralar telefonu hiç çaldırmaz. Aile isterse bu filtreyi kapatabilir.</p></div>
+        <div class="card"><span class="ico">⏱️</span><h3>Uzun görüşmeyi sonlandırır</h3><p>Rehberde kayıtlı olmayan bir numarayla görüşme seçilen süreyi aşınca otomatik sonlanır, ardından güvendiği kişi aranır.</p></div>
+        <div class="card"><span class="ico">🔁</span><h3>Geri aramayı engeller</h3><p>“Hat kesilirse beni hemen geri ara” taktiğine karşı, kesilen numara bir süre aranamaz.</p></div>
+        <div class="card"><span class="ico">👨‍👩‍👧</span><h3>Aileyi haberdar eder</h3><p>Engellenen aramalar ve sonlandırılan görüşmeler, ailenin seçtiği yolla (SMS ya da Telegram) bildirilir.</p></div>
+        <div class="card"><span class="ico">❤️</span><h3>Yardım düğmesi</h3><p>Ana ekrandaki düğmeye 3 saniye basılı tutunca yakınlar sırayla aranır ve haber verilir.</p></div>
+        <div class="card"><span class="ico">👵</span><h3>Yaşlı dostu ekran</h3><p>Büyük yazılar, büyük düğmeler, sade renkler. Kırmızı renk yalnızca şüpheli aramalar için kullanılır.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="notify">
+    <div class="wrap">
+      <div class="photo">
+        <img src="/media/serkan-ofis.webp" alt="Canlandırma: ofisinde telefonuna gelen bildirimi okuyup rahatlayan adam" loading="lazy">
+        <div class="sms"><small>SMS · WeAreNear</small>Rehberde olmayan 0850 XXX XX XX numarası aradı, arama engellendi.</div>
+      </div>
+      <div>
+        <span class="eyebrow">Aileye anında haber</span>
+        <h2>Annenizin telefonunda ne olduğunu ilk siz bilirsiniz.</h2>
+        <p class="lead">Engellenen her arama, sonlandırılan her şüpheli görüşme, rehberdeki her değişiklik ve yardım çağrısı; seçtiğiniz yakınlara SMS ya da Telegram ile, arayan numarayla birlikte bildirilir.</p>
+        <p class="lead" style="margin-bottom:0">Böylece anneniz utandığı için anlatmasa bile, siz bilirsiniz.</p>
+      </div>
+    </div>
+  </section>
+
   <section class="film" id="video">
     <div class="wrap">
       <div>
-        <span class="eyebrow">Kısa film</span>
-        <h2>Bu sandalyeye kimse oturmasın.</h2>
+        <span class="eyebrow">Kısa film · Bu sandalyeye kimse oturmasın.</span>
+        <h2>Anneniz başına geleni size anlatır mı?</h2>
         <p class="lead">Her gün birçok anne baba, telefonda kendini savcı ya da polis diye tanıtan birine birikimini kaptırıyor. Çoğu zaman en ağır kısım para değil, utanç: Çocuklarına nasıl söyleyeceklerini bilemiyorlar.</p>
         <div class="story"><p>Bu uygulama bir aile hikâyesinden doğdu: Annem, kendini polis olarak tanıtan dolandırıcılar tarafından 40 dakikadan uzun süre telefonda tutuldu. Para gönderilmesini son anda bir banka çalışanı durdurdu. Dolandırıcılar kurbanı uzun süre hatta tutup panik yaratarak çalışıyor. WeAreNear tam olarak buna karşı tasarlandı.</p></div>
       </div>
@@ -276,36 +322,6 @@
           <button type="button" data-src="/media/karakolda-30sn.mp4" aria-pressed="false">30 sn</button>
           <button type="button" data-src="/media/karakolda-15sn.mp4" aria-pressed="false">15 sn</button>
         </div>
-        <p class="vnote">Sesli ve altyazılı. Sesi açarak izleyin.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="film film2" id="sira-bizde">
-    <div class="wrap">
-      <div>
-        <span class="eyebrow">İkinci film</span>
-        <h2>Şimdi sıra bizde.</h2>
-        <p class="lead">Yıllarca onlar bizi korudu. Bugün onları korkutmaya bir telefon yetiyor. Rolleri değişen bir annenin ve oğlunun hikâyesi.</p>
-      </div>
-      <div class="filmbox">
-        <div class="player"><video src="/media/sirabizde.mp4" poster="/media/sirabizde-kapak.jpg" controls preload="none" playsinline aria-label="Sıra Bizde: WeAreNear tanıtım filmi, sesli ve altyazılı"></video></div>
-        <div class="versions" role="group" aria-label="Film sürümü"><button type="button" class="on" data-src="/media/sirabizde.mp4" aria-pressed="true">Tam film · 63 sn</button><button type="button" data-src="/media/sirabizde-30sn.mp4" aria-pressed="false">30 sn</button><button type="button" data-src="/media/sirabizde-15sn.mp4" aria-pressed="false">15 sn</button></div>
-        <p class="vnote">Sesli ve altyazılı. Sesi açarak izleyin.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="film film3" id="kotu-gun">
-    <div class="wrap">
-      <div>
-        <span class="eyebrow">Üçüncü film</span>
-        <h2>Dolandırıcının kötü günü.</h2>
-        <p class="lead">Bir telefon dolandırıcılığı ekibinin iş günü. Aradıkları her numara WeAreNear ile korunuyorsa ne olur? Bu sefer hikâyeyi onların gözünden izleyin.</p>
-      </div>
-      <div class="filmbox">
-        <div class="player"><video src="/media/kotugun.mp4" poster="/media/kotugun-kapak.jpg" controls preload="none" playsinline aria-label="Dolandırıcının Kötü Günü: WeAreNear tanıtım filmi, sesli ve altyazılı"></video></div>
-        <div class="versions" role="group" aria-label="Film sürümü"><button type="button" class="on" data-src="/media/kotugun.mp4" aria-pressed="true">Tam film · 39 sn</button><button type="button" data-src="/media/kotugun-30sn.mp4" aria-pressed="false">30 sn</button><button type="button" data-src="/media/kotugun-15sn.mp4" aria-pressed="false">15 sn</button></div>
         <p class="vnote">Sesli ve altyazılı. Sesi açarak izleyin.</p>
       </div>
     </div>
@@ -343,32 +359,18 @@
     </div>
   </section>
 
-  <section class="notify">
+  <section id="kurulum">
     <div class="wrap">
-      <div class="photo">
-        <img src="/media/serkan-ofis.webp" alt="Canlandırma: ofisinde telefonuna gelen bildirimi okuyup rahatlayan adam" loading="lazy">
-        <div class="sms"><small>SMS · WeAreNear</small>Rehberde olmayan 0850 XXX XX XX numarası aradı, arama engellendi.</div>
+      <span class="eyebrow">Kolayca kurulur</span>
+      <h2>Nasıl kurulur?</h2>
+      <p class="lead">Kurulumu genellikle aileden biri, annesinin ya da babasının telefonunda birlikte yapar.</p>
+      <div class="steps">
+        <div class="step"><p><b>İndirin.</b> Sevdiğinizin telefonuna WeAreNear'ı Google Play'den yükleyin.</p></div>
+        <div class="step"><p><b>Varsayılan telefon uygulaması yapın.</b> Güvenilir kişileri ve kendi numaranızı ekleyin.</p></div>
+        <div class="step"><p><b>Bildirim yolunu seçin.</b> SMS ya da Telegram. Ayarları bir PIN ile kilitleyin; hepsi bu.</p></div>
       </div>
-      <div>
-        <span class="eyebrow">Aileye anında haber</span>
-        <h2>Annenizin telefonunda ne olduğunu ilk siz bilirsiniz.</h2>
-        <p class="lead">Engellenen her arama, sonlandırılan her şüpheli görüşme, rehberdeki her değişiklik ve yardım çağrısı; seçtiğiniz yakınlara SMS ya da Telegram ile, arayan numarayla birlikte bildirilir.</p>
-        <p class="lead" style="margin-bottom:0">Böylece anneniz utandığı için anlatmasa bile, siz bilirsiniz.</p>
-      </div>
-    </div>
-  </section>
-
-  <section style="padding-top:0;">
-    <div class="wrap">
-      <h2>Neler yapar?</h2>
-      <div class="grid six">
-        <div class="card"><span class="ico">🛡️</span><h3>Rehberde kayıtlı olmayan aramaları engeller</h3><p>Rehberde olmayan ve gizli numaralar telefonu hiç çaldırmaz. Aile isterse bu filtreyi kapatabilir.</p></div>
-        <div class="card"><span class="ico">⏱️</span><h3>Uzun görüşmeyi sonlandırır</h3><p>Rehberde kayıtlı olmayan bir numarayla görüşme seçilen süreyi aşınca otomatik sonlanır, ardından güvendiği kişi aranır.</p></div>
-        <div class="card"><span class="ico">🔁</span><h3>Geri aramayı engeller</h3><p>“Hat kesilirse beni hemen geri ara” taktiğine karşı, kesilen numara bir süre aranamaz.</p></div>
-        <div class="card"><span class="ico">👨‍👩‍👧</span><h3>Aileyi haberdar eder</h3><p>Engellenen aramalar ve sonlandırılan görüşmeler, ailenin seçtiği yolla (SMS ya da Telegram) bildirilir.</p></div>
-        <div class="card"><span class="ico">❤️</span><h3>Yardım düğmesi</h3><p>Ana ekrandaki düğmeye 3 saniye basılı tutunca yakınlar sırayla aranır ve haber verilir.</p></div>
-        <div class="card"><span class="ico">👵</span><h3>Yaşlı dostu ekran</h3><p>Büyük yazılar, büyük düğmeler, sade renkler. Kırmızı renk yalnızca şüpheli aramalar için kullanılır.</p></div>
-      </div>
+      <p class="note">Korunan kişi ilk açılışta uygulamanın ne yaptığını anlatan ekranı görür ve onaylar. Kurulumdan sonra telefon her zamanki gibi kullanılır.</p>
+      <p class="guides">📱 Adım adım resimli rehber: <a href="/kurulum/samsung/">Samsung</a> · <a href="/kurulum/xiaomi/">Xiaomi, Redmi, POCO</a></p>
     </div>
   </section>
 
@@ -395,25 +397,42 @@
     </div>
   </section>
 
-  <section id="kurulum">
+  <section class="film film2" id="sira-bizde">
     <div class="wrap">
-      <span class="eyebrow">Kolayca kurulur</span>
-      <h2>Nasıl kurulur?</h2>
-      <p class="lead">Kurulumu genellikle aileden biri, annesinin ya da babasının telefonunda birlikte yapar.</p>
-      <div class="steps">
-        <div class="step"><p><b>İndirin.</b> Sevdiğinizin telefonuna WeAreNear'ı Google Play'den yükleyin.</p></div>
-        <div class="step"><p><b>Varsayılan telefon uygulaması yapın.</b> Güvenilir kişileri ve kendi numaranızı ekleyin.</p></div>
-        <div class="step"><p><b>Bildirim yolunu seçin.</b> SMS ya da Telegram. Ayarları bir PIN ile kilitleyin; hepsi bu.</p></div>
+      <div>
+        <span class="eyebrow">İkinci film</span>
+        <h2>Şimdi sıra bizde.</h2>
+        <p class="lead">Yıllarca onlar bizi korudu. Bugün onları korkutmaya bir telefon yetiyor. Rolleri değişen bir annenin ve oğlunun hikâyesi.</p>
       </div>
-      <p class="note">Korunan kişi ilk açılışta uygulamanın ne yaptığını anlatan ekranı görür ve onaylar. Kurulumdan sonra telefon her zamanki gibi kullanılır.</p>
+      <div class="filmbox">
+        <div class="player"><video src="/media/sirabizde.mp4" poster="/media/sirabizde-kapak.jpg" controls preload="none" playsinline aria-label="Sıra Bizde: WeAreNear tanıtım filmi, sesli ve altyazılı"></video></div>
+        <div class="versions" role="group" aria-label="Film sürümü"><button type="button" class="on" data-src="/media/sirabizde.mp4" aria-pressed="true">Tam film · 63 sn</button><button type="button" data-src="/media/sirabizde-30sn.mp4" aria-pressed="false">30 sn</button><button type="button" data-src="/media/sirabizde-15sn.mp4" aria-pressed="false">15 sn</button></div>
+        <p class="vnote">Sesli ve altyazılı. Sesi açarak izleyin.</p>
+      </div>
     </div>
   </section>
+
+  <section class="film film3" id="kotu-gun">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">Üçüncü film</span>
+        <h2>Dolandırıcının kötü günü.</h2>
+        <p class="lead">Bir telefon dolandırıcılığı ekibinin iş günü. Aradıkları her numara WeAreNear ile korunuyorsa ne olur? Bu sefer hikâyeyi onların gözünden izleyin.</p>
+      </div>
+      <div class="filmbox">
+        <div class="player"><video src="/media/kotugun.mp4" poster="/media/kotugun-kapak.jpg" controls preload="none" playsinline aria-label="Dolandırıcının Kötü Günü: WeAreNear tanıtım filmi, sesli ve altyazılı"></video></div>
+        <div class="versions" role="group" aria-label="Film sürümü"><button type="button" class="on" data-src="/media/kotugun.mp4" aria-pressed="true">Tam film · 39 sn</button><button type="button" data-src="/media/kotugun-30sn.mp4" aria-pressed="false">30 sn</button><button type="button" data-src="/media/kotugun-15sn.mp4" aria-pressed="false">15 sn</button></div>
+        <p class="vnote">Sesli ve altyazılı. Sesi açarak izleyin.</p>
+      </div>
+    </div>
+  </section>
+
 
   <section style="padding-top:0;">
     <div class="wrap">
       <h2>Sık sorulanlar</h2>
       <details><summary>Annemin tanıdığı kişilerin aramaları etkilenir mi?</summary><p>Hayır. Rehberdeki kişiler her zamanki gibi arar.</p></details>
-      <details><summary>Bankası, hastane ya da kargo ararsa?</summary><p>Aile bu numaraları rehbere ekleyebilir ya da tanımadık numara filtresini belirli bir süre için kapatabilir. Engellenen her arama size bildirildiği için önemli bir aramayı kaçırırsanız hemen haberiniz olur.</p></details>
+      <details><summary>Bankası, hastane ya da kargo ararsa?</summary><p>Aile bu numaraları rehbere ekleyebilir ya da rehberde kayıtlı olmayan numara filtresini belirli bir süre için kapatabilir. Engellenen her arama size bildirildiği için önemli bir aramayı kaçırırsanız hemen haberiniz olur.</p></details>
       <details><summary>İnternet gerekiyor mu?</summary><p>Koruma için gerekmez. Bildirimler SMS ile gidebilir; Telegram seçilirse internet gerekir.</p></details>
       <details><summary>Ücretli mi?</summary><p>Hayır. WeAreNear ücretsizdir ve reklam göstermez. Amacımız, temel korumanın her zaman ücretsiz kalması. Bize en büyük desteğiniz, uygulamayı sevdiklerinize önermeniz.</p></details>
       <details><summary>iPhone'da çalışır mı?</summary><p>Şimdilik yalnızca Android telefonlarda çalışır.</p></details>

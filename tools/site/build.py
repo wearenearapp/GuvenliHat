@@ -73,13 +73,29 @@ for c in ORDER:
     else:
         v["play_btn"] = f'<span class="btn soon" title="{t["soon_title"]}">Google Play · {t["soon"]}</span>'
         v["play_btn_cta"] = f'<span class="btn soon" style="color:#fff;">Google Play · {t["soon"]}</span>'
+    # Ürün videosu (20 sn, gerçek uygulama ekranları) ve telefon markasına göre kurulum rehberleri: yalnızca Türkçe
+    if t.get("product_h2"):
+        v["product_section"] = (
+            '  <section class="film product" id="nasil-calisir">\n    <div class="wrap">\n      <div>\n'
+            f'        <span class="eyebrow">{t["product_eyebrow"]}</span>\n        <h2>{t["product_h2"]}</h2>\n'
+            f'        <p class="lead">{t["product_lead"]}</p>\n        <ul class="checks">'
+            + "".join(f"<li>{x}</li>" for x in t["product_points"]) + "</ul>\n      </div>\n"
+            '      <div class="filmbox"><div class="player"><video src="/media/urun-20sn.mp4" poster="/media/urun-kapak.jpg" '
+            f'controls preload="none" playsinline aria-label="{t["product_aria"]}"></video></div></div>\n'
+            "    </div>\n  </section>")
+        v["setup_links"] = f'<p class="guides">{t["setup_links"]}</p>'
+    else:
+        v["product_section"] = v["setup_links"] = ""
+    for k in ("product_eyebrow", "product_h2", "product_lead", "product_points", "product_aria"):
+        v.pop(k, None)
     v.pop("lang_label", None)
 
     out = re.sub(r"\{\{(\w+)\}\}", lambda m: v[m.group(1)] if m.group(1) in v else m.group(0), tpl)
     left = re.findall(r"\{\{\w+\}\}", out)
     if left:
         raise SystemExit(f"{c}: doldurulmamış alanlar: {sorted(set(left))}")
-    unused = set(t) - {k for k in t if k.startswith("_")} - set(re.findall(r"\{\{(\w+)\}\}", tpl)) - {"lang_label", "avail"}
+    unused = (set(t) - {k for k in t if k.startswith("_")} - set(re.findall(r"\{\{(\w+)\}\}", tpl))
+              - {"lang_label", "avail", "product_eyebrow", "product_h2", "product_lead", "product_points", "product_aria"})
     if unused:
         print(f"uyarı {c}: şablonda kullanılmayan anahtarlar: {sorted(unused)}")
     dest = DOCS / ("index.html" if c == DEFAULT else f"{c}/index.html")

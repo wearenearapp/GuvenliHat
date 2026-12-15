@@ -53,13 +53,43 @@
         <h1>{{hero_h1}}</h1>
         <p>{{hero_p}}</p>
         <div class="btns">
-          <a class="btn primary" href="#video">▶ {{hero_watch}}</a>
           {{play_btn}}
+          <a class="btn ghost" href="#video">▶ {{hero_watch}}</a>
         </div>
         <div class="pills"><span>{{pill1}}</span><span>{{pill2}}</span><span>{{pill3}}</span><span>{{pill4}}</span></div>
         <a class="permlink" href="#izinler">{{perm_link}}</a>
       </div>
       <div class="phone"><video src="{{hero_src}}" poster="{{hero_poster}}" autoplay muted loop playsinline aria-label="{{hero_video_aria}}"></video></div>
+    </div>
+  </section>
+
+{{product_section}}
+  <section>
+    <div class="wrap">
+      <h2>{{feat_h2}}</h2>
+      <div class="grid six">
+        <div class="card"><span class="ico">🛡️</span><h3>{{c1_h}}</h3><p>{{c1_p}}</p></div>
+        <div class="card"><span class="ico">⏱️</span><h3>{{c2_h}}</h3><p>{{c2_p}}</p></div>
+        <div class="card"><span class="ico">🔁</span><h3>{{c3_h}}</h3><p>{{c3_p}}</p></div>
+        <div class="card"><span class="ico">👨‍👩‍👧</span><h3>{{c4_h}}</h3><p>{{c4_p}}</p></div>
+        <div class="card"><span class="ico">❤️</span><h3>{{c5_h}}</h3><p>{{c5_p}}</p></div>
+        <div class="card"><span class="ico">👵</span><h3>{{c6_h}}</h3><p>{{c6_p}}</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="notify">
+    <div class="wrap">
+      <div class="photo">
+        <img src="/media/serkan-ofis.webp" alt="{{notify_alt}}" loading="lazy">
+        <div class="sms"><small>SMS · WeAreNear</small>{{sms_text}}</div>
+      </div>
+      <div>
+        <span class="eyebrow">{{notify_eyebrow}}</span>
+        <h2>{{notify_h2}}</h2>
+        <p class="lead">{{notify_lead1}}</p>
+        <p class="lead" style="margin-bottom:0">{{notify_lead2}}</p>
+      </div>
     </div>
   </section>
 
@@ -78,36 +108,6 @@
           <button type="button" data-src="{{film_30}}" aria-pressed="false">{{v_30}}</button>
           <button type="button" data-src="{{film_15}}" aria-pressed="false">{{v_15}}</button>
         </div>
-        <p class="vnote">{{vnote}}</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="film film2" id="sira-bizde">
-    <div class="wrap">
-      <div>
-        <span class="eyebrow">{{film2_eyebrow}}</span>
-        <h2>{{film2_h2}}</h2>
-        <p class="lead">{{film2_lead}}</p>
-      </div>
-      <div class="filmbox">
-        <div class="player"><video src="{{film2_src}}" poster="{{film2_poster}}" controls preload="none" playsinline aria-label="{{film2_aria}}"></video></div>
-        {{film2_versions}}
-        <p class="vnote">{{vnote}}</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="film film3" id="kotu-gun">
-    <div class="wrap">
-      <div>
-        <span class="eyebrow">{{film3_eyebrow}}</span>
-        <h2>{{film3_h2}}</h2>
-        <p class="lead">{{film3_lead}}</p>
-      </div>
-      <div class="filmbox">
-        <div class="player"><video src="{{film3_src}}" poster="{{film3_poster}}" controls preload="none" playsinline aria-label="{{film3_aria}}"></video></div>
-        {{film3_versions}}
         <p class="vnote">{{vnote}}</p>
       </div>
     </div>
@@ -145,32 +145,18 @@
     </div>
   </section>
 
-  <section class="notify">
+  <section id="kurulum">
     <div class="wrap">
-      <div class="photo">
-        <img src="/media/serkan-ofis.webp" alt="{{notify_alt}}" loading="lazy">
-        <div class="sms"><small>SMS · WeAreNear</small>{{sms_text}}</div>
+      <span class="eyebrow">{{setup_eyebrow}}</span>
+      <h2>{{setup_h2}}</h2>
+      <p class="lead">{{setup_lead}}</p>
+      <div class="steps">
+        <div class="step"><p><b>{{s1_b}}</b> {{s1_p}}</p></div>
+        <div class="step"><p><b>{{s2_b}}</b> {{s2_p}}</p></div>
+        <div class="step"><p><b>{{s3_b}}</b> {{s3_p}}</p></div>
       </div>
-      <div>
-        <span class="eyebrow">{{notify_eyebrow}}</span>
-        <h2>{{notify_h2}}</h2>
-        <p class="lead">{{notify_lead1}}</p>
-        <p class="lead" style="margin-bottom:0">{{notify_lead2}}</p>
-      </div>
-    </div>
-  </section>
-
-  <section style="padding-top:0;">
-    <div class="wrap">
-      <h2>{{feat_h2}}</h2>
-      <div class="grid six">
-        <div class="card"><span class="ico">🛡️</span><h3>{{c1_h}}</h3><p>{{c1_p}}</p></div>
-        <div class="card"><span class="ico">⏱️</span><h3>{{c2_h}}</h3><p>{{c2_p}}</p></div>
-        <div class="card"><span class="ico">🔁</span><h3>{{c3_h}}</h3><p>{{c3_p}}</p></div>
-        <div class="card"><span class="ico">👨‍👩‍👧</span><h3>{{c4_h}}</h3><p>{{c4_p}}</p></div>
-        <div class="card"><span class="ico">❤️</span><h3>{{c5_h}}</h3><p>{{c5_p}}</p></div>
-        <div class="card"><span class="ico">👵</span><h3>{{c6_h}}</h3><p>{{c6_p}}</p></div>
-      </div>
+      <p class="note">{{setup_note}}</p>
+      {{setup_links}}
     </div>
   </section>
 
@@ -197,19 +183,36 @@
     </div>
   </section>
 
-  <section id="kurulum">
+  <section class="film film2" id="sira-bizde">
     <div class="wrap">
-      <span class="eyebrow">{{setup_eyebrow}}</span>
-      <h2>{{setup_h2}}</h2>
-      <p class="lead">{{setup_lead}}</p>
-      <div class="steps">
-        <div class="step"><p><b>{{s1_b}}</b> {{s1_p}}</p></div>
-        <div class="step"><p><b>{{s2_b}}</b> {{s2_p}}</p></div>
-        <div class="step"><p><b>{{s3_b}}</b> {{s3_p}}</p></div>
+      <div>
+        <span class="eyebrow">{{film2_eyebrow}}</span>
+        <h2>{{film2_h2}}</h2>
+        <p class="lead">{{film2_lead}}</p>
       </div>
-      <p class="note">{{setup_note}}</p>
+      <div class="filmbox">
+        <div class="player"><video src="{{film2_src}}" poster="{{film2_poster}}" controls preload="none" playsinline aria-label="{{film2_aria}}"></video></div>
+        {{film2_versions}}
+        <p class="vnote">{{vnote}}</p>
+      </div>
     </div>
   </section>
+
+  <section class="film film3" id="kotu-gun">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">{{film3_eyebrow}}</span>
+        <h2>{{film3_h2}}</h2>
+        <p class="lead">{{film3_lead}}</p>
+      </div>
+      <div class="filmbox">
+        <div class="player"><video src="{{film3_src}}" poster="{{film3_poster}}" controls preload="none" playsinline aria-label="{{film3_aria}}"></video></div>
+        {{film3_versions}}
+        <p class="vnote">{{vnote}}</p>
+      </div>
+    </div>
+  </section>
+
 
   <section style="padding-top:0;">
     <div class="wrap">
