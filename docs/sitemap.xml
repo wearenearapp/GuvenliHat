@@ -72,5 +72,7 @@
   <url>
     <loc>https://wearenear.app/kurulum/samsung/</loc>
   </url>
-  <url><loc>https://wearenear.app/veri-silme/</loc></url>
+  <url>
+    <loc>https://wearenear.app/veri-silme/</loc>
+  </url>
 </urlset>

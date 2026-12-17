@@ -73,14 +73,14 @@ for c in ORDER:
     else:
         v["play_btn"] = f'<span class="btn soon" title="{t["soon_title"]}">Google Play · {t["soon"]}</span>'
         v["play_btn_cta"] = f'<span class="btn soon" style="color:#fff;">Google Play · {t["soon"]}</span>'
-    # Ürün videosu (20 sn, gerçek uygulama ekranları) ve telefon markasına göre kurulum rehberleri: yalnızca Türkçe
+    # "WeAreNear ne işe yarar?" sesli anlatım videosu ve telefon markasına göre kurulum rehberleri: yalnızca Türkçe
     if t.get("product_h2"):
         v["product_section"] = (
             '  <section class="film product" id="nasil-calisir">\n    <div class="wrap">\n      <div>\n'
             f'        <span class="eyebrow">{t["product_eyebrow"]}</span>\n        <h2>{t["product_h2"]}</h2>\n'
             f'        <p class="lead">{t["product_lead"]}</p>\n        <ul class="checks">'
             + "".join(f"<li>{x}</li>" for x in t["product_points"]) + "</ul>\n      </div>\n"
-            '      <div class="filmbox"><div class="player"><video src="/media/urun-20sn.mp4" poster="/media/urun-kapak.jpg" '
+            '      <div class="filmbox"><div class="player"><video src="/media/nasil-calisir.mp4" poster="/media/nasil-calisir-kapak.jpg" '
             f'controls preload="none" playsinline aria-label="{t["product_aria"]}"></video></div></div>\n'
             "    </div>\n  </section>")
         v["setup_links"] = f'<p class="guides">{t["setup_links"]}</p>'
@@ -107,7 +107,7 @@ for c in ORDER:
 alts = "".join(f'\n    <xhtml:link rel="alternate" hreflang="{o}" href="{url(o)}"/>' for o in ORDER) + \
        f'\n    <xhtml:link rel="alternate" hreflang="x-default" href="{url(X_DEFAULT)}"/>'
 entries = "".join(f"\n  <url>\n    <loc>{url(c)}</loc>{alts}\n  </url>" for c in ORDER)
-entries += "".join(f"\n  <url>\n    <loc>{BASE}/{p}/</loc>\n  </url>" for p in ("privacy", "support", "kurulum/xiaomi", "kurulum/samsung"))
+entries += "".join(f"\n  <url>\n    <loc>{BASE}/{p}/</loc>\n  </url>" for p in ("privacy", "support", "kurulum/xiaomi", "kurulum/samsung", "veri-silme"))
 (DOCS / "sitemap.xml").write_text(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
     'xmlns:xhtml="http://www.w3.org/1999/xhtml">' + entries + "\n</urlset>\n", encoding="utf-8")
