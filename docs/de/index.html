@@ -456,6 +456,10 @@ bs.forEach(function(x){x.classList.remove('on');x.setAttribute('aria-pressed','f
 v.pause();v.src=b.dataset.src;v.load();var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});});});});
 document.querySelectorAll('details.lang a, .langs a').forEach(function(a){a.addEventListener('click',function(){try{localStorage.setItem('wan-lang',a.getAttribute('hreflang'));}catch(e){}});});
 document.addEventListener('click',function(e){var d=document.querySelector('details.lang[open]');if(d&&!d.contains(e.target))d.removeAttribute('open');});
+/* Play bağlantısına kaynak etiketi (UTM). Çerez yok, kişisel veri yok; Play Console'da yalnızca indirmenin nereden geldiği görünür. */
+(function(){try{var q=new URLSearchParams(location.search),s=q.get('utm_source');if(!s)return;
+var r='utm_source='+encodeURIComponent(s)+'&utm_medium='+encodeURIComponent(q.get('utm_medium')||'reklam')+'&utm_campaign='+encodeURIComponent(q.get('utm_campaign')||'site');
+document.querySelectorAll('a[href*="play.google.com/store/apps/details"]').forEach(function(a){var u=new URL(a.href);u.searchParams.set('referrer',r);a.href=u.toString();});}catch(e){}})();
 </script>
 </body>
 </html>
