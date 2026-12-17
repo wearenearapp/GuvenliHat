@@ -8,4 +8,9 @@
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:node="remove" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" tools:node="remove" />
+    <!-- Play incelemesi (17 Ara 2026) tam ekran intent iznini reddetti. Gelen arama ekranını
+         GuardInCallService zaten doğrudan açıyor (sistemin bağladığı InCallService arka plandan
+         etkinlik başlatabilir); izin yalnızca yedekti. İzin yokken bildirim, Aç/Reddet düğmeli
+         yüksek öncelikli bildirim olarak görünür. -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" tools:node="remove" />
 </manifest>

@@ -77,6 +77,7 @@ object CallNotification {
             .setCategory(Notification.CATEGORY_CALL)
 
         if (ringing) {
+            // Play sürümünde USE_FULL_SCREEN_INTENT yok: sistem bunu yok sayar, bildirim üstte açılır kutu olarak çıkar
             b.setFullScreenIntent(openPi, true)
             b.setPriority(Notification.PRIORITY_MAX)
             val answerIntent = Intent(ctx, InCallActivity::class.java)
