@@ -15,7 +15,7 @@ import android.widget.EditText
 object Support {
 
     /** Destek e-posta adresi (e-posta seçilirse alıcıya hazır yazılır; WhatsApp da seçilebilir). */
-    const val EMAIL = "guvenlihatdestek@proton.me"
+    const val EMAIL = "destek@wearenear.app"
 
     val FEEDBACK_QUESTIONS = listOf(
         "1) Kurulumu kim yaptı, yaklaşık kaç dakika sürdü?",

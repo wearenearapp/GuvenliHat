@@ -116,4 +116,4 @@ Kendi telefonuna kurup ikinci bir telefonla dene:
 
 ## Destek
 
-Sorun ve öneriler için: **guvenlihatdestek@proton.me** (uygulamada Aile → Destek → Sorun bildir).
+Sorun ve öneriler için: **destek@wearenear.app** (uygulamada Aile → Destek → Sorun bildir).
