@@ -19,6 +19,8 @@ import android.widget.Toast
 class SettingsActivity : Activity() {
 
     companion object {
+        private const val SHARE_URL =
+            "https://play.google.com/store/apps/details?id=app.wearenear&referrer=utm_source%3Duygulama%26utm_medium%3Dpaylas"
         private const val RC_DIALER = 10
         private const val RC_SCREENING = 11
         private const val RC_PERMS = 12
@@ -133,6 +135,22 @@ class SettingsActivity : Activity() {
         }
     }
 
+    /** Kurulumu yapan kişi, uygulamayı aile grubuna tek dokunuşla önerebilsin (veri toplanmaz, Android paylaş menüsü). */
+    private fun shareInvite() {
+        val text = "Ailemizin büyüğünün telefonuna WeAreNear'ı kurdum. Rehberde kayıtlı olmayan numaralar artık onu arayamıyor, " +
+            "şüpheli bir arama olursa bize anında haber geliyor. Ücretsiz ve reklamsız, kurulumu yaklaşık 10 dakika. " +
+            "Siz de kendi büyüklerinize kurun: " + SHARE_URL
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
+        try {
+            startActivity(Intent.createChooser(send, "Paylaş"))
+        } catch (e: Exception) {
+            toast("Paylaşılacak uygulama bulunamadı")
+        }
+    }
+
     private fun section(title: String) {
         root.addView(Ui.label(this, " ", 10f))
         root.addView(Ui.label(this, title, 24f, Ui.GREEN, bold = true))
@@ -239,6 +257,10 @@ class SettingsActivity : Activity() {
         )
         smallButton("WhatsApp'ı aç") { if (!Setup.openWhatsApp(this)) toast("WhatsApp bulunamadı") }
         note("Ana ekrandaki eski 'Telefon' simgesini kaldırıp yerine ${BuildConfig.APP_NAME} simgesini koyun.")
+        if (Setup.isDefaultDialer(this) && missing.isEmpty() && Setup.batteryOk(this)) {
+            note("✓ Kurulum tamam. Kardeşlerinize ve yakınlarınıza haber verin, onlar da kendi büyüklerini korusun.")
+            smallButton("📤 Aile grubuna paylaş", Ui.GREEN) { shareInvite() }
+        }
 
         // 2. Korunan kişi
         section("2. Korunan kişi")

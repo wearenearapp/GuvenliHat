@@ -67,6 +67,9 @@ object WeeklyReport {
         if (!Setup.batteryOk(ctx)) problems.add("pil kısıtlaması açık")
         if (problems.isEmpty()) sb.append(" ✓ Koruma açık, her şey yolunda.")
         else sb.append(" ⚠ Dikkat: " + problems.joinToString(", ") + ". Telefonu kontrol edin.")
+        // Öneri satırı yalnızca her şey yolundaysa ve SMS 2 parçayı (134 karakter) aşmayacaksa eklenir.
+        val invite = " Bir yakınınıza önerin: wearenear.app"
+        if (problems.isEmpty() && sb.length + invite.length <= 134) sb.append(invite)
         return sb.toString()
     }
 
