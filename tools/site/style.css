@@ -30,7 +30,9 @@
   .btn { display:inline-flex; align-items:center; gap:10px; padding:15px 24px; border-radius:14px; font-size:18px; font-weight:700; text-decoration:none; }
   .btn.primary { background:var(--gold); color:#2A2205; }
   .btn.primary:hover { background:#F7CD63; }
-  .btn.ghost { border:2px solid rgba(255,255,255,.35); color:#fff; }
+  .btn.ghost { border:2px solid rgba(255,255,255,.35); color:#fff; background:transparent; cursor:pointer; font-family:inherit; }
+  .btns.helpers { justify-content:center; }
+  .btns.helpers .btn { font-size:16px; padding:11px 18px; }
   .btn.play { background:#fff; color:#14301F; }
   .btn.play:hover { background:#E9F5EE; }
   .btn.soon { background:rgba(255,255,255,.08); color:#D2DED7; border:2px dashed rgba(255,255,255,.25); cursor:default; }

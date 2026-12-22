@@ -29,6 +29,8 @@ for c in ORDER:
     t = langs[c]
     v = {k: val for k, val in t.items() if not k.startswith("_")}
     v["css"] = css
+    for k in ("remind_title", "share_text", "copied"):
+        v[k + "_js"] = json.dumps(t[k], ensure_ascii=False).replace("</", "<\\/")
     v["url"] = url(c)
     v["home"] = path(c)
     v["is_root"] = "true" if c == DEFAULT else "false"

@@ -74,7 +74,9 @@
   .btn { display:inline-flex; align-items:center; gap:10px; padding:15px 24px; border-radius:14px; font-size:18px; font-weight:700; text-decoration:none; }
   .btn.primary { background:var(--gold); color:#2A2205; }
   .btn.primary:hover { background:#F7CD63; }
-  .btn.ghost { border:2px solid rgba(255,255,255,.35); color:#fff; }
+  .btn.ghost { border:2px solid rgba(255,255,255,.35); color:#fff; background:transparent; cursor:pointer; font-family:inherit; }
+  .btns.helpers { justify-content:center; }
+  .btns.helpers .btn { font-size:16px; padding:11px 18px; }
   .btn.play { background:#fff; color:#14301F; }
   .btn.play:hover { background:#E9F5EE; }
   .btn.soon { background:rgba(255,255,255,.08); color:#D2DED7; border:2px dashed rgba(255,255,255,.25); cursor:default; }
@@ -427,6 +429,7 @@
       <details><summary>هل هو مدفوع؟</summary><p>لا. WeAreNear مجاني ولا يعرض إعلانات. هدفنا أن تبقى الحماية الأساسية مجانية دائمًا. أفضل دعم تقدمه لنا هو أن توصي بالتطبيق لمن تحب.</p></details>
       <details><summary>هل يعمل على iPhone؟</summary><p>يعمل حاليًا على هواتف Android فقط.</p></details>
       <details><summary>هل يمكن لشخص آخر تغيير الإعدادات؟</summary><p>الإعدادات مقفلة برمز PIN. وإذا توقف WeAreNear عن كونه تطبيق الهاتف الافتراضي، تُبلَّغ العائلة.</p></details>
+      <details><summary>لماذا هو مجاني وبدون إعلانات؟</summary><p>كتب WeAreNear مطوّرٌ استهدف المحتالون عبر الهاتف والدته. ليس لدينا خوادم، ولا نجمع بياناتك ولا نبيعها، لذلك لا توجد تكلفة تستدعي رسومًا أو إعلانات. الشيفرة المصدرية مفتوحة للجميع.</p></details>
     </div>
   </section>
 
@@ -436,6 +439,7 @@
       <h2>اتصل بأمّك هذا المساء.</h2>
       <p>ثبّت WeAreNear على هاتفها معها. لا تترك أحبّاءك وحدهم على الهاتف.</p>
       <div class="btns"><span class="btn soon" style="color:#fff;">Google Play · قريبًا</span></div>
+      <div class="btns helpers"><button type="button" class="btn ghost" id="remind">📅 ذكّرني في عطلة نهاية الأسبوع</button><button type="button" class="btn ghost" id="share">📤 أرسله لأخيك</button></div>
       <a class="url" href="https://www.wearenear.app" dir="ltr">www.wearenear.app</a>
     </div>
   </section>
@@ -460,6 +464,21 @@ document.addEventListener('click',function(e){var d=document.querySelector('deta
 (function(){try{var q=new URLSearchParams(location.search),s=q.get('utm_source');if(!s)return;
 var r='utm_source='+encodeURIComponent(s)+'&utm_medium='+encodeURIComponent(q.get('utm_medium')||'reklam')+'&utm_campaign='+encodeURIComponent(q.get('utm_campaign')||'site');
 document.querySelectorAll('a[href*="play.google.com/store/apps/details"]').forEach(function(a){var u=new URL(a.href);u.searchParams.set('referrer',r);a.href=u.toString();});}catch(e){}})();
+</script>
+<script>
+(function(){
+var T={title:"ثبّت WeAreNear على هاتف أمي (10 دقائق)",share:"هل نثبّت WeAreNear على هاتف والدينا؟ الأرقام غير المحفوظة لا تستطيع الاتصال، ونتلقى تنبيهًا عند أي مكالمة مريبة. مجاني، ويستغرق نحو 10 دقائق:",copied:"تم نسخ الرابط"},U="https://wearenear.app/?utm_source=site&utm_medium=paylas";
+function sat(){var d=new Date();d.setDate(d.getDate()+((6-d.getDay()+7)%7||7));d.setHours(11,0,0,0);return d;}
+function f(d){return d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");}
+var r=document.getElementById("remind");if(r)r.addEventListener("click",function(){
+var s=sat(),e=new Date(s.getTime()+30*60000);
+var ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//WeAreNear//TR","BEGIN:VEVENT","UID:"+Date.now()+"@wearenear.app","DTSTAMP:"+f(new Date()),"DTSTART:"+f(s),"DTEND:"+f(e),"SUMMARY:"+T.title,"DESCRIPTION:"+U,"BEGIN:VALARM","TRIGGER:-PT30M","ACTION:DISPLAY","DESCRIPTION:"+T.title,"END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download="wearenear-hatirlatma.ics";document.body.appendChild(a);a.click();a.remove();});
+var sh=document.getElementById("share");if(sh)sh.addEventListener("click",function(){
+var txt=T.share+" "+U;
+if(navigator.share){navigator.share({text:txt}).catch(function(){});return;}
+try{navigator.clipboard.writeText(txt).then(function(){sh.textContent=T.copied;});}catch(e){}});
+})();
 </script>
 </body>
 </html>

@@ -74,7 +74,9 @@
   .btn { display:inline-flex; align-items:center; gap:10px; padding:15px 24px; border-radius:14px; font-size:18px; font-weight:700; text-decoration:none; }
   .btn.primary { background:var(--gold); color:#2A2205; }
   .btn.primary:hover { background:#F7CD63; }
-  .btn.ghost { border:2px solid rgba(255,255,255,.35); color:#fff; }
+  .btn.ghost { border:2px solid rgba(255,255,255,.35); color:#fff; background:transparent; cursor:pointer; font-family:inherit; }
+  .btns.helpers { justify-content:center; }
+  .btns.helpers .btn { font-size:16px; padding:11px 18px; }
   .btn.play { background:#fff; color:#14301F; }
   .btn.play:hover { background:#E9F5EE; }
   .btn.soon { background:rgba(255,255,255,.08); color:#D2DED7; border:2px dashed rgba(255,255,255,.25); cursor:default; }
@@ -427,6 +429,7 @@
       <details><summary>È a pagamento?</summary><p>No. WeAreNear è gratuita e non mostra pubblicità. Il nostro obiettivo è che la protezione di base resti sempre gratuita. Il modo migliore per sostenerci è consigliare l'app alle persone a cui volete bene.</p></details>
       <details><summary>Funziona su iPhone?</summary><p>Per ora funziona solo sui telefoni Android.</p></details>
       <details><summary>Qualcun altro può modificare le impostazioni?</summary><p>Le impostazioni sono bloccate con un PIN. Se WeAreNear smette di essere l'app Telefono predefinita, la famiglia viene avvisata.</p></details>
+      <details><summary>Perché è gratuita e senza pubblicità?</summary><p>WeAreNear è stata scritta da uno sviluppatore la cui madre è stata presa di mira da truffatori telefonici. Non abbiamo server e non raccogliamo né vendiamo i tuoi dati, quindi non ci sono costi che richiedano un prezzo o pubblicità. Il codice sorgente è aperto.</p></details>
     </div>
   </section>
 
@@ -436,6 +439,7 @@
       <h2>Stasera chiama tua madre.</h2>
       <p>Installate insieme WeAreNear sul suo telefono. Non lasciare i tuoi cari da soli al telefono.</p>
       <div class="btns"><span class="btn soon" style="color:#fff;">Google Play · Presto disponibile</span></div>
+      <div class="btns helpers"><button type="button" class="btn ghost" id="remind">📅 Ricordamelo nel weekend</button><button type="button" class="btn ghost" id="share">📤 Invia a un fratello</button></div>
       <a class="url" href="https://www.wearenear.app" dir="ltr">www.wearenear.app</a>
     </div>
   </section>
@@ -460,6 +464,21 @@ document.addEventListener('click',function(e){var d=document.querySelector('deta
 (function(){try{var q=new URLSearchParams(location.search),s=q.get('utm_source');if(!s)return;
 var r='utm_source='+encodeURIComponent(s)+'&utm_medium='+encodeURIComponent(q.get('utm_medium')||'reklam')+'&utm_campaign='+encodeURIComponent(q.get('utm_campaign')||'site');
 document.querySelectorAll('a[href*="play.google.com/store/apps/details"]').forEach(function(a){var u=new URL(a.href);u.searchParams.set('referrer',r);a.href=u.toString();});}catch(e){}})();
+</script>
+<script>
+(function(){
+var T={title:"Installa WeAreNear sul telefono della mamma (10 min)",share:"Installiamo WeAreNear sul telefono dei nostri genitori? I numeri non salvati in rubrica non possono chiamare e riceviamo un avviso per le chiamate sospette. Gratis, circa 10 minuti:",copied:"Link copiato"},U="https://wearenear.app/?utm_source=site&utm_medium=paylas";
+function sat(){var d=new Date();d.setDate(d.getDate()+((6-d.getDay()+7)%7||7));d.setHours(11,0,0,0);return d;}
+function f(d){return d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");}
+var r=document.getElementById("remind");if(r)r.addEventListener("click",function(){
+var s=sat(),e=new Date(s.getTime()+30*60000);
+var ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//WeAreNear//TR","BEGIN:VEVENT","UID:"+Date.now()+"@wearenear.app","DTSTAMP:"+f(new Date()),"DTSTART:"+f(s),"DTEND:"+f(e),"SUMMARY:"+T.title,"DESCRIPTION:"+U,"BEGIN:VALARM","TRIGGER:-PT30M","ACTION:DISPLAY","DESCRIPTION:"+T.title,"END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download="wearenear-hatirlatma.ics";document.body.appendChild(a);a.click();a.remove();});
+var sh=document.getElementById("share");if(sh)sh.addEventListener("click",function(){
+var txt=T.share+" "+U;
+if(navigator.share){navigator.share({text:txt}).catch(function(){});return;}
+try{navigator.clipboard.writeText(txt).then(function(){sh.textContent=T.copied;});}catch(e){}});
+})();
 </script>
 </body>
 </html>

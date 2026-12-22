@@ -74,7 +74,9 @@
   .btn { display:inline-flex; align-items:center; gap:10px; padding:15px 24px; border-radius:14px; font-size:18px; font-weight:700; text-decoration:none; }
   .btn.primary { background:var(--gold); color:#2A2205; }
   .btn.primary:hover { background:#F7CD63; }
-  .btn.ghost { border:2px solid rgba(255,255,255,.35); color:#fff; }
+  .btn.ghost { border:2px solid rgba(255,255,255,.35); color:#fff; background:transparent; cursor:pointer; font-family:inherit; }
+  .btns.helpers { justify-content:center; }
+  .btns.helpers .btn { font-size:16px; padding:11px 18px; }
   .btn.play { background:#fff; color:#14301F; }
   .btn.play:hover { background:#E9F5EE; }
   .btn.soon { background:rgba(255,255,255,.08); color:#D2DED7; border:2px dashed rgba(255,255,255,.25); cursor:default; }
@@ -437,6 +439,7 @@
       <details><summary>Ücretli mi?</summary><p>Hayır. WeAreNear ücretsizdir ve reklam göstermez. Amacımız, temel korumanın her zaman ücretsiz kalması. Bize en büyük desteğiniz, uygulamayı sevdiklerinize önermeniz.</p></details>
       <details><summary>iPhone'da çalışır mı?</summary><p>Şimdilik yalnızca Android telefonlarda çalışır.</p></details>
       <details><summary>Ayarları başkası değiştirebilir mi?</summary><p>Ayarlar bir PIN ile kilitlenir. WeAreNear varsayılan telefon uygulaması olmaktan çıkarılırsa aileye haber verilir.</p></details>
+      <details><summary>Neden ücretsiz ve reklamsız?</summary><p>WeAreNear, annesi telefon dolandırıcılarının hedefi olan bir geliştiricinin kendi ailesi için yazdığı bir uygulamadır. Sunucumuz yok, verinizi toplamıyor ve satmıyoruz; bu yüzden ücret ya da reklam gerektiren bir maliyetimiz de yok. Kaynak kodu açıktır, herkes inceleyebilir.</p></details>
     </div>
   </section>
 
@@ -446,6 +449,7 @@
       <h2>Bu akşam annenizi arayın.</h2>
       <p>WeAreNear'ı telefonuna birlikte kurun. Sevdikleriniz telefonda yalnız kalmasın.</p>
       <div class="btns"><a class="btn play" href="https://play.google.com/store/apps/details?id=app.wearenear&referrer=utm_source%3Dwearenear.app%26utm_medium%3Dsite%26utm_campaign%3Danasayfa" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> Google Play'den ücretsiz indirin</a></div>
+      <div class="btns helpers"><button type="button" class="btn ghost" id="remind">📅 Hafta sonu hatırlat</button><button type="button" class="btn ghost" id="share">📤 Kardeşine gönder</button></div>
       <a class="url" href="https://www.wearenear.app" dir="ltr">www.wearenear.app</a>
     </div>
   </section>
@@ -470,6 +474,21 @@ document.addEventListener('click',function(e){var d=document.querySelector('deta
 (function(){try{var q=new URLSearchParams(location.search),s=q.get('utm_source');if(!s)return;
 var r='utm_source='+encodeURIComponent(s)+'&utm_medium='+encodeURIComponent(q.get('utm_medium')||'reklam')+'&utm_campaign='+encodeURIComponent(q.get('utm_campaign')||'site');
 document.querySelectorAll('a[href*="play.google.com/store/apps/details"]').forEach(function(a){var u=new URL(a.href);u.searchParams.set('referrer',r);a.href=u.toString();});}catch(e){}})();
+</script>
+<script>
+(function(){
+var T={title:"Annemin telefonuna WeAreNear kur (10 dk)",share:"Annemizin telefonuna WeAreNear kuralım mı? Rehberde kayıtlı olmayan numaralar onu arayamıyor, şüpheli bir aramada bize haber geliyor. Ücretsiz, kurulumu yaklaşık 10 dakika:",copied:"Bağlantı kopyalandı"},U="https://wearenear.app/?utm_source=site&utm_medium=paylas";
+function sat(){var d=new Date();d.setDate(d.getDate()+((6-d.getDay()+7)%7||7));d.setHours(11,0,0,0);return d;}
+function f(d){return d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");}
+var r=document.getElementById("remind");if(r)r.addEventListener("click",function(){
+var s=sat(),e=new Date(s.getTime()+30*60000);
+var ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//WeAreNear//TR","BEGIN:VEVENT","UID:"+Date.now()+"@wearenear.app","DTSTAMP:"+f(new Date()),"DTSTART:"+f(s),"DTEND:"+f(e),"SUMMARY:"+T.title,"DESCRIPTION:"+U,"BEGIN:VALARM","TRIGGER:-PT30M","ACTION:DISPLAY","DESCRIPTION:"+T.title,"END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download="wearenear-hatirlatma.ics";document.body.appendChild(a);a.click();a.remove();});
+var sh=document.getElementById("share");if(sh)sh.addEventListener("click",function(){
+var txt=T.share+" "+U;
+if(navigator.share){navigator.share({text:txt}).catch(function(){});return;}
+try{navigator.clipboard.writeText(txt).then(function(){sh.textContent=T.copied;});}catch(e){}});
+})();
 </script>
 </body>
 </html>

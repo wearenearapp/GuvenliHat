@@ -74,7 +74,9 @@
   .btn { display:inline-flex; align-items:center; gap:10px; padding:15px 24px; border-radius:14px; font-size:18px; font-weight:700; text-decoration:none; }
   .btn.primary { background:var(--gold); color:#2A2205; }
   .btn.primary:hover { background:#F7CD63; }
-  .btn.ghost { border:2px solid rgba(255,255,255,.35); color:#fff; }
+  .btn.ghost { border:2px solid rgba(255,255,255,.35); color:#fff; background:transparent; cursor:pointer; font-family:inherit; }
+  .btns.helpers { justify-content:center; }
+  .btns.helpers .btn { font-size:16px; padding:11px 18px; }
   .btn.play { background:#fff; color:#14301F; }
   .btn.play:hover { background:#E9F5EE; }
   .btn.soon { background:rgba(255,255,255,.08); color:#D2DED7; border:2px dashed rgba(255,255,255,.25); cursor:default; }
@@ -427,6 +429,7 @@
       <details><summary>Kostet die App etwas?</summary><p>Nein. WeAreNear ist kostenlos und zeigt keine Werbung. Unser Ziel: Der Grundschutz soll immer kostenlos bleiben. Am meisten unterstützen Sie uns, wenn Sie die App Ihren Liebsten empfehlen.</p></details>
       <details><summary>Funktioniert sie auf dem iPhone?</summary><p>Vorerst nur auf Android-Telefonen.</p></details>
       <details><summary>Kann jemand anderes die Einstellungen ändern?</summary><p>Die Einstellungen sind mit einer PIN gesperrt. Ist WeAreNear nicht mehr die Standard-Telefon-App, wird die Familie benachrichtigt.</p></details>
+      <details><summary>Warum ist es kostenlos und werbefrei?</summary><p>WeAreNear wurde von einem Entwickler geschrieben, dessen eigene Mutter Ziel von Telefonbetrügern war. Wir haben keine Server und sammeln oder verkaufen keine Daten, daher gibt es keine Kosten, die Gebühren oder Werbung nötig machen. Der Quellcode ist offen.</p></details>
     </div>
   </section>
 
@@ -436,6 +439,7 @@
       <h2>Rufen Sie heute Abend Ihre Mutter an.</h2>
       <p>Richten Sie WeAreNear gemeinsam auf ihrem Telefon ein. Lassen Sie Ihre Liebsten am Telefon nicht allein.</p>
       <div class="btns"><span class="btn soon" style="color:#fff;">Google Play · Bald verfügbar</span></div>
+      <div class="btns helpers"><button type="button" class="btn ghost" id="remind">📅 Am Wochenende erinnern</button><button type="button" class="btn ghost" id="share">📤 An Geschwister senden</button></div>
       <a class="url" href="https://www.wearenear.app" dir="ltr">www.wearenear.app</a>
     </div>
   </section>
@@ -460,6 +464,21 @@ document.addEventListener('click',function(e){var d=document.querySelector('deta
 (function(){try{var q=new URLSearchParams(location.search),s=q.get('utm_source');if(!s)return;
 var r='utm_source='+encodeURIComponent(s)+'&utm_medium='+encodeURIComponent(q.get('utm_medium')||'reklam')+'&utm_campaign='+encodeURIComponent(q.get('utm_campaign')||'site');
 document.querySelectorAll('a[href*="play.google.com/store/apps/details"]').forEach(function(a){var u=new URL(a.href);u.searchParams.set('referrer',r);a.href=u.toString();});}catch(e){}})();
+</script>
+<script>
+(function(){
+var T={title:"WeAreNear auf Mamas Telefon installieren (10 Min.)",share:"Sollen wir WeAreNear auf dem Telefon unserer Eltern installieren? Nicht gespeicherte Nummern können nicht anrufen, und wir werden bei verdächtigen Anrufen benachrichtigt. Kostenlos, etwa 10 Minuten:",copied:"Link kopiert"},U="https://wearenear.app/?utm_source=site&utm_medium=paylas";
+function sat(){var d=new Date();d.setDate(d.getDate()+((6-d.getDay()+7)%7||7));d.setHours(11,0,0,0);return d;}
+function f(d){return d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");}
+var r=document.getElementById("remind");if(r)r.addEventListener("click",function(){
+var s=sat(),e=new Date(s.getTime()+30*60000);
+var ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//WeAreNear//TR","BEGIN:VEVENT","UID:"+Date.now()+"@wearenear.app","DTSTAMP:"+f(new Date()),"DTSTART:"+f(s),"DTEND:"+f(e),"SUMMARY:"+T.title,"DESCRIPTION:"+U,"BEGIN:VALARM","TRIGGER:-PT30M","ACTION:DISPLAY","DESCRIPTION:"+T.title,"END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download="wearenear-hatirlatma.ics";document.body.appendChild(a);a.click();a.remove();});
+var sh=document.getElementById("share");if(sh)sh.addEventListener("click",function(){
+var txt=T.share+" "+U;
+if(navigator.share){navigator.share({text:txt}).catch(function(){});return;}
+try{navigator.clipboard.writeText(txt).then(function(){sh.textContent=T.copied;});}catch(e){}});
+})();
 </script>
 </body>
 </html>
