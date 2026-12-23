@@ -152,6 +152,26 @@ class SettingsActivity : Activity() {
         }
     }
 
+    /** Kurulumda takılan aile üyesi: Instagram'dan yazsın ya da teknik bilgiyle e-posta göndersin. */
+    private fun askForSetupHelp() {
+        AlertDialog.Builder(this)
+            .setTitle("Kurulumda yardım")
+            .setMessage(
+                "Hangi adımda takıldığınızı yazın, size yardımcı olalım.\n\n" +
+                    "Instagram: @wearenear.app\nE-posta: ${Support.EMAIL}",
+            )
+            .setPositiveButton("Instagram'dan yaz") { _, _ ->
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://ig.me/m/wearenear.app")))
+                } catch (e: Exception) {
+                    Support.reportProblem(this)
+                }
+            }
+            .setNegativeButton("E-posta gönder") { _, _ -> Support.reportProblem(this) }
+            .setNeutralButton("Vazgeç", null)
+            .showLight()
+    }
+
     /** Uygulama kaç gündür bu telefonda (ilk kurulumdan beri). Bilinmiyorsa 0. */
     private fun daysSinceInstall(): Long = try {
         @Suppress("DEPRECATION")
@@ -220,6 +240,9 @@ class SettingsActivity : Activity() {
         if (Setup.isDefaultDialer(this)) prefs.wasDefaultDialer = true
 
         root.addView(Ui.label(this, "Aile Ayarları", 30f, bold = true))
+        if (!BuildConfig.LEGACY) {
+            smallButton("🙋 Kurulumda takıldım, yardım istiyorum", Ui.GRAY) { askForSetupHelp() }
+        }
 
         // 1. Kurulum
         section("1. Kurulum")

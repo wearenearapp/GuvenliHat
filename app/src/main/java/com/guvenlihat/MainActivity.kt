@@ -74,7 +74,14 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        if (Prefs(this).consentAt == 0L) showConsent()
+        val first = Prefs(this)
+        if (first.consentAt == 0L) {
+            if (!BuildConfig.LEGACY && !first.ownerConfirmed && !Setup.isDefaultDialer(this)) {
+                if (!relativeChosen) askWhosePhone()
+            } else {
+                showConsent()
+            }
+        }
         checkProtectionLost()
         CareMonitor.markActive(this)
         ContactsWatcher.checkInBackground(this)
@@ -317,6 +324,108 @@ class MainActivity : Activity() {
     // ---------------- İlk açılış: bilgilendirme ve onay ----------------
 
     private var consentShowing = false
+
+    /** Bu açılışta "Benim, yakınıma kuracağım" seçildi: paylaşımdan dönünce soru tekrar sorulmasın. */
+    private var relativeChosen = false
+
+    /**
+     * Reklamı gören evlat uygulamayı çoğu zaman kendi telefonuna yükler. İlk açılışta sorulur:
+     * korunacak kişinin telefonuysa normal kurulum; değilse annesine link gönderme ya da
+     * ziyaret günü için takvim hatırlatması önerilir (kendi telefonu varsayılan yapılmaz).
+     */
+    private fun askWhosePhone() {
+        if (consentShowing) return
+        consentShowing = true
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Bu telefon kimin?")
+            .setMessage(
+                "${BuildConfig.APP_NAME}, korunacak kişinin (anneniz, babanız, büyüğünüz) telefonuna kurulur " +
+                    "ve o telefonun arama uygulaması olur.",
+            )
+            .setCancelable(false)
+            .setPositiveButton("Korunacak kişinin telefonu") { _, _ ->
+                consentShowing = false
+                Prefs(this).ownerConfirmed = true
+                showConsent()
+            }
+            .setNegativeButton("Benim, yakınıma kuracağım") { _, _ ->
+                consentShowing = false
+                relativeChosen = true
+                showInstallForRelative()
+            }
+            .showLight()
+    }
+
+    private fun showInstallForRelative() {
+        consentShowing = true
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Yakınınızın telefonuna kurun")
+            .setMessage(
+                "Kurulum yaklaşık 10 dakika sürer ve yakınınızın telefonunda yapılır.\n\n" +
+                    "• Linki ona gönderin, ziyaretinizde birlikte kurun.\n" +
+                    "• Ya da ziyaret gününüz için takvime hatırlatma ekleyin.\n\n" +
+                    "Kurulum rehberleri: wearenear.app",
+            )
+            .setCancelable(true)
+            .setOnCancelListener { consentShowing = false }
+            .setPositiveButton("Linki gönder") { _, _ ->
+                consentShowing = false
+                shareToRelative()
+            }
+            .setNegativeButton("Takvime hatırlatma") { _, _ ->
+                consentShowing = false
+                addVisitReminder()
+            }
+            .setNeutralButton("Yine de bu telefonda kur") { _, _ ->
+                consentShowing = false
+                Prefs(this).ownerConfirmed = true
+                showConsent()
+            }
+            .showLight()
+    }
+
+    private fun shareToRelative() {
+        val url = "https://play.google.com/store/apps/details?id=app.wearenear" +
+            "&referrer=utm_source%3Duygulama%26utm_medium%3Dyakinina_gonder"
+        val text = "WeAreNear'ı telefonuna kuralım: rehberde kayıtlı olmayan numaralar seni arayamayacak, " +
+            "şüpheli bir durumda bana haber gelecek. Ücretsiz ve reklamsız. Bu linke dokunup Yükle'ye basman yeterli, " +
+            "ayarlarını birlikte yaparız: $url"
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
+        try {
+            startActivity(Intent.createChooser(send, "Gönder"))
+        } catch (e: Exception) {
+            Ui.info(this, "Gönderilemedi", "Paylaşılacak uygulama bulunamadı.")
+        }
+    }
+
+    /** Önümüzdeki Cumartesi 11:00 için takvim etkinliği taslağı açar (izin gerekmez). */
+    private fun addVisitReminder() {
+        val cal = java.util.Calendar.getInstance()
+        var add = (java.util.Calendar.SATURDAY - cal.get(java.util.Calendar.DAY_OF_WEEK) + 7) % 7
+        if (add == 0) add = 7
+        cal.add(java.util.Calendar.DAY_OF_YEAR, add)
+        cal.set(java.util.Calendar.HOUR_OF_DAY, 11)
+        cal.set(java.util.Calendar.MINUTE, 0)
+        cal.set(java.util.Calendar.SECOND, 0)
+        val start = cal.timeInMillis
+        val intent = Intent(Intent.ACTION_INSERT)
+            .setData(android.provider.CalendarContract.Events.CONTENT_URI)
+            .putExtra(android.provider.CalendarContract.Events.TITLE, "Yakınımın telefonuna WeAreNear'ı kur")
+            .putExtra(
+                android.provider.CalendarContract.Events.DESCRIPTION,
+                "Yaklaşık 10 dakika. Google Play'de WeAreNear. Kurulum rehberleri: https://wearenear.app",
+            )
+            .putExtra(android.provider.CalendarContract.EXTRA_EVENT_BEGIN_TIME, start)
+            .putExtra(android.provider.CalendarContract.EXTRA_EVENT_END_TIME, start + 30 * 60_000L)
+        try {
+            startActivity(intent)
+        } catch (e: Exception) {
+            Ui.info(this, "Takvim açılamadı", "Telefonunuzda takvim uygulaması bulunamadı.")
+        }
+    }
 
     /**
      * Korunan kişinin kendi telefonunda, neyin yapıldığını ve kimle neyin paylaşıldığını

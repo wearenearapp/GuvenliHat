@@ -77,6 +77,11 @@ class Prefs(context: Context) {
         get() = sp.getLong("consent_at", 0L)
         set(value) = sp.edit().putLong("consent_at", value).apply()
 
+    /** İlk açılışta "Bu telefon kimin?" sorusuna "korunacak kişinin" ya da "yine de burada kur" denildi mi */
+    var ownerConfirmed: Boolean
+        get() = sp.getBoolean("owner_confirmed", false)
+        set(value) = sp.edit().putBoolean("owner_confirmed", value).apply()
+
     // ---------- Güvenlik uyarıları ----------
 
     var helpButtonEnabled: Boolean
