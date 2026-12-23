@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.text.InputType
@@ -151,6 +152,30 @@ class SettingsActivity : Activity() {
         }
     }
 
+    /** Uygulama kaç gündür bu telefonda (ilk kurulumdan beri). Bilinmiyorsa 0. */
+    private fun daysSinceInstall(): Long = try {
+        @Suppress("DEPRECATION")
+        val first = packageManager.getPackageInfo(packageName, 0).firstInstallTime
+        (System.currentTimeMillis() - first) / (24L * 60 * 60 * 1000)
+    } catch (e: Exception) {
+        0L
+    }
+
+    /** Google Play'deki değerlendirme sayfasını açar (kütüphane yok, veri toplanmaz). */
+    private fun openStoreReview() {
+        val market = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=app.wearenear"))
+        val web = Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=app.wearenear"))
+        try {
+            startActivity(market)
+        } catch (e: Exception) {
+            try {
+                startActivity(web)
+            } catch (e2: Exception) {
+                toast("Google Play açılamadı")
+            }
+        }
+    }
+
     private fun section(title: String) {
         root.addView(Ui.label(this, " ", 10f))
         root.addView(Ui.label(this, title, 24f, Ui.GREEN, bold = true))
@@ -260,6 +285,11 @@ class SettingsActivity : Activity() {
         if (Setup.isDefaultDialer(this) && missing.isEmpty() && Setup.batteryOk(this)) {
             note("✓ Kurulum tamam. Kardeşlerinize ve yakınlarınıza haber verin, onlar da kendi büyüklerini korusun.")
             smallButton("📤 Aile grubuna paylaş", Ui.GREEN) { shareInvite() }
+            // Değerlendirme isteği: ancak birkaç gün kullanıldıktan sonra, yalnızca PIN'li aile ekranında.
+            if (!BuildConfig.LEGACY && daysSinceInstall() >= 3) {
+                note("Koruma birkaç gündür açık. Memnunsanız Google Play'e birkaç kelime yazmanız, başka ailelerin de bizi bulmasını sağlar.")
+                smallButton("⭐ Google Play'de değerlendirin", Ui.BLUE) { openStoreReview() }
+            }
         }
 
         // 2. Korunan kişi
