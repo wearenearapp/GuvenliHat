@@ -444,12 +444,11 @@ class MainActivity : Activity() {
     private fun showConsent() {
         if (consentShowing) return
         consentShowing = true
-        // "Rehberinizi ve arama kayıtlarınızı kullanır" cümlesi Google Play'in belirgin açıklama şartı; silinmemeli.
-        val text = "• Rehberde kayıtlı olmayan numaraların aramalarını engeller. Bu numaralarla uzun görüşmeleri keser, " +
-            "güvenli kişinizi arar ve ona mesajla haber verir.\n\n" +
+        // Rehber ve arama kayıtlarının kullanıldığı burada yazmalı (Google Play belirgin açıklama şartı); silinmemeli.
+        val text = "• Rehberinize ve arama kayıtlarınıza bakarak, rehberde kayıtlı olmayan numaraların aramalarını engeller. " +
+            "Bu numaralarla uzun görüşmeleri keser, güvenli kişinizi arar ve ona mesajla haber verir.\n\n" +
             "• Engellenen aramaları, kesilen görüşmeleri, rehber değişikliklerini ve Yardım çağrılarını, arayan numarayla " +
-            "birlikte, seçtiğiniz yakınlarınıza SMS veya Telegram ile bildirir.\n\n" +
-            "• Bunun için rehberinizi ve arama kayıtlarınızı kullanır. Hiçbiri bizde saklanmaz."
+            "birlikte, seçtiğiniz yakınlarınıza SMS veya Telegram ile bildirir."
         val box = Ui.column(this, 16)
         box.addView(Ui.label(this, "${BuildConfig.APP_NAME} sizi telefon dolandırıcılığından korur", 20f, Ui.GREEN_DARK, bold = true))
         val body = Ui.label(this, text, 17f)
@@ -726,9 +725,10 @@ class MainActivity : Activity() {
         }
         Ui.actions(
             this,
-            "Rehberde kayıtlı olmayan bir numaradan (hastane, doktor, kargo) arama mı bekliyorsunuz?\n\n" +
-                "Seçtiğiniz süre boyunca bu aramalar engellenmez. Aileniz bilgilendirilir.",
+            "Hastane ya da kargo gibi bir arama mı bekliyorsunuz?",
             options,
+            note = "Seçtiğiniz süre boyunca rehberde kayıtlı olmayanlar da arayabilir. Ailenize haber verilir.",
+            twoColumns = true,
         )
     }
 
