@@ -182,7 +182,9 @@ class MainActivity : Activity() {
                     build()
                 })
             } else {
-                content.addView(Ui.button(this, "⏳  Arama Bekliyorum", Ui.KEY, 22f) { askRelax() })
+                content.addView(
+                    Ui.soften(Ui.button(this, "⏳  Arama Bekliyorum", Ui.AMBER, 22f) { askRelax() }, Ui.AMBER_TINT, Ui.AMBER),
+                )
             }
         }
 
@@ -440,43 +442,47 @@ class MainActivity : Activity() {
     private fun showConsent() {
         if (consentShowing) return
         consentShowing = true
-        val text = StringBuilder()
-        text.append("${BuildConfig.APP_NAME} sizi telefon dolandırıcılığından korur. Bunun için:\n\n")
-        text.append("• Rehberinizi ve arama kayıtlarınızı telefonunuzda okur. Bunlar internete gönderilmez.\n\n")
-        text.append("• Rehberde kayıtlı olmayan numaraların aramalarını engeller, bu numaralarla uzun görüşmeleri keser ve bir yakınınızı arar.\n\n")
-        text.append("• Engellenen aramaları, kesilen görüşmeleri, rehber değişikliklerini ve Yardım çağrılarını, arayan numarayla birlikte, seçtiğiniz yakınlarınıza SMS veya Telegram ile bildirir.\n\n")
-        if (BuildConfig.CARE_FEATURES) {
-            text.append("• Aileniz açarsa: konumunuzu ve telefonu en son ne zaman kullandığınızı yakınlarınızla paylaşır. Konum her paylaşıldığında telefonunuzda bildirim görürsünüz.\n\n")
+        // "Rehberinizi ve arama kayıtlarınızı kullanır" cümlesi Google Play'in belirgin açıklama şartı; silinmemeli.
+        val text = "• Rehberde kayıtlı olmayan numaraların aramalarını engeller. Bu numaralarla uzun görüşmeleri keser, " +
+            "güvenli kişinizi arar ve ona mesajla haber verir.\n\n" +
+            "• Engellenen aramaları, kesilen görüşmeleri, rehber değişikliklerini ve Yardım çağrılarını, arayan numarayla " +
+            "birlikte, seçtiğiniz yakınlarınıza SMS veya Telegram ile bildirir.\n\n" +
+            "• Bunun için rehberinizi ve arama kayıtlarınızı kullanır. Hiçbiri bizde saklanmaz."
+        val box = Ui.column(this, 20)
+        box.addView(Ui.label(this, "${BuildConfig.APP_NAME} sizi telefon dolandırıcılığından korur", 23f, Ui.GREEN_DARK, bold = true))
+        val body = Ui.label(this, text, 18f)
+        body.setLineSpacing(0f, 1.1f)
+        // Yazı uzun kalırsa yazı kayar; düğmeler her telefonda ekranda kalır
+        box.addView(
+            Ui.scroll(this, body),
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT, 1f),
+        )
+        val dialog = android.app.AlertDialog.Builder(this).setView(box).setCancelable(false).create()
+        box.addView(Ui.button(this, "Kabul ediyorum", Ui.GREEN, 22f) {
+            dialog.dismiss()
+            consentShowing = false
+            Prefs(this).consentAt = System.currentTimeMillis()
+            Prefs(this).addEvent("Korunan kişi bilgilendirme ekranını kabul etti.")
+            build()
+            // Kurulum yarım kalmasın: kabul edilince doğrudan adım adım kuruluma geç
+            if (!BuildConfig.LEGACY && !Prefs(this).setupDone) {
+                startActivity(Intent(this, SettingsActivity::class.java))
+            }
+        })
+        val no = Ui.label(this, "Kabul etmiyorum", 17f, Ui.SECONDARY)
+        no.gravity = Gravity.CENTER
+        no.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 12))
+        no.setOnClickListener {
+            dialog.dismiss()
+            consentShowing = false
+            Ui.info(
+                this, "Koruma çalışmayacak",
+                "Kabul etmeden ${BuildConfig.APP_NAME} sizi koruyamaz. Uygulamayı bir sonraki açışınızda bu ekran tekrar gelecek.",
+            )
         }
-        text.append("Ayarları aileniz yapar. Uygulamayı istediğiniz zaman kaldırabilirsiniz.")
-        val body = Ui.label(this, text.toString(), 19f)
-        val p = Ui.dp(this, 20)
-        body.setPadding(p, p, p, p)
-        val dialog = android.app.AlertDialog.Builder(this)
-            .setTitle("${BuildConfig.APP_NAME} ne yapar?")
-            .setView(Ui.scroll(this, body))
-            .setCancelable(false)
-            .setPositiveButton("Anladım, kabul ediyorum") { _, _ ->
-                consentShowing = false
-                Prefs(this).consentAt = System.currentTimeMillis()
-                Prefs(this).addEvent("Korunan kişi bilgilendirme ekranını kabul etti.")
-                build()
-                // Kurulum yarım kalmasın: kabul edilince doğrudan adım adım kuruluma geç
-                if (!BuildConfig.LEGACY && !Prefs(this).setupDone) {
-                    startActivity(Intent(this, SettingsActivity::class.java))
-                }
-            }
-            .setNegativeButton("Kabul etmiyorum") { _, _ ->
-                consentShowing = false
-                Ui.info(
-                    this, "Koruma çalışmayacak",
-                    "Kabul etmeden ${BuildConfig.APP_NAME} sizi koruyamaz. Uygulamayı bir sonraki açışınızda bu ekran tekrar gelecek. " +
-                        "İsterseniz ailenizle konuşup uygulamayı kaldırabilirsiniz.",
-                )
-            }
-            .showLight()
-        dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE)?.textSize = 18f
-        dialog.getButton(android.app.AlertDialog.BUTTON_NEGATIVE)?.textSize = 18f
+        box.addView(no)
+        dialog.show()
+        Ui.lightDialog(dialog)
     }
 
     // ---------------- Yardım (SOS) ----------------

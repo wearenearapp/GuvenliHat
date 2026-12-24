@@ -101,11 +101,25 @@ object Ui {
         b.background = background(color, dp(ctx, 16).toFloat())
         b.minHeight = dp(ctx, 72)
         b.stateListAnimator = null
+        // Gri = ikincil düğme (Geri, Vazgeç): beyaz zemin, ince çerçeve. Dolu renk yalnızca asıl düğmede.
+        if (color == GRAY) soften(b, CARD, TEXT, BORDER)
         b.setPadding(dp(ctx, 16), dp(ctx, 12), dp(ctx, 16), dp(ctx, 12))
         b.layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT,
         ).apply { setMargins(0, dp(ctx, 6), 0, dp(ctx, 6)) }
         b.setOnClickListener { onClick() }
+        return b
+    }
+
+    /** Dolu renk yerine yumuşak zeminli, koyu yazılı düğme. */
+    fun soften(b: Button, fill: Int, textColor: Int, stroke: Int = fill): Button {
+        val shape = GradientDrawable().apply {
+            setColor(fill)
+            cornerRadius = dp(b.context, 16).toFloat()
+            setStroke(dp(b.context, 1), stroke)
+        }
+        b.background = RippleDrawable(ColorStateList.valueOf(0x22000000), shape, null)
+        b.setTextColor(textColor)
         return b
     }
 

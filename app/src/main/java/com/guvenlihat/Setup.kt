@@ -106,16 +106,6 @@ object Setup {
         false
     }
 
-    /** "Kullanılmıyorsa uygulama etkinliğini duraklat" kapalı mı? (Android 11+; okunamazsa kapalı değil sayılır) */
-    fun pauseWhenUnusedOff(ctx: Context): Boolean {
-        if (Build.VERSION.SDK_INT < 30) return true
-        return try {
-            ctx.packageManager.isAutoRevokeWhitelisted
-        } catch (e: Exception) {
-            false
-        }
-    }
-
     fun openXiaomiAutostart(act: Activity) {
         val i = Intent().setComponent(
             ComponentName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"),
