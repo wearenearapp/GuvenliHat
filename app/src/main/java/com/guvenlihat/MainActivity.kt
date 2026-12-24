@@ -75,6 +75,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         val first = Prefs(this)
+        first.initSetupState()
         if (first.consentAt == 0L) {
             if (!BuildConfig.LEGACY && !first.ownerConfirmed && !Setup.isDefaultDialer(this)) {
                 if (!relativeChosen) askWhosePhone()
@@ -124,7 +125,12 @@ class MainActivity : Activity() {
         family.setOnClickListener { startActivity(Intent(this, SettingsActivity::class.java)) }
         row.addView(family)
         header.addView(row)
-        if (!ok) {
+        val prefs = Prefs(this)
+        if (!BuildConfig.LEGACY && !prefs.setupDone && prefs.consentAt > 0L) {
+            header.addView(Ui.button(this, "Kuruluma devam et", Ui.GREEN, 22f) {
+                startActivity(Intent(this, SettingsActivity::class.java))
+            })
+        } else if (!ok) {
             header.addView(Ui.label(this, "Ailenizden yardım isteyin.", 17f, Ui.RED))
         }
 
@@ -454,6 +460,11 @@ class MainActivity : Activity() {
                 consentShowing = false
                 Prefs(this).consentAt = System.currentTimeMillis()
                 Prefs(this).addEvent("Korunan kişi bilgilendirme ekranını kabul etti.")
+                build()
+                // Kurulum yarım kalmasın: kabul edilince doğrudan adım adım kuruluma geç
+                if (!BuildConfig.LEGACY && !Prefs(this).setupDone) {
+                    startActivity(Intent(this, SettingsActivity::class.java))
+                }
             }
             .setNegativeButton("Kabul etmiyorum") { _, _ ->
                 consentShowing = false

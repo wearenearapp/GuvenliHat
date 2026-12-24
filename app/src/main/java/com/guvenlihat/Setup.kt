@@ -93,6 +93,29 @@ object Setup {
         Build.MANUFACTURER.contains(it, ignoreCase = true) || Build.BRAND.contains(it, ignoreCase = true)
     }
 
+    /** Google Play'den yüklendiyse "kısıtlanmış ayarlar" engeli olmaz; uyarı yalnızca APK kurulumunda gerekir. */
+    fun installedFromPlay(ctx: Context): Boolean = try {
+        val source = if (Build.VERSION.SDK_INT >= 30) {
+            ctx.packageManager.getInstallSourceInfo(ctx.packageName).installingPackageName
+        } else {
+            @Suppress("DEPRECATION")
+            ctx.packageManager.getInstallerPackageName(ctx.packageName)
+        }
+        source == "com.android.vending"
+    } catch (e: Exception) {
+        false
+    }
+
+    /** "Kullanılmıyorsa uygulama etkinliğini duraklat" kapalı mı? (Android 11+; okunamazsa kapalı değil sayılır) */
+    fun pauseWhenUnusedOff(ctx: Context): Boolean {
+        if (Build.VERSION.SDK_INT < 30) return true
+        return try {
+            ctx.packageManager.isAutoRevokeWhitelisted
+        } catch (e: Exception) {
+            false
+        }
+    }
+
     fun openXiaomiAutostart(act: Activity) {
         val i = Intent().setComponent(
             ComponentName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"),
