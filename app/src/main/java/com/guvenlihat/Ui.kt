@@ -101,11 +101,25 @@ object Ui {
         b.background = background(color, dp(ctx, 16).toFloat())
         b.minHeight = dp(ctx, 72)
         b.stateListAnimator = null
+        // Gri = ikincil düğme (Geri, Vazgeç): beyaz zemin, ince çerçeve. Dolu renk yalnızca asıl düğmede.
+        if (color == GRAY) soften(b, CARD, TEXT, BORDER)
         b.setPadding(dp(ctx, 16), dp(ctx, 12), dp(ctx, 16), dp(ctx, 12))
         b.layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT,
         ).apply { setMargins(0, dp(ctx, 6), 0, dp(ctx, 6)) }
         b.setOnClickListener { onClick() }
+        return b
+    }
+
+    /** Dolu renk yerine yumuşak zeminli, koyu yazılı düğme. */
+    fun soften(b: Button, fill: Int, textColor: Int, stroke: Int = fill): Button {
+        val shape = GradientDrawable().apply {
+            setColor(fill)
+            cornerRadius = dp(b.context, 16).toFloat()
+            setStroke(dp(b.context, 1), stroke)
+        }
+        b.background = RippleDrawable(ColorStateList.valueOf(0x22000000), shape, null)
+        b.setTextColor(textColor)
         return b
     }
 
@@ -286,17 +300,36 @@ object Ui {
     }
 
     /** Büyük düğmeli seçenek penceresi (Ara / Düzenle / Sil gibi). */
-    fun actions(act: Activity, title: String, items: List<Triple<String, Int, () -> Unit>>) {
+    fun actions(
+        act: Activity, title: String, items: List<Triple<String, Int, () -> Unit>>, note: String = "", twoColumns: Boolean = false,
+    ) {
         val box = column(act, 16)
-        box.addView(label(act, title, 24f, TEXT, bold = true))
-        val dialog = AlertDialog.Builder(act).setView(scroll(act, box)).create()
-        for ((text, color, action) in items) {
-            box.addView(button(act, text, color, 24f) {
+        val list = column(act, 0)
+        list.addView(label(act, title, 23f, TEXT, bold = true))
+        if (note.isNotEmpty()) list.addView(label(act, note, 18f, SECONDARY))
+        // Seçenekler uzarsa yalnızca onlar kayar; "Vazgeç" her zaman ekranda görünür
+        box.addView(
+            scroll(act, list),
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT, 1f),
+        )
+        val dialog = AlertDialog.Builder(act).setView(box).create()
+        val buttons = items.map { (text, color, action) ->
+            val b = button(act, text, color, if (twoColumns) 21f else 24f) {
                 dialog.dismiss()
                 action()
-            })
+            }
+            if (color == BLUE) soften(b, GREEN_TINT, GREEN_DARK) else b
         }
-        box.addView(button(act, "Vazgeç", GRAY, 20f) { dialog.dismiss() })
+        if (twoColumns) {
+            buttons.chunked(2).forEach { pair ->
+                val r = row(act)
+                pair.forEach { r.addView(weighted(it)) }
+                list.addView(r)
+            }
+        } else {
+            buttons.forEach { list.addView(it) }
+        }
+        box.addView(button(act, "Vazgeç", GRAY, 22f) { dialog.dismiss() })
         dialog.show()
         lightDialog(dialog)
     }

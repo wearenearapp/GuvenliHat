@@ -74,7 +74,15 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        if (Prefs(this).consentAt == 0L) showConsent()
+        val first = Prefs(this)
+        first.initSetupState()
+        if (first.consentAt == 0L) {
+            if (!BuildConfig.LEGACY && !first.ownerConfirmed && !Setup.isDefaultDialer(this)) {
+                if (!relativeChosen) askWhosePhone()
+            } else {
+                showConsent()
+            }
+        }
         checkProtectionLost()
         CareMonitor.markActive(this)
         ContactsWatcher.checkInBackground(this)
@@ -102,10 +110,12 @@ class MainActivity : Activity() {
         titles.orientation = LinearLayout.VERTICAL
         titles.addView(Ui.label(this, BuildConfig.APP_NAME, 30f, Ui.TEXT, bold = true).apply { setPadding(0, 0, 0, 0) })
         val ok = Setup.isDefaultDialer(this) && PhoneUtils.hasContactsPermission(this)
+        // İlk kurulumda kırmızı uyarı korkutmasın; kırmızı yalnızca açık koruma sonradan kapanırsa
+        val fresh = !BuildConfig.LEGACY && !Prefs(this).setupDone
         titles.addView(
             Ui.label(
-                this, if (ok) "✓ Koruma Açık" else "⚠ Kurulum Tamamlanmadı",
-                19f, if (ok) Ui.GREEN else Ui.RED, bold = true,
+                this, if (ok) "✓ Koruma Açık" else if (fresh) "Kurulum bekliyor" else "⚠ Kurulum Tamamlanmadı",
+                19f, if (ok) Ui.GREEN else if (fresh) Ui.AMBER else Ui.RED, bold = true,
             ),
         )
         row.addView(titles, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
@@ -117,7 +127,12 @@ class MainActivity : Activity() {
         family.setOnClickListener { startActivity(Intent(this, SettingsActivity::class.java)) }
         row.addView(family)
         header.addView(row)
-        if (!ok) {
+        val prefs = Prefs(this)
+        if (!BuildConfig.LEGACY && !prefs.setupDone && prefs.consentAt > 0L) {
+            header.addView(Ui.button(this, "Kuruluma devam et", Ui.GREEN, 22f) {
+                startActivity(Intent(this, SettingsActivity::class.java))
+            })
+        } else if (!ok && !fresh) {
             header.addView(Ui.label(this, "Ailenizden yardım isteyin.", 17f, Ui.RED))
         }
 
@@ -169,7 +184,9 @@ class MainActivity : Activity() {
                     build()
                 })
             } else {
-                content.addView(Ui.button(this, "⏳  Arama Bekliyorum", Ui.KEY, 22f) { askRelax() })
+                content.addView(
+                    Ui.soften(Ui.button(this, "⏳  Arama Bekliyorum", Ui.AMBER, 22f) { askRelax() }, Ui.AMBER_TINT, Ui.AMBER),
+                )
             }
         }
 
@@ -318,6 +335,108 @@ class MainActivity : Activity() {
 
     private var consentShowing = false
 
+    /** Bu açılışta "Benim, yakınıma kuracağım" seçildi: paylaşımdan dönünce soru tekrar sorulmasın. */
+    private var relativeChosen = false
+
+    /**
+     * Reklamı gören evlat uygulamayı çoğu zaman kendi telefonuna yükler. İlk açılışta sorulur:
+     * korunacak kişinin telefonuysa normal kurulum; değilse annesine link gönderme ya da
+     * ziyaret günü için takvim hatırlatması önerilir (kendi telefonu varsayılan yapılmaz).
+     */
+    private fun askWhosePhone() {
+        if (consentShowing) return
+        consentShowing = true
+        val box = Ui.column(this, 20)
+        box.addView(Ui.label(this, "Bu telefon kimin?", 25f, bold = true))
+        box.addView(Ui.label(this, "${BuildConfig.APP_NAME}, korumak istediğiniz kişinin telefonuna kurulur.", 19f))
+        val dialog = android.app.AlertDialog.Builder(this).setView(Ui.scroll(this, box)).setCancelable(false).create()
+        box.addView(Ui.button(this, "Korunacak kişinin", Ui.GREEN, 21f) {
+            dialog.dismiss()
+            consentShowing = false
+            Prefs(this).ownerConfirmed = true
+            showConsent()
+        })
+        box.addView(Ui.button(this, "Benim, yakınıma kuracağım", Ui.GRAY, 19f) {
+            dialog.dismiss()
+            consentShowing = false
+            relativeChosen = true
+            showInstallForRelative()
+        })
+        dialog.show()
+        Ui.lightDialog(dialog)
+    }
+
+    private fun showInstallForRelative() {
+        consentShowing = true
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Yakınınızın telefonuna kurun")
+            .setMessage(
+                "Kurulum yaklaşık 10 dakika sürer ve yakınınızın telefonunda yapılır.\n\n" +
+                    "• Linki ona gönderin, ziyaretinizde birlikte kurun.\n" +
+                    "• Ya da ziyaret gününüz için takvime hatırlatma ekleyin.\n\n" +
+                    "Kurulum rehberleri: wearenear.app",
+            )
+            .setCancelable(true)
+            .setOnCancelListener { consentShowing = false }
+            .setPositiveButton("Linki gönder") { _, _ ->
+                consentShowing = false
+                shareToRelative()
+            }
+            .setNegativeButton("Takvime hatırlatma") { _, _ ->
+                consentShowing = false
+                addVisitReminder()
+            }
+            .setNeutralButton("Yine de bu telefonda kur") { _, _ ->
+                consentShowing = false
+                Prefs(this).ownerConfirmed = true
+                showConsent()
+            }
+            .showLight()
+    }
+
+    private fun shareToRelative() {
+        val url = "https://play.google.com/store/apps/details?id=app.wearenear" +
+            "&referrer=utm_source%3Duygulama%26utm_medium%3Dyakinina_gonder"
+        val text = "WeAreNear'ı telefonuna kuralım: rehberde kayıtlı olmayan numaralar seni arayamayacak, " +
+            "şüpheli bir durumda bana haber gelecek. Ücretsiz ve reklamsız. Bu linke dokunup Yükle'ye basman yeterli, " +
+            "ayarlarını birlikte yaparız: $url"
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
+        try {
+            startActivity(Intent.createChooser(send, "Gönder"))
+        } catch (e: Exception) {
+            Ui.info(this, "Gönderilemedi", "Paylaşılacak uygulama bulunamadı.")
+        }
+    }
+
+    /** Önümüzdeki Cumartesi 11:00 için takvim etkinliği taslağı açar (izin gerekmez). */
+    private fun addVisitReminder() {
+        val cal = java.util.Calendar.getInstance()
+        var add = (java.util.Calendar.SATURDAY - cal.get(java.util.Calendar.DAY_OF_WEEK) + 7) % 7
+        if (add == 0) add = 7
+        cal.add(java.util.Calendar.DAY_OF_YEAR, add)
+        cal.set(java.util.Calendar.HOUR_OF_DAY, 11)
+        cal.set(java.util.Calendar.MINUTE, 0)
+        cal.set(java.util.Calendar.SECOND, 0)
+        val start = cal.timeInMillis
+        val intent = Intent(Intent.ACTION_INSERT)
+            .setData(android.provider.CalendarContract.Events.CONTENT_URI)
+            .putExtra(android.provider.CalendarContract.Events.TITLE, "Yakınımın telefonuna WeAreNear'ı kur")
+            .putExtra(
+                android.provider.CalendarContract.Events.DESCRIPTION,
+                "Yaklaşık 10 dakika. Google Play'de WeAreNear. Kurulum rehberleri: https://wearenear.app",
+            )
+            .putExtra(android.provider.CalendarContract.EXTRA_EVENT_BEGIN_TIME, start)
+            .putExtra(android.provider.CalendarContract.EXTRA_EVENT_END_TIME, start + 30 * 60_000L)
+        try {
+            startActivity(intent)
+        } catch (e: Exception) {
+            Ui.info(this, "Takvim açılamadı", "Telefonunuzda takvim uygulaması bulunamadı.")
+        }
+    }
+
     /**
      * Korunan kişinin kendi telefonunda, neyin yapıldığını ve kimle neyin paylaşıldığını
      * sade bir dille anlatır ve onayını alır (Google Play "belirgin açıklama" şartı da budur).
@@ -325,38 +444,46 @@ class MainActivity : Activity() {
     private fun showConsent() {
         if (consentShowing) return
         consentShowing = true
-        val text = StringBuilder()
-        text.append("${BuildConfig.APP_NAME} sizi telefon dolandırıcılığından korur. Bunun için:\n\n")
-        text.append("• Rehberinizi ve arama kayıtlarınızı telefonunuzda okur. Bunlar internete gönderilmez.\n\n")
-        text.append("• Rehberde kayıtlı olmayan numaraların aramalarını engeller, bu numaralarla uzun görüşmeleri keser ve bir yakınınızı arar.\n\n")
-        text.append("• Engellenen aramaları, kesilen görüşmeleri, rehber değişikliklerini ve Yardım çağrılarını, arayan numarayla birlikte, seçtiğiniz yakınlarınıza SMS veya Telegram ile bildirir.\n\n")
-        if (BuildConfig.CARE_FEATURES) {
-            text.append("• Aileniz açarsa: konumunuzu ve telefonu en son ne zaman kullandığınızı yakınlarınızla paylaşır. Konum her paylaşıldığında telefonunuzda bildirim görürsünüz.\n\n")
+        // Rehber ve arama kayıtlarının kullanıldığı burada yazmalı (Google Play belirgin açıklama şartı); silinmemeli.
+        val text = "• Rehberinize ve arama kayıtlarınıza bakarak, rehberde kayıtlı olmayan numaraların aramalarını engeller. " +
+            "Bu numaralarla uzun görüşmeleri keser, güvenli kişinizi arar ve ona mesajla haber verir.\n\n" +
+            "• Engellenen aramaları, kesilen görüşmeleri, rehber değişikliklerini ve Yardım çağrılarını, arayan numarayla " +
+            "birlikte, seçtiğiniz yakınlarınıza SMS veya Telegram ile bildirir."
+        val box = Ui.column(this, 16)
+        box.addView(Ui.label(this, "${BuildConfig.APP_NAME} sizi telefon dolandırıcılığından korur", 20f, Ui.GREEN_DARK, bold = true))
+        val body = Ui.label(this, text, 17f)
+        body.setLineSpacing(0f, 1.1f)
+        // Yazı uzun kalırsa yazı kayar; düğmeler her telefonda ekranda kalır
+        box.addView(
+            Ui.scroll(this, body),
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT, 1f),
+        )
+        val dialog = android.app.AlertDialog.Builder(this).setView(box).setCancelable(false).create()
+        box.addView(Ui.button(this, "Kabul ediyorum", Ui.GREEN, 22f) {
+            dialog.dismiss()
+            consentShowing = false
+            Prefs(this).consentAt = System.currentTimeMillis()
+            Prefs(this).addEvent("Korunan kişi bilgilendirme ekranını kabul etti.")
+            build()
+            // Kurulum yarım kalmasın: kabul edilince doğrudan adım adım kuruluma geç
+            if (!BuildConfig.LEGACY && !Prefs(this).setupDone) {
+                startActivity(Intent(this, SettingsActivity::class.java))
+            }
+        })
+        val no = Ui.label(this, "Kabul etmiyorum", 17f, Ui.SECONDARY)
+        no.gravity = Gravity.CENTER
+        no.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 12))
+        no.setOnClickListener {
+            dialog.dismiss()
+            consentShowing = false
+            Ui.info(
+                this, "Koruma çalışmayacak",
+                "Kabul etmeden ${BuildConfig.APP_NAME} sizi koruyamaz. Uygulamayı bir sonraki açışınızda bu ekran tekrar gelecek.",
+            )
         }
-        text.append("Ayarları aileniz yapar. Uygulamayı istediğiniz zaman kaldırabilirsiniz.")
-        val body = Ui.label(this, text.toString(), 19f)
-        val p = Ui.dp(this, 20)
-        body.setPadding(p, p, p, p)
-        val dialog = android.app.AlertDialog.Builder(this)
-            .setTitle("${BuildConfig.APP_NAME} ne yapar?")
-            .setView(Ui.scroll(this, body))
-            .setCancelable(false)
-            .setPositiveButton("Anladım, kabul ediyorum") { _, _ ->
-                consentShowing = false
-                Prefs(this).consentAt = System.currentTimeMillis()
-                Prefs(this).addEvent("Korunan kişi bilgilendirme ekranını kabul etti.")
-            }
-            .setNegativeButton("Kabul etmiyorum") { _, _ ->
-                consentShowing = false
-                Ui.info(
-                    this, "Koruma çalışmayacak",
-                    "Kabul etmeden ${BuildConfig.APP_NAME} sizi koruyamaz. Uygulamayı bir sonraki açışınızda bu ekran tekrar gelecek. " +
-                        "İsterseniz ailenizle konuşup uygulamayı kaldırabilirsiniz.",
-                )
-            }
-            .showLight()
-        dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE)?.textSize = 18f
-        dialog.getButton(android.app.AlertDialog.BUTTON_NEGATIVE)?.textSize = 18f
+        box.addView(no)
+        dialog.show()
+        Ui.lightDialog(dialog)
     }
 
     // ---------------- Yardım (SOS) ----------------
@@ -598,9 +725,10 @@ class MainActivity : Activity() {
         }
         Ui.actions(
             this,
-            "Rehberde kayıtlı olmayan bir numaradan (hastane, doktor, kargo) arama mı bekliyorsunuz?\n\n" +
-                "Seçtiğiniz süre boyunca bu aramalar engellenmez. Aileniz bilgilendirilir.",
+            "Hastane ya da kargo gibi bir arama mı bekliyorsunuz?",
             options,
+            note = "Seçtiğiniz süre boyunca rehberde kayıtlı olmayanlar da arayabilir. Ailenize haber verilir.",
+            twoColumns = true,
         )
     }
 

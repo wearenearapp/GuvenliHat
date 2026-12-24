@@ -37,8 +37,8 @@ jobs:
           SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleFullRelease bundlePlayRelease assembleLegacyRelease --stacktrace
-          cp app/build/outputs/apk/full/release/app-full-release.apk WeAreNear.apk
+          ./gradlew assemblePlayRelease bundlePlayRelease assembleLegacyRelease --stacktrace
+          cp app/build/outputs/apk/play/release/app-play-release.apk WeAreNear.apk
           cp app/build/outputs/bundle/playRelease/app-play-release.aab WeAreNear-play.aab
           cp app/build/outputs/apk/legacy/release/app-legacy-release.apk GuvenliHat-son-guncelleme.apk
           rm -f app/release.jks
@@ -58,7 +58,7 @@ jobs:
         with:
           tag_name: v0.1.${{ github.run_number }}
           name: WeAreNear 0.1.${{ github.run_number }}
-          body: "WeAreNear.apk: tam sürüm (testçiler için, telefondan indirip kurun). WeAreNear-play.aab: Google Play'e yüklenecek çekirdek sürüm. GuvenliHat-son-guncelleme.apk: eski Güvenli Hat'ı kullananlar için son güncelleme; WeAreNear'a geçişi anlatır ve yenisi devralınca susar."
+          body: "WeAreNear.apk: Google Play sürümünün aynısı (deneme için, telefondan indirip kurun). WeAreNear-play.aab: Google Play'e yüklenecek çekirdek sürüm. GuvenliHat-son-guncelleme.apk: eski Güvenli Hat'ı kullananlar için son güncelleme; WeAreNear'a geçişi anlatır ve yenisi devralınca susar."
           files: |
             WeAreNear.apk
             WeAreNear-play.aab

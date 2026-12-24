@@ -77,6 +77,28 @@ class Prefs(context: Context) {
         get() = sp.getLong("consent_at", 0L)
         set(value) = sp.edit().putLong("consent_at", value).apply()
 
+    /** İlk açılışta "Bu telefon kimin?" sorusuna "korunacak kişinin" ya da "yine de burada kur" denildi mi */
+    var ownerConfirmed: Boolean
+        get() = sp.getBoolean("owner_confirmed", false)
+        set(value) = sp.edit().putBoolean("owner_confirmed", value).apply()
+
+    // ---------- Adım adım kurulum ----------
+
+    /** Adım adım kurulum bitti mi? Bitene kadar Aile ekranı ayar listesi yerine sıradaki adımı gösterir. */
+    var setupDone: Boolean
+        get() = sp.getBoolean("setup_done", false)
+        set(value) = sp.edit().putBoolean("setup_done", value).apply()
+
+    /** Güncellemeden önce kurulumu bitirmiş telefonlarda adımlar baştan sorulmasın (bir kez karar verilir). */
+    fun initSetupState() {
+        if (!sp.contains("setup_done")) setupDone = wasDefaultDialer
+    }
+
+    /** Durumu telefondan okunamayan adımlar (Xiaomi ayarları, deneme mesajı) için "yaptım" ya da "geç" kaydı. */
+    fun stepState(id: String): String = sp.getString("step_$id", "") ?: ""
+
+    fun setStepState(id: String, state: String) = sp.edit().putString("step_$id", state).apply()
+
     // ---------- Güvenlik uyarıları ----------
 
     var helpButtonEnabled: Boolean

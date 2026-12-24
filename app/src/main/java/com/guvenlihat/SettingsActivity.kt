@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.text.InputType
@@ -25,6 +26,10 @@ class SettingsActivity : Activity() {
         private const val RC_SCREENING = 11
         private const val RC_PERMS = 12
         private const val RC_PICK = 13
+        private const val RC_SMS_TEST = 14
+
+        private const val STEP_DONE = "done"
+        private const val STEP_SKIPPED = "skipped"
     }
 
     private lateinit var prefs: Prefs
@@ -33,21 +38,42 @@ class SettingsActivity : Activity() {
     private var wrongPins = 0
     private var nameField: EditText? = null
     private var tokenField: EditText? = null
+    private var pinFields: Pair<EditText, EditText>? = null
+
+    /** Adım adım kurulum bitmeden bütün ayarlar görülmek istendi. */
+    private var showAllSettings = false
+
+    /** Ayar sayfası açılan son elle yapılacak adım: "Yaptım" düğmesi ancak ondan sonra çıkar. */
+    private var openedStep = ""
+
+    /** Seçim yapılmadan dönüldü: telefon "erişim reddedildi" demiş olabilir (24 Ara: HyperOS), kısıtlı ayar açılmalı. */
+    private var dialerDenied = false
+
+    /** Kurulum bu açılışta bitti: paylaşımdan dönünce ayar listesi değil yine "Koruma açık" ekranı görünsün. */
+    private var showWizardEnd = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
+        prefs.initSetupState()
         root = Ui.column(this, 16)
         val sc = Ui.scroll(this, root)
         setContentView(sc)
         Ui.edgeToEdge(this, sc)
+        if (prefs.stepState("summary") == "sending") prefs.setStepState("summary", "")
         unlocked = savedInstanceState?.getBoolean("unlocked") == true
+        showAllSettings = savedInstanceState?.getBoolean("show_all") == true
+        openedStep = savedInstanceState?.getString("opened_step") ?: ""
+        // İlk kurulumda PIN sona yakın istenir; PIN yokken korunacak ayar da yoktur
+        if (!BuildConfig.LEGACY && !prefs.hasPin && !prefs.setupDone) unlocked = true
         if (!unlocked) showPinGate()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putBoolean("unlocked", unlocked)
+        outState.putBoolean("show_all", showAllSettings)
+        outState.putString("opened_step", openedStep)
     }
 
     override fun onResume() {
@@ -80,12 +106,11 @@ class SettingsActivity : Activity() {
             root.addView(
                 Ui.label(
                     this,
-                    "Bu PIN, ayarların korunan kişi tarafından ya da telefonda yönlendiren " +
-                        "bir dolandırıcı tarafından değiştirilmesini engeller. Korunan kişiye söylemeyin.",
+                    "Ayarlara yabancılar giremesin diye en az 4 rakam belirleyin. Yalnızca siz bilin.",
                     18f, Ui.GRAY,
                 ),
             )
-            val p1 = pinField("Yeni PIN (en az 4 rakam)")
+            val p1 = pinField("Yeni PIN")
             val p2 = pinField("PIN tekrar")
             root.addView(p1)
             root.addView(p2)
@@ -151,6 +176,50 @@ class SettingsActivity : Activity() {
         }
     }
 
+    /** Kurulumda takılan aile üyesi: Instagram'dan yazsın ya da teknik bilgiyle e-posta göndersin. */
+    private fun askForSetupHelp() {
+        AlertDialog.Builder(this)
+            .setTitle("Kurulumda yardım")
+            .setMessage(
+                "Hangi adımda takıldığınızı yazın, size yardımcı olalım.\n\n" +
+                    "Instagram: @wearenear.app\nE-posta: ${Support.EMAIL}",
+            )
+            .setPositiveButton("Instagram'dan yaz") { _, _ ->
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://ig.me/m/wearenear.app")))
+                } catch (e: Exception) {
+                    Support.reportProblem(this)
+                }
+            }
+            .setNegativeButton("E-posta gönder") { _, _ -> Support.reportProblem(this) }
+            .setNeutralButton("Vazgeç", null)
+            .showLight()
+    }
+
+    /** Uygulama kaç gündür bu telefonda (ilk kurulumdan beri). Bilinmiyorsa 0. */
+    private fun daysSinceInstall(): Long = try {
+        @Suppress("DEPRECATION")
+        val first = packageManager.getPackageInfo(packageName, 0).firstInstallTime
+        (System.currentTimeMillis() - first) / (24L * 60 * 60 * 1000)
+    } catch (e: Exception) {
+        0L
+    }
+
+    /** Google Play'deki değerlendirme sayfasını açar (kütüphane yok, veri toplanmaz). */
+    private fun openStoreReview() {
+        val market = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=app.wearenear"))
+        val web = Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=app.wearenear"))
+        try {
+            startActivity(market)
+        } catch (e: Exception) {
+            try {
+                startActivity(web)
+            } catch (e2: Exception) {
+                toast("Google Play açılamadı")
+            }
+        }
+    }
+
     private fun section(title: String) {
         root.addView(Ui.label(this, " ", 10f))
         root.addView(Ui.label(this, title, 24f, Ui.GREEN, bold = true))
@@ -166,11 +235,36 @@ class SettingsActivity : Activity() {
 
     private fun statusRow(title: String, ok: Boolean, buttonText: String, onFix: () -> Unit) {
         root.addView(Ui.label(this, (if (ok) "✓ " else "✗ ") + title, 20f, if (ok) Ui.GREEN else Ui.RED, bold = true))
-        if (!ok) root.addView(Ui.button(this, buttonText, Ui.BLUE, 20f, onFix))
+        if (!ok) root.addView(Ui.button(this, buttonText, Ui.GREEN, 20f, onFix))
     }
 
-    private fun smallButton(text: String, color: Int = Ui.BLUE, onClick: () -> Unit) =
-        root.addView(Ui.button(this, text, color, 18f, onClick))
+    /** Yeşil dolu = asıl iş; diğerleri yumuşak zeminli, ekran renk karmaşasına dönmesin. */
+    private fun smallButton(text: String, color: Int = Ui.BLUE, onClick: () -> Unit) {
+        val b = Ui.button(this, text, color, 18f, onClick)
+        when (color) {
+            Ui.BLUE -> Ui.soften(b, Ui.GREEN_TINT, Ui.GREEN_DARK)
+            Ui.ORANGE -> Ui.soften(b, Ui.AMBER_TINT, Ui.AMBER)
+            Ui.RED -> Ui.soften(b, Ui.RED_TINT, Ui.RED_DARK)
+        }
+        root.addView(b)
+    }
+
+    /** Uzun seçenek listesi yerine tek düğme: şu anki değer yazar, dokununca liste açılır. */
+    private fun pickOne(title: String, options: List<Pair<Int, String>>, selected: Int, onPick: (Int) -> Unit) {
+        root.addView(Ui.label(this, title, 20f, bold = true))
+        val current = options.firstOrNull { it.first == selected }?.second ?: "$selected dakika"
+        smallButton("$current   ▾") {
+            AlertDialog.Builder(this)
+                .setTitle(title)
+                .setSingleChoiceItems(options.map { it.second }.toTypedArray(), options.indexOfFirst { it.first == selected }) { d, i ->
+                    onPick(options[i].first)
+                    d.dismiss()
+                    build()
+                }
+                .setNegativeButton("Vazgeç", null)
+                .showLight()
+        }
+    }
 
     private fun <T> choice(options: List<Pair<T, String>>, selected: T, onPick: (T) -> Unit) {
         val group = RadioGroup(this)
@@ -187,6 +281,405 @@ class SettingsActivity : Activity() {
         root.addView(group)
     }
 
+    // ---------------- Adım adım kurulum ----------------
+
+    /** @param manual telefonun durumu okunamayan adım: kullanıcı ayarı açıp "Yaptım" der */
+    private class Step(
+        val id: String,
+        val title: String,
+        val text: String,
+        val button: String,
+        val done: Boolean,
+        val manual: Boolean = false,
+        val fallback: Pair<String, () -> Unit>? = null,
+        /** Açılacak telefon sayfasında neyin nasıl görünmesi gerektiği (yalnızca örnek görüntü) */
+        val example: List<String> = emptyList(),
+        /** Elle yapılan adımda onay düğmesi: telefonda görülecek sonuç */
+        val confirm: String = "✓ Yaptım",
+        val action: () -> Unit,
+    )
+
+    /** SMS izni burada değil, "Aileye haber gitsin" adımında istenir. */
+    private fun missingBasics() = Setup.missingPermissions(this, prefs).filter { it != Manifest.permission.SEND_SMS }
+
+    private fun setupSteps(): List<Step> {
+        val app = BuildConfig.APP_NAME
+        val steps = mutableListOf<Step>()
+        if (prefs.consentAt == 0L) {
+            steps += Step("consent", "Önce kısa bir bilgi", "Uygulamanın ne yaptığını okuyup kabul edin.", "Göster", false) {
+                startActivity(Intent(this, MainActivity::class.java))
+            }
+        }
+        // Üç sistem penceresi (telefon uygulaması, arayan kimliği, izinler) tek adım: biri bitince diğeri kendiliğinden açılır
+        val missing = missingBasics()
+        steps += when {
+            !Setup.isDefaultDialer(this) && dialerDenied -> Step(
+                "dialer", "Önce bir düğmeyi açın",
+                "Telefonunuz \"Erişim reddedildi\" dediyse: açılan sayfada en alta inin, bu düğmeyi açıp geri dönün. " +
+                    "(Bazı telefonlarda sağ üstteki ⋮ menüsündedir.)",
+                "Sayfayı aç", false, example = listOf("Kısıtlanan ayarlara izin ver"),
+            ) {
+                dialerDenied = false
+                Setup.openAppDetails(this)
+            }
+            !Setup.isDefaultDialer(this) -> Step(
+                "dialer", "Korumayı başlatın", "Çıkan iki pencerede de $app'ı seçin, \"Varsayılan olarak ayarla\"ya dokunun.", "Başlat", false,
+                fallback = "Pencere çıkmadı" to { Setup.openDefaultApps(this) },
+            ) { Setup.requestDefaultDialer(this, RC_DIALER) }
+            !Setup.hasScreeningRole(this) -> Step(
+                "dialer", "Bir onay daha", "Çıkan pencerede yine $app'ı seçin. Rehberde kayıtlı olmayan aramalarda telefon hiç çalmaz.",
+                "Devam et", false,
+            ) { Setup.requestScreeningRole(this, RC_SCREENING) }
+            else -> Step(
+                "dialer", "İzin verin", "Çıkan her soruda \"İzin ver\"e dokunun.", "Devam et", missing.isEmpty(),
+                fallback = "Pencere çıkmadı" to { Setup.openAppDetails(this) },
+            ) { requestPermissions(missing.toTypedArray(), RC_PERMS) }
+        }
+        steps += Step(
+            "contact", "Kime haber verelim?", "Bir sorun olunca bu kişiyi arar, mesaj atarız. Genellikle sizsiniz.",
+            "Rehberden seç", prefs.safeContacts.isNotEmpty(),
+        ) {
+            if (!PhoneUtils.hasContactsPermission(this)) {
+                requestPermissions(arrayOf(Manifest.permission.READ_CONTACTS), RC_PERMS)
+                return@Step
+            }
+            startActivityForResult(
+                Intent(this, ContactsActivity::class.java).putExtra(ContactsActivity.EXTRA_PICK, true), RC_PICK,
+            )
+        }
+        val target = prefs.safeContacts.joinToString(", ") { it.name }.ifBlank { "Güvenli kişi" }
+        val bySms = !prefs.notifyMethod.usesTelegram
+        val canSms = PhoneUtils.has(this, Manifest.permission.SEND_SMS)
+        // Haber verme varsayılan olarak açılır; kişi seçilince ve izin varsa kendiliğinden SMS'e geçer
+        if (prefs.notifyMethod == NotifyMethod.NONE && prefs.safeContacts.isNotEmpty() && canSms) {
+            prefs.notifyMethod = NotifyMethod.SMS
+        }
+        steps += if (prefs.safeContacts.isEmpty() && bySms) {
+            // Haber gidecek kimse yokken sorulmaz; adım sayısı ortada değişmesin diye yine de sayılır
+            Step("test", "Aileye haber gitsin", "", "", true) {}
+        } else if (bySms && !canSms) {
+            Step(
+                "test", "Aileye haber gitsin", "$target haber alabilsin diye SMS iznini verin.", "İzin ver", false,
+                fallback = "Pencere çıkmadı" to { Setup.openAppDetails(this) },
+            ) { requestPermissions(arrayOf(Manifest.permission.SEND_SMS), RC_SMS_TEST) }
+        } else {
+            Step(
+                "test", "✓ Aileye haber açık",
+                if (prefs.stepState("sms_sent") == STEP_DONE) {
+                    "Deneme mesajı gönderildi. $target telefonuna baksın."
+                } else {
+                    "Bir sorun olunca $target mesaj alır." + if (bySms) " Mesajlar bu telefonun SMS paketinden gider." else ""
+                },
+                "Diğer ayarlara geç", false,
+            ) { closeStep("test", STEP_DONE) }
+        }
+        if (Setup.isXiaomi()) {
+            steps += Step(
+                "autostart", "Koruma hep açık kalsın",
+                "Açılan listede $app'ın düğmesini açıp geri dönün. Liste harf sırasında, $app sonlara doğru. Şöyle görünmeli:",
+                "Otomatik başlatmayı aç", false, manual = true, example = listOf(app),
+                confirm = "✓ Düğme mavi oldu",
+            ) {
+                toast("Listede aşağı inin, $app'ı açın")
+                Setup.openXiaomiAutostart(this)
+            }
+            steps += Step(
+                "lockscreen", "Kilit ekranında görünsün",
+                "Arama ve uyarılar kilit ekranında da gelsin diye bu iki satırda \"Kabul et\" ya da \"Her zaman izin ver\"i seçin, " +
+                    "geri dönün. Önce \"Diğer izinler\" çıkarsa ona dokunun.",
+                "İzinleri aç", false, manual = true,
+                confirm = "✓ İkisi de yeşil",
+                example = listOf("Kilit ekranında görüntüle", "Arka planda çalışırken … pencere"),
+            ) {
+                toast("İki satıra da izin verin, geri dönün")
+                Setup.openXiaomiPermissions(this)
+            }
+        }
+        // Simge adımından önce: o adımda ana ekrana çıkılır, dönülmezse PIN'siz kalmasın
+        steps += Step(
+            "pin", "Ayarları kilitleyelim",
+            "Ayarlara yabancılar giremesin diye en az 4 rakamlı bir PIN belirleyin. Yalnızca siz bilin.",
+            "Kaydet", prefs.hasPin,
+        ) { savePinFromStep() }
+        steps += Step(
+            "icon", "Son adım: simgeyi yerine koyun",
+            "El alışkanlığıyla hep aynı yere dokunulur. Ana ekranda eski Telefon simgesini kaldırın, yerine $app'ı koyun.\n\n" +
+                "Eski uygulama \"varsayılan yapılsın mı?\" derse \"Hayır\" deyin.",
+            "✓ Yaptım", false,
+        ) { closeStep("icon", STEP_DONE) }
+        return steps
+    }
+
+    private fun isStepClosed(s: Step): Boolean = s.done || prefs.stepState(s.id).isNotEmpty()
+
+    /** Kaçıncı adımda olunduğunu gösteren ince çubuklar. */
+    private fun progressBar(index: Int, total: Int): View {
+        val row = Ui.row(this)
+        for (i in 0 until total) {
+            val v = View(this)
+            v.background = Ui.background(if (i <= index) Ui.GREEN else Ui.BORDER, Ui.dp(this, 4).toFloat())
+            row.addView(v, LinearLayout.LayoutParams(0, Ui.dp(this, 8), 1f).apply { setMargins(Ui.dp(this@SettingsActivity, 3), 0, Ui.dp(this@SettingsActivity, 3), 0) })
+        }
+        return row
+    }
+
+    /** Uzun ayar listesi yerine tek seferde tek adım: yazıyı oku, düğmeye bas, dönünce sıradaki gelsin. */
+    private fun buildWizard() {
+        val steps = setupSteps()
+        val index = steps.indexOfFirst { !isStepClosed(it) }
+        if (index < 0) {
+            buildWizardEnd(steps)
+            return
+        }
+        val step = steps[index]
+        root.addView(progressBar(index, steps.size))
+
+        val card = Ui.column(this, 18)
+        card.background = Ui.cardBackground(this)
+        card.addView(Ui.label(this, "Adım ${index + 1} / ${steps.size}", 16f, Ui.GREEN, bold = true))
+        card.addView(Ui.label(this, step.title, 26f, bold = true))
+        val body = Ui.label(this, step.text, 19f)
+        body.setLineSpacing(0f, 1.2f)
+        card.addView(body)
+        if (step.id == "contact") {
+            card.addView(Ui.label(this, "Bu telefonu kim kullanıyor?", 17f, Ui.SECONDARY))
+            val nf = EditText(this)
+            nf.setText(prefs.protectedName)
+            nf.hint = "Annem"
+            nf.textSize = 22f
+            nf.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
+            nameField = nf
+            card.addView(nf)
+        }
+        if (step.id == "pin") {
+            val p1 = pinField("PIN")
+            val p2 = pinField("PIN tekrar")
+            card.addView(p1)
+            card.addView(p2)
+            pinFields = p1 to p2
+        }
+        if (step.example.isNotEmpty()) card.addView(exampleRows(step.example, isSwitch = step.id != "lockscreen"))
+        root.addView(
+            card,
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                setMargins(0, Ui.dp(this@SettingsActivity, 14), 0, Ui.dp(this@SettingsActivity, 10))
+            },
+        )
+
+        val tried = openedStep == step.id
+        val open = {
+            openedStep = step.id
+            step.action()
+        }
+        val smsReady = step.id == "test" && prefs.notifyMethod != NotifyMethod.NONE &&
+            (prefs.notifyMethod.usesTelegram || PhoneUtils.has(this, Manifest.permission.SEND_SMS))
+        if (smsReady) {
+            root.addView(Ui.button(this, step.button, Ui.GREEN) { step.action() })
+            smallButton(if (prefs.stepState("sms_sent") == STEP_DONE) "Gelmedi, tekrar gönder" else if (prefs.notifyMethod.usesTelegram) "Deneme mesajı gönder" else "Deneme SMS'i gönder") {
+                enableAndTest()
+            }
+        } else if (step.manual && tried) {
+            // "Yaptım" yerine görülecek sonucu yazar: ayarı açmadan dönen kişi neyin eksik olduğunu fark etsin
+            root.addView(Ui.button(this, step.confirm, Ui.GREEN) { closeStep(step.id, STEP_DONE) })
+            smallButton("Olmadı, tekrar aç", Ui.GRAY) { open() }
+        } else {
+            root.addView(Ui.button(this, step.button, Ui.GREEN) { open() })
+            if (step.id == "dialer" && dialerDenied) smallButton("Uyarı çıkmadı, tekrar dene") {
+                dialerDenied = false
+                Setup.requestDefaultDialer(this, RC_DIALER)
+            }
+            if (step.id == "contact") smallButton("Numarayı yaz") { addSafeManually() }
+            // PIN atlanmaz: dolandırıcı telefonda yönlendirse bile ayarları kapattıramasın
+            if (step.id != "pin") smallButton("Diğer ayarlara geç", Ui.GRAY) { closeStep(step.id, STEP_SKIPPED) }
+        }
+
+        // Yedek yollar ancak bir kez denenip olmadıysa görünür
+        if (tried) step.fallback?.let { (text, action) -> link(text) { action() } }
+        if (tried && Build.VERSION.SDK_INT >= 33 && !Setup.installedFromPlay(this) && step.id == "test") {
+            note(
+                "\"Erişim reddedildi\" çıkarsa: Uygulama bilgisi sayfasında sağ üstteki ⋮ menüsünden " +
+                    "\"Kısıtlanmış ayarlara izin ver\"i seçin, sonra buraya dönüp tekrar deneyin.",
+            )
+            link("Uygulama bilgisini aç") { Setup.openAppDetails(this) }
+        }
+        link("Takıldınız mı? Bize yazın") { askForSetupHelp() }
+    }
+
+    /** Düğme kadar yer kaplamayan, altı çizili ikincil bağlantı. */
+    private fun link(text: String, onClick: () -> Unit) {
+        val t = Ui.label(this, text, 17f, Ui.GREEN_DARK)
+        t.paintFlags = t.paintFlags or android.graphics.Paint.UNDERLINE_TEXT_FLAG
+        t.gravity = android.view.Gravity.CENTER
+        t.setPadding(0, Ui.dp(this, 14), 0, Ui.dp(this, 14))
+        t.setOnClickListener { onClick() }
+        root.addView(t)
+    }
+
+    /** Telefonun kendi sayfasında görülecek satırların örneği: adı + açık düğme ya da yeşil tik. Dokunulmaz. */
+    private fun exampleRows(names: List<String>, isSwitch: Boolean): View {
+        val box = Ui.column(this, 12)
+        box.background = Ui.cardBackground(this, Ui.GREEN_TINT, Ui.GREEN_TINT)
+        for (name in names) {
+            val row = Ui.row(this)
+            row.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 6))
+            row.addView(
+                Ui.label(this, name, 17f, Ui.TEXT, bold = true),
+                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f),
+            )
+            if (isSwitch) {
+                @Suppress("DEPRECATION")
+                val sw = Switch(this)
+                sw.isChecked = true
+                sw.isClickable = false
+                sw.isFocusable = false
+                // Telefonun kendi sayfasındaki gibi mavi
+                sw.thumbTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE)
+                sw.trackTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#2F6FED"))
+                sw.trackTintMode = android.graphics.PorterDuff.Mode.SRC_IN
+                row.addView(sw)
+            } else {
+                row.addView(Ui.label(this, "✓", 20f, Ui.GREEN, bold = true))
+            }
+            box.addView(row)
+        }
+        box.layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT,
+        ).apply { topMargin = Ui.dp(this@SettingsActivity, 10) }
+        return box
+    }
+
+    private fun savePinFromStep() {
+        val (p1, p2) = pinFields ?: return
+        val pin = p1.text.toString()
+        when {
+            pin.length < 4 -> toast("En az 4 rakam girin")
+            pin != p2.text.toString() -> toast("İki PIN aynı değil")
+            else -> {
+                prefs.setPin(pin)
+                getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+                    ?.hideSoftInputFromWindow(p1.windowToken, 0)
+                pinFields = null
+                build()
+                scrollToTop()
+            }
+        }
+    }
+
+    private fun closeStep(id: String, state: String) {
+        prefs.setStepState(id, state)
+        build()
+        scrollToTop()
+    }
+
+    private fun scrollToTop() {
+        (root.parent as? android.widget.ScrollView)?.scrollTo(0, 0)
+    }
+
+    private fun buildWizardEnd(steps: List<Step>) {
+        val on = Setup.isDefaultDialer(this) && PhoneUtils.hasContactsPermission(this)
+        root.addView(
+            Ui.label(this, if (on) "✓ Koruma açık" else "Koruma henüz açık değil", 30f, if (on) Ui.GREEN else Ui.RED, bold = true),
+        )
+        val skipped = steps.filter { !it.done && prefs.stepState(it.id) == STEP_SKIPPED }
+        if (skipped.isEmpty() && on) {
+            // Hiç eksik yok: ana ekranda "Kuruluma devam et" kalmasın, ayrıca düğmeye basmak gerekmesin
+            prefs.setupDone = true
+            showWizardEnd = true
+            note("Her şey hazır.")
+            summaryRow(emptyList())
+        } else if (skipped.isNotEmpty()) {
+            note("Eksik kalanlar:")
+            skipped.forEach { root.addView(Ui.label(this, "– " + it.title.removePrefix("Son adım: "), 19f, Ui.AMBER)) }
+            root.addView(Ui.button(this, "Şimdi tamamla", Ui.GREEN) {
+                skipped.forEach { prefs.setStepState(it.id, "") }
+                openedStep = ""
+                build()
+                scrollToTop()
+            })
+        }
+        if (on) {
+            val ok = Ui.button(this, "Tamam", Ui.GREEN) {
+                prefs.setupDone = true
+                sendSummary(skipped.map { it.title.removePrefix("Son adım: ") })
+                finish()
+            }
+            if (skipped.isNotEmpty()) Ui.soften(ok, Ui.CARD, Ui.TEXT, Ui.BORDER)
+            root.addView(ok)
+            smallButton("📤 Aile grubuna paylaş") { shareInvite() }
+        }
+        smallButton("Ayarları kontrol et", Ui.GRAY) {
+            showAllSettings = true
+            showWizardEnd = false
+            build()
+            scrollToTop()
+        }
+    }
+
+    /** Bitiş ekranında: aileye giden "kurulum tamamlandı" mesajının durumu. */
+    private fun summaryRow(missing: List<String>) {
+        if (prefs.notifyMethod == NotifyMethod.NONE) return
+        sendSummary(missing)
+        val who = if (prefs.notifyMethod.usesTelegram) "Aile grubuna" else "Güvenli kişilere (${prefs.safeContacts.joinToString(", ") { it.name }})"
+        when (prefs.stepState("summary")) {
+            STEP_DONE -> note("$who \"Kurulum tamamlandı\" mesajı gönderildi. Mesaj geldiyse her şey çalışıyor.")
+            "failed" -> {
+                note("$who mesaj gönderilemedi.")
+                smallButton("Tekrar gönder") {
+                    prefs.setStepState("summary", "")
+                    sendSummary(missing)
+                    toast("Gönderiliyor...")
+                }
+            }
+            else -> note("$who \"Kurulum tamamlandı\" mesajı gönderiliyor...")
+        }
+    }
+
+    /** Kurulum bitince güvenli kişilere bir kez özet mesaj gider; gelmesi kurulumun sağlaması olur. */
+    private fun sendSummary(missing: List<String>) {
+        if (prefs.notifyMethod == NotifyMethod.NONE || prefs.stepState("summary").isNotEmpty()) return
+        prefs.setStepState("summary", "sending")
+        val text = if (missing.isEmpty()) {
+            "Kurulum tamamlandı, koruma açık ✓" +
+                (if (prefs.filterUnknown) " Rehberde kayıtlı olmayan aramalar engellenir." else "") +
+                " Bir sorun olursa size haber gelir."
+        } else {
+            "Koruma açık. Eksik kalan: " + missing.joinToString(", ")
+        }
+        val app = applicationContext
+        Thread {
+            val err = Notifier.sendNow(app, text)
+            Prefs(app).setStepState("summary", if (err == null) STEP_DONE else "failed")
+            if (err != null) Prefs(app).addEvent("Kurulum özeti gönderilemedi: $err")
+            runOnUiThread { if (!isFinishing && !isDestroyed && showWizardEnd) build() }
+        }.start()
+    }
+
+    /** Aileye bildirim hiç seçilmediyse SMS'i açar, gerekirse SMS iznini ister ve deneme mesajı yollar. */
+    private fun enableAndTest() {
+        val method = prefs.notifyMethod
+        if ((method == NotifyMethod.NONE || method.usesSms) && !PhoneUtils.has(this, Manifest.permission.SEND_SMS)) {
+            requestPermissions(arrayOf(Manifest.permission.SEND_SMS), RC_SMS_TEST)
+            return
+        }
+        // İzin verilmeden SMS seçilmez; yoksa bildirim açık görünür ama hiçbir mesaj gitmez
+        if (method == NotifyMethod.NONE) prefs.notifyMethod = NotifyMethod.SMS
+        toast("Gönderiliyor...")
+        val app = applicationContext
+        Thread {
+            val err = Notifier.sendNow(app, "Deneme mesajı. Bildirimler çalışıyor ✓")
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (err == null) {
+                    prefs.setStepState("sms_sent", STEP_DONE)
+                    toast("Gönderildi ✓")
+                    build()
+                } else {
+                    Ui.info(this, "Mesaj gönderilemedi", err)
+                }
+            }
+        }.start()
+    }
+
     private fun build() {
         saveFields()
         nameField = null
@@ -194,72 +687,86 @@ class SettingsActivity : Activity() {
         root.removeAllViews()
         if (Setup.isDefaultDialer(this)) prefs.wasDefaultDialer = true
 
-        root.addView(Ui.label(this, "Aile Ayarları", 30f, bold = true))
+        if (!BuildConfig.LEGACY && !showAllSettings && (!prefs.setupDone || showWizardEnd)) {
+            buildWizard()
+            return
+        }
 
-        // 1. Kurulum
+        root.addView(Ui.label(this, "Aile Ayarları", 30f, bold = true))
+        if (!BuildConfig.LEGACY && !prefs.setupDone) {
+            smallButton("Adım adım kuruluma dön", Ui.GREEN) {
+                showAllSettings = false
+                build()
+                scrollToTop()
+            }
+        }
+
+        // 1. Kurulum: yalnızca eksik olanlar gösterilir
         section("1. Kurulum")
-        val needsRestricted = !Setup.isDefaultDialer(this) ||
-            (prefs.notifyMethod.usesSms && !PhoneUtils.has(this, Manifest.permission.SEND_SMS))
-        if (Build.VERSION.SDK_INT >= 33 && needsRestricted) {
-            root.addView(
-                Ui.label(
-                    this,
-                    "\"Erişim reddedildi\" uyarısı çıkarsa: Uygulama bilgisi sayfasında sağ üstteki ⋮ menüsünden " +
-                        "\"Kısıtlanmış ayarlara izin ver\"i seçin, sonra buraya dönüp tekrar deneyin.",
-                    18f, Ui.RED,
-                ),
+        val missing = Setup.missingPermissions(this, prefs)
+        val isDialer = Setup.isDefaultDialer(this)
+        val allOk = isDialer && missing.isEmpty() && prefs.consentAt > 0L && Setup.hasScreeningRole(this) &&
+            Setup.batteryOk(this) && prefs.safeContacts.isNotEmpty() && prefs.notifyMethod != NotifyMethod.NONE
+        if (!isDialer) {
+            statusRow("Varsayılan telefon uygulaması", false, "${BuildConfig.APP_NAME}'ı seç") {
+                Setup.requestDefaultDialer(this, RC_DIALER)
+            }
+            smallButton("Pencere çıkmadı, ayarı aç", Ui.GRAY) { Setup.openDefaultApps(this) }
+        }
+        if (prefs.consentAt == 0L) {
+            statusRow("Korunan kişinin onayı", false, "Göster") { startActivity(Intent(this, MainActivity::class.java)) }
+        }
+        if (missing.isNotEmpty()) {
+            statusRow("İzinler", false, "İzinleri ver") { requestPermissions(missing.toTypedArray(), RC_PERMS) }
+            smallButton("Pencere çıkmadı, izinleri aç", Ui.GRAY) { Setup.openAppDetails(this) }
+        }
+        if (!Setup.hasScreeningRole(this)) {
+            statusRow("Telefon çalmadan engelleme", false, "Aç") { Setup.requestScreeningRole(this, RC_SCREENING) }
+        }
+        if (!Setup.batteryOk(this)) {
+            statusRow("Pil kısıtlaması", false, "Kısıtlamayı kaldır") {
+                toast("Listede ${BuildConfig.APP_NAME} uygulamasını bulun ve \"Kısıtlama yok\" / \"Optimize etme\" seçin")
+                Setup.requestIgnoreBattery(this)
+            }
+        }
+        if (prefs.safeContacts.isEmpty()) {
+            root.addView(Ui.label(this, "✗ Güvenli kişi eklenmedi (aşağıda, 3. bölüm)", 20f, Ui.RED, bold = true))
+        } else if (prefs.notifyMethod == NotifyMethod.NONE) {
+            statusRow("Aileye bildirim kapalı", false, "SMS bildirimini aç ve dene") { enableAndTest() }
+        }
+        if (Build.VERSION.SDK_INT >= 33 && !Setup.installedFromPlay(this) && (!isDialer || missing.isNotEmpty())) {
+            note(
+                "\"Erişim reddedildi\" çıkarsa: Uygulama bilgisi sayfasında sağ üstteki ⋮ menüsünden " +
+                    "\"Kısıtlanmış ayarlara izin ver\"i seçin.",
             )
             smallButton("Uygulama bilgisini aç", Ui.GRAY) { Setup.openAppDetails(this) }
         }
-        statusRow("Varsayılan telefon uygulaması", Setup.isDefaultDialer(this), "Bu uygulamayı varsayılan yap") {
-            Setup.requestDefaultDialer(this, RC_DIALER)
-        }
-        if (!Setup.isDefaultDialer(this)) {
-            smallButton("Çıkmazsa: Varsayılan uygulamalar ayarını aç", Ui.GRAY) { Setup.openDefaultApps(this) }
-        }
-        statusRow("Korunan kişinin onayı", prefs.consentAt > 0L, "Onay ekranını göster") {
-            startActivity(Intent(this, MainActivity::class.java))
-        }
-        if (prefs.consentAt == 0L) {
-            note("Korunan kişi ana ekrandaki bilgilendirmeyi kabul edene kadar aileye bildirim gönderilmez.")
-        }
-        val missing = Setup.missingPermissions(this, prefs)
-        statusRow("İzinler", missing.isEmpty(), "İzinleri ver") {
-            requestPermissions(missing.toTypedArray(), RC_PERMS)
-        }
-        if (missing.isNotEmpty()) {
-            smallButton("İzin penceresi çıkmazsa: uygulama ayarlarını aç", Ui.GRAY) { Setup.openAppDetails(this) }
-        }
-        if (Build.VERSION.SDK_INT >= 29) {
-            statusRow("Sessiz engelleme (çalmadan reddetme)", Setup.hasScreeningRole(this), "Aç") {
-                Setup.requestScreeningRole(this, RC_SCREENING)
+        if (allOk) root.addView(Ui.label(this, "✓ Kurulum tamam, koruma açık", 20f, Ui.GREEN, bold = true))
+        if (Setup.isXiaomi() && !BuildConfig.LEGACY && prefs.setupDone) {
+            smallButton("Xiaomi ayarlarını adım adım aç", Ui.GRAY) {
+                prefs.setStepState("autostart", "")
+                prefs.setStepState("lockscreen", "")
+                prefs.setStepState("contact", STEP_DONE)
+                prefs.setStepState("test", STEP_DONE)
+                prefs.setStepState("icon", STEP_DONE)
+                prefs.setupDone = false
+                showAllSettings = false
+                showWizardEnd = false
+                openedStep = ""
+                build()
+                scrollToTop()
             }
+        } else if (Setup.isXiaomi() && BuildConfig.LEGACY) {
+            smallButton("Otomatik başlatmayı aç", Ui.GRAY) { Setup.openXiaomiAutostart(this) }
+            smallButton("Kilit ekranı izinlerini aç", Ui.GRAY) { Setup.openXiaomiPermissions(this) }
         }
-        statusRow("Pil kısıtlaması kaldırıldı", Setup.batteryOk(this), "Kısıtlamayı kaldır") {
-            toast("Listede ${BuildConfig.APP_NAME} uygulamasını bulun ve \"Kısıtlama yok\" / \"Optimize etme\" seçin")
-            Setup.requestIgnoreBattery(this)
-        }
-        if (Setup.isXiaomi()) {
-            note("Xiaomi telefonlarda şu ayarlar da mutlaka yapılmalı (durumları buradan görülemiyor):")
-            smallButton("Otomatik başlatmayı aç") { Setup.openXiaomiAutostart(this) }
-            smallButton("Diğer izinler: 'Kilit ekranında göster' ve 'Arka planda açılır pencere'") {
-                Setup.openXiaomiPermissions(this)
+        if (allOk) {
+            smallButton("📤 Aile grubuna paylaş") { shareInvite() }
+            // Değerlendirme isteği: ancak birkaç gün kullanıldıktan sonra, yalnızca PIN'li aile ekranında.
+            if (!BuildConfig.LEGACY && daysSinceInstall() >= 3) {
+                note("Memnunsanız Google Play'e birkaç kelime yazmanız, başka ailelerin de bizi bulmasını sağlar.")
+                smallButton("⭐ Google Play'de değerlendirin") { openStoreReview() }
             }
-            smallButton("Uygulama bilgisi: 'Kullanılmıyorsa uygulama etkinliğini duraklat' KAPALI olsun") {
-                Setup.openAppDetails(this)
-            }
-        }
-        note("Cevapsız arama sayısının ${BuildConfig.APP_NAME} simgesinde görünmesi için bildirim ayarlarında 'Uygulama simgesi işaretleri' (rozet) açık olmalı.")
-        smallButton("Bildirim ayarlarını aç") { Setup.openNotificationSettings(this) }
-        note(
-            "WhatsApp aramaları: WhatsApp > Ayarlar > Gizlilik > Aramalar > " +
-                "'Bilinmeyen arayanları sessize al' seçeneğini açın.",
-        )
-        smallButton("WhatsApp'ı aç") { if (!Setup.openWhatsApp(this)) toast("WhatsApp bulunamadı") }
-        note("Ana ekrandaki eski 'Telefon' simgesini kaldırıp yerine ${BuildConfig.APP_NAME} simgesini koyun.")
-        if (Setup.isDefaultDialer(this) && missing.isEmpty() && Setup.batteryOk(this)) {
-            note("✓ Kurulum tamam. Kardeşlerinize ve yakınlarınıza haber verin, onlar da kendi büyüklerini korusun.")
-            smallButton("📤 Aile grubuna paylaş", Ui.GREEN) { shareInvite() }
         }
 
         // 2. Korunan kişi
@@ -281,10 +788,10 @@ class SettingsActivity : Activity() {
         safe.forEachIndexed { i, c ->
             val row = Ui.row(this)
             row.addView(Ui.weighted(Ui.label(this, "${i + 1}. ${c.name}\n${c.number}", 20f), weight = 3f))
-            row.addView(Ui.weighted(Ui.button(this, "Sil", Ui.RED, 18f) {
+            row.addView(Ui.weighted(Ui.soften(Ui.button(this, "Sil", Ui.RED, 18f) {
                 prefs.safeContacts = prefs.safeContacts.filterIndexed { j, _ -> j != i }
                 build()
-            }))
+            }, Ui.RED_TINT, Ui.RED_DARK)))
             root.addView(row)
         }
         if (safe.size < 3) {
@@ -298,10 +805,14 @@ class SettingsActivity : Activity() {
 
         // 4. Süre sınırı
         section("4. Görüşme süre sınırı")
-        note("Süre dolunca görüşme kesilir, güvenli kişiler aranır ve aileye haber verilir.")
-        choice(
+        note(
+            "Rehberde kayıtlı olmayan bir numarayla görüşme bu süreyi geçerse kesilir. " +
+                "Güvenli kişiler sırayla aranır ve aileye haber verilir.",
+        )
+        pickOne(
+            "Görüşme en fazla ne kadar sürsün?",
             listOf(
-                0 to "Kapalı", 1 to "1 dakika (sadece deneme için)", 5 to "5 dakika", 10 to "10 dakika",
+                0 to "Sınır yok", 1 to "1 dakika (sadece deneme için)", 5 to "5 dakika", 10 to "10 dakika (önerilen)",
                 15 to "15 dakika", 20 to "20 dakika", 30 to "30 dakika",
             ),
             prefs.limitMinutes,
@@ -314,8 +825,8 @@ class SettingsActivity : Activity() {
             ),
             prefs.limitMode,
         ) { prefs.limitMode = it }
-        root.addView(Ui.label(this, "Kesilen numara ne kadar süre engellensin?", 20f, bold = true))
-        choice(
+        pickOne(
+            "Kesilen numara ne kadar süre engellensin?",
             listOf(
                 1 to "1 dakika (deneme için)", 5 to "5 dakika", 10 to "10 dakika", 15 to "15 dakika",
                 30 to "30 dakika", 60 to "1 saat (önerilen)", 180 to "3 saat", 1440 to "1 gün",
@@ -416,7 +927,7 @@ class SettingsActivity : Activity() {
             root.addView(sw)
         }
         switchRow("Ana ekranda Yardım düğmesi", prefs.helpButtonEnabled) { prefs.helpButtonEnabled = it }
-        note("3 saniye basılı tutulunca güvenli kişiler sırayla aranır, hepsine konumlu \"Yardım istedi\" mesajı gider. Yanlışlıkla basılırsa ana ekrandan iptal edilebilir.")
+        note("3 saniye basılı tutulunca güvenli kişiler sırayla aranır, hepsine ${if (BuildConfig.CARE_FEATURES) "konumlu " else ""}\"Yardım istedi\" mesajı gider. Yanlışlıkla basılırsa ana ekrandan iptal edilebilir.")
         switchRow("Düşük pil uyarısı (%15)", prefs.lowBatteryAlert) {
             prefs.lowBatteryAlert = it
             CareMonitor.schedule(this)
@@ -533,9 +1044,16 @@ class SettingsActivity : Activity() {
 
         }
 
+        section("İpuçları")
+        note("WhatsApp aramaları: WhatsApp > Ayarlar > Gizlilik > Aramalar > 'Bilinmeyen arayanları sessize al' seçeneğini açın.")
+        smallButton("WhatsApp'ı aç", Ui.GRAY) { if (!Setup.openWhatsApp(this)) toast("WhatsApp bulunamadı") }
+        note("Cevapsız arama sayısı simgede görünsün isterseniz bildirim ayarlarında 'Uygulama simgesi işaretleri'ni açın.")
+        smallButton("Bildirim ayarlarını aç", Ui.GRAY) { Setup.openNotificationSettings(this) }
+
         // Destek (deneme sürecinde testçiler için)
         section("Destek")
         note("Bir sorun olursa ya da görüşünüzü iletmek isterseniz: telefon bilgisi ve son olaylar otomatik eklenir, telefon numaraları gizlenir. Göndermeden önce içeriği görebilirsiniz. Destek adresi: " + Support.EMAIL)
+        if (!BuildConfig.LEGACY) smallButton("🙋 Kurulumda takıldım") { askForSetupHelp() }
         smallButton("Sorun bildir", Ui.ORANGE) { Support.reportProblem(this) }
         smallButton("Geri bildirim gönder (anket)") { Support.sendFeedback(this) }
 
@@ -711,11 +1229,35 @@ class SettingsActivity : Activity() {
                 prefs.safeContacts = prefs.safeContacts + SafeContact(n, p)
             }
         }
+        if (requestCode == RC_DIALER) {
+            // 24 Ara HyperOS denemesi: Play'den kurulumda engel çıkmıyor; bu ekran yalnızca dosyadan kuranlara
+            dialerDenied = Build.VERSION.SDK_INT >= 33 && !Setup.isDefaultDialer(this) && !Setup.installedFromPlay(this)
+        }
+        // Adım adım kurulumda sistem pencereleri art arda açılsın; reddedilirse adım ekranda kalır
+        if (unlocked && !BuildConfig.LEGACY && !prefs.setupDone && !showAllSettings && Setup.isDefaultDialer(this)) {
+            if (requestCode == RC_DIALER && !Setup.hasScreeningRole(this)) {
+                Setup.requestScreeningRole(this, RC_SCREENING)
+            } else if (requestCode == RC_DIALER || (requestCode == RC_SCREENING && Setup.hasScreeningRole(this))) {
+                val missing = missingBasics()
+                if (missing.isNotEmpty()) requestPermissions(missing.toTypedArray(), RC_PERMS)
+            }
+        }
         // build() onResume'da yeniden çalışır
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == RC_SMS_TEST && unlocked) {
+            if (PhoneUtils.has(this, Manifest.permission.SEND_SMS)) {
+                // Adım adım kurulumda ekran kendini yeniler; ayar listesinde istenen deneme mesajı gönderilir
+                if (prefs.setupDone || showAllSettings) enableAndTest()
+            } else {
+                Ui.info(
+                    this, "SMS izni verilmedi",
+                    "İzin penceresi çıkmadıysa: Uygulama bilgisi > İzinler > SMS yolundan izin verip tekrar deneyin.",
+                )
+            }
+        }
         if (unlocked) build()
     }
 }
