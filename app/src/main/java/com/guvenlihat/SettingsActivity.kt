@@ -57,6 +57,7 @@ class SettingsActivity : Activity() {
         val sc = Ui.scroll(this, root)
         setContentView(sc)
         Ui.edgeToEdge(this, sc)
+        if (prefs.stepState("summary") == "sending") prefs.setStepState("summary", "")
         unlocked = savedInstanceState?.getBoolean("unlocked") == true
         showAllSettings = savedInstanceState?.getBoolean("show_all") == true
         openedStep = savedInstanceState?.getString("opened_step") ?: ""
@@ -335,8 +336,10 @@ class SettingsActivity : Activity() {
         if (prefs.notifyMethod == NotifyMethod.NONE && prefs.safeContacts.isNotEmpty() && canSms) {
             prefs.notifyMethod = NotifyMethod.SMS
         }
-        // Kişi eklenmeden geçildiyse haber gidecek kimse yok; bu adım kişi eklenince görünür
-        if (prefs.safeContacts.isNotEmpty() || !bySms) steps += if (bySms && !canSms) {
+        steps += if (prefs.safeContacts.isEmpty() && bySms) {
+            // Haber gidecek kimse yokken sorulmaz; adım sayısı ortada değişmesin diye yine de sayılır
+            Step("test", "Aileye haber gitsin", "", "", true) {}
+        } else if (bySms && !canSms) {
             Step(
                 "test", "Aileye haber gitsin", "$target haber alabilsin diye SMS iznini verin.", "İzin ver", false,
                 fallback = "Pencere çıkmadı" to { Setup.openAppDetails(this) },
@@ -554,6 +557,7 @@ class SettingsActivity : Activity() {
             prefs.setupDone = true
             showWizardEnd = true
             note("Her şey hazır.")
+            summaryRow(emptyList())
         } else if (skipped.isNotEmpty()) {
             note("Eksik kalanlar:")
             skipped.forEach { root.addView(Ui.label(this, "– " + it.title.removePrefix("Son adım: "), 19f, Ui.AMBER)) }
@@ -567,6 +571,7 @@ class SettingsActivity : Activity() {
         if (on) {
             val ok = Ui.button(this, "Tamam", Ui.GREEN) {
                 prefs.setupDone = true
+                sendSummary(skipped.map { it.title.removePrefix("Son adım: ") })
                 finish()
             }
             if (skipped.isNotEmpty()) Ui.soften(ok, Ui.CARD, Ui.TEXT, Ui.BORDER)
@@ -579,6 +584,45 @@ class SettingsActivity : Activity() {
             build()
             scrollToTop()
         }
+    }
+
+    /** Bitiş ekranında: aileye giden "kurulum tamamlandı" mesajının durumu. */
+    private fun summaryRow(missing: List<String>) {
+        if (prefs.notifyMethod == NotifyMethod.NONE) return
+        sendSummary(missing)
+        val who = if (prefs.notifyMethod.usesTelegram) "Aile grubuna" else "Güvenli kişilere (${prefs.safeContacts.joinToString(", ") { it.name }})"
+        when (prefs.stepState("summary")) {
+            STEP_DONE -> note("$who \"Kurulum tamamlandı\" mesajı gönderildi. Mesaj geldiyse her şey çalışıyor.")
+            "failed" -> {
+                note("$who mesaj gönderilemedi.")
+                smallButton("Tekrar gönder") {
+                    prefs.setStepState("summary", "")
+                    sendSummary(missing)
+                    toast("Gönderiliyor...")
+                }
+            }
+            else -> note("$who \"Kurulum tamamlandı\" mesajı gönderiliyor...")
+        }
+    }
+
+    /** Kurulum bitince güvenli kişilere bir kez özet mesaj gider; gelmesi kurulumun sağlaması olur. */
+    private fun sendSummary(missing: List<String>) {
+        if (prefs.notifyMethod == NotifyMethod.NONE || prefs.stepState("summary").isNotEmpty()) return
+        prefs.setStepState("summary", "sending")
+        val text = if (missing.isEmpty()) {
+            "Kurulum tamamlandı, koruma açık ✓" +
+                (if (prefs.filterUnknown) " Rehberde kayıtlı olmayan aramalar engellenir." else "") +
+                " Bir sorun olursa size haber gelir."
+        } else {
+            "Koruma açık. Eksik kalan: " + missing.joinToString(", ")
+        }
+        val app = applicationContext
+        Thread {
+            val err = Notifier.sendNow(app, text)
+            Prefs(app).setStepState("summary", if (err == null) STEP_DONE else "failed")
+            if (err != null) Prefs(app).addEvent("Kurulum özeti gönderilemedi: $err")
+            runOnUiThread { if (!isFinishing && !isDestroyed && showWizardEnd) build() }
+        }.start()
     }
 
     /** Aileye bildirim hiç seçilmediyse SMS'i açar, gerekirse SMS iznini ister ve deneme mesajı yollar. */
