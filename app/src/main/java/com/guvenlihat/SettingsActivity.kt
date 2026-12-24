@@ -294,6 +294,8 @@ class SettingsActivity : Activity() {
         val fallback: Pair<String, () -> Unit>? = null,
         /** Açılacak telefon sayfasında neyin nasıl görünmesi gerektiği (yalnızca örnek görüntü) */
         val example: List<String> = emptyList(),
+        /** Elle yapılan adımda onay düğmesi: telefonda görülecek sonuç */
+        val confirm: String = "✓ Yaptım",
         val action: () -> Unit,
     )
 
@@ -376,6 +378,7 @@ class SettingsActivity : Activity() {
                 "autostart", "Koruma hep açık kalsın",
                 "Açılan listede $app'ın düğmesini açıp geri dönün. Liste harf sırasında, $app sonlara doğru. Şöyle görünmeli:",
                 "Otomatik başlatmayı aç", false, manual = true, example = listOf(app),
+                confirm = "✓ Düğme mavi oldu",
             ) {
                 toast("Listede aşağı inin, $app'ı açın")
                 Setup.openXiaomiAutostart(this)
@@ -385,6 +388,7 @@ class SettingsActivity : Activity() {
                 "Arama ve uyarılar kilit ekranında da gelsin diye bu iki satırda \"Kabul et\" ya da \"Her zaman izin ver\"i seçin, " +
                     "geri dönün. Önce \"Diğer izinler\" çıkarsa ona dokunun.",
                 "İzinleri aç", false, manual = true,
+                confirm = "✓ İkisi de yeşil",
                 example = listOf("Kilit ekranında görüntüle", "Arka planda çalışırken … pencere"),
             ) {
                 toast("İki satıra da izin verin, geri dönün")
@@ -475,8 +479,9 @@ class SettingsActivity : Activity() {
                 enableAndTest()
             }
         } else if (step.manual && tried) {
-            root.addView(Ui.button(this, "✓ Yaptım", Ui.GREEN) { closeStep(step.id, STEP_DONE) })
-            smallButton("Tekrar aç", Ui.GRAY) { open() }
+            // "Yaptım" yerine görülecek sonucu yazar: ayarı açmadan dönen kişi neyin eksik olduğunu fark etsin
+            root.addView(Ui.button(this, step.confirm, Ui.GREEN) { closeStep(step.id, STEP_DONE) })
+            smallButton("Olmadı, tekrar aç", Ui.GRAY) { open() }
         } else {
             root.addView(Ui.button(this, step.button, Ui.GREEN) { open() })
             if (step.id == "dialer" && dialerDenied) smallButton("Uyarı çıkmadı, tekrar dene") {
@@ -527,6 +532,10 @@ class SettingsActivity : Activity() {
                 sw.isChecked = true
                 sw.isClickable = false
                 sw.isFocusable = false
+                // Telefonun kendi sayfasındaki gibi mavi
+                sw.thumbTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE)
+                sw.trackTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#2F6FED"))
+                sw.trackTintMode = android.graphics.PorterDuff.Mode.SRC_IN
                 row.addView(sw)
             } else {
                 row.addView(Ui.label(this, "✓", 20f, Ui.GREEN, bold = true))
