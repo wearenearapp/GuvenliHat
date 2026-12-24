@@ -45,6 +45,9 @@ class SettingsActivity : Activity() {
     /** Ayar sayfası açılan son elle yapılacak adım: "Yaptım" düğmesi ancak ondan sonra çıkar. */
     private var openedStep = ""
 
+    /** Kurulum bu açılışta bitti: paylaşımdan dönünce ayar listesi değil yine "Koruma açık" ekranı görünsün. */
+    private var showWizardEnd = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
@@ -96,8 +99,7 @@ class SettingsActivity : Activity() {
             root.addView(
                 Ui.label(
                     this,
-                    "Bu PIN, ayarların korunan kişi tarafından ya da telefonda yönlendiren " +
-                        "bir dolandırıcı tarafından değiştirilmesini engeller. En az 4 rakam girin, korunan kişiye söylemeyin.",
+                    "Ayarları yalnızca siz değiştirebilin diye en az 4 rakam belirleyin. Korunan kişiye söylemeyin.",
                     18f, Ui.GRAY,
                 ),
             )
@@ -283,6 +285,8 @@ class SettingsActivity : Activity() {
         val done: Boolean,
         val manual: Boolean = false,
         val fallback: Pair<String, () -> Unit>? = null,
+        /** Açılacak telefon sayfasında neyin nasıl görünmesi gerektiği (yalnızca örnek görüntü) */
+        val example: List<String> = emptyList(),
         val action: () -> Unit,
     )
 
@@ -301,7 +305,7 @@ class SettingsActivity : Activity() {
         val missing = missingBasics()
         steps += when {
             !Setup.isDefaultDialer(this) -> Step(
-                "dialer", "Korumayı başlatın", "Çıkan pencerelerde her seferinde $app'ı seçip onaylayın.", "Başlat", false,
+                "dialer", "Korumayı başlatın", "Çıkan iki pencerede de $app'ı seçin, \"Varsayılan olarak ayarla\"ya dokunun.", "Başlat", false,
                 fallback = "Pencere çıkmadı" to { Setup.openDefaultApps(this) },
             ) { Setup.requestDefaultDialer(this, RC_DIALER) }
             !Setup.hasScreeningRole(this) -> Step(
@@ -314,7 +318,7 @@ class SettingsActivity : Activity() {
             ) { requestPermissions(missing.toTypedArray(), RC_PERMS) }
         }
         steps += Step(
-            "contact", "Kime haber verelim?", "Bir sorun olursa bu kişi aranır ve ona mesaj gider. Çoğunlukla bu sizsiniz.",
+            "contact", "Kime haber verelim?", "Bir sorun olunca bu kişiyi arar, mesaj atarız. Genellikle sizsiniz.",
             "Rehberden seç", prefs.safeContacts.isNotEmpty(),
         ) {
             startActivityForResult(
@@ -322,27 +326,55 @@ class SettingsActivity : Activity() {
             )
         }
         val target = prefs.safeContacts.joinToString(", ") { it.name }.ifBlank { "Güvenli kişi" }
-        val bySms = prefs.notifyMethod == NotifyMethod.NONE || prefs.notifyMethod == NotifyMethod.SMS
-        steps += Step(
-            "test", "Aileye haber gitsin",
-            if (bySms) {
-                "Haberler bu telefondan SMS ile gider; pakette SMS yoksa operatör ücret alabilir. Şimdi bir deneme mesajı gönderelim: $target"
-            } else {
-                "Telegram'dan bir deneme mesajı gönderelim."
-            },
-            "Aç ve dene", false,
-        ) { enableAndTest() }
+        val bySms = !prefs.notifyMethod.usesTelegram
+        val canSms = PhoneUtils.has(this, Manifest.permission.SEND_SMS)
+        // Haber verme varsayılan olarak açılır; kişi seçilince ve izin varsa kendiliğinden SMS'e geçer
+        if (prefs.notifyMethod == NotifyMethod.NONE && prefs.safeContacts.isNotEmpty() && canSms) {
+            prefs.notifyMethod = NotifyMethod.SMS
+        }
+        // Kişi eklenmeden geçildiyse haber gidecek kimse yok; bu adım kişi eklenince görünür
+        if (prefs.safeContacts.isNotEmpty() || !bySms) steps += if (bySms && !canSms) {
+            Step(
+                "test", "Aileye haber gitsin", "$target haber alabilsin diye SMS iznini verin.", "İzin ver", false,
+                fallback = "Pencere çıkmadı" to { Setup.openAppDetails(this) },
+            ) { requestPermissions(arrayOf(Manifest.permission.SEND_SMS), RC_SMS_TEST) }
+        } else {
+            Step(
+                "test", "✓ Aileye haber açık",
+                if (prefs.stepState("sms_sent") == STEP_DONE) {
+                    "Deneme mesajı gönderildi. $target telefonuna baksın."
+                } else {
+                    "Bir sorun olunca $target mesaj alır." + if (bySms) " Mesajlar bu telefonun SMS paketinden gider." else ""
+                },
+                "Diğer ayarlara geç", false,
+            ) { closeStep("test", STEP_DONE) }
+        }
         if (Setup.isXiaomi()) {
             steps += Step(
-                "autostart", "Telefon açılınca koruma da açılsın",
-                "Listede $app'ı bulun, yanındaki düğmeyi açın ve geri dönün.", "Listeyi aç", false, manual = true,
-            ) { Setup.openXiaomiAutostart(this) }
+                "autostart", "Koruma hep açık kalsın",
+                "Açılan listede $app'ın düğmesini açın, sonra geri dönün. Şöyle görünmeli:",
+                "Otomatik başlatmayı aç", false, manual = true, example = listOf(app),
+            ) {
+                toast("$app'ın yanındaki düğmeyi açın, sonra geri dönün")
+                Setup.openXiaomiAutostart(this)
+            }
             steps += Step(
-                "lockscreen", "Kilit ekranında da çalışsın",
-                "Adında \"Kilit ekranı\" ve \"açılır pencere\" geçen iki satıra dokunup izin verin ve geri dönün.",
-                "Sayfayı aç", false, manual = true,
-            ) { Setup.openXiaomiPermissions(this) }
+                "lockscreen", "Kilit ekranında görünsün",
+                "Kilit ekranında arama ve uyarıların gelmesi için şu iki satırda \"Kabul et\"i seçin, sonra geri dönün. " +
+                    "(Bazı telefonlarda \"Her zaman izin ver\" yazar.)",
+                "İzinleri aç", false, manual = true,
+                example = listOf("Kilit ekranında görüntüle", "Arka planda çalışırken açılır pencereleri görüntüle"),
+            ) {
+                toast("İki satırda da \"Kabul et\"i seçin, sonra geri dönün")
+                Setup.openXiaomiPermissions(this)
+            }
         }
+        steps += Step(
+            "icon", "Son adım: simgeyi yerine koyun",
+            "El alışkanlığıyla hep aynı yere dokunulur. Ana ekranda eski Telefon simgesini kaldırın, yerine $app'ı koyun.\n\n" +
+                "Eski uygulama \"varsayılan yapılsın mı?\" derse \"Hayır\" deyin.",
+            "✓ Yaptım", false,
+        ) { closeStep("icon", STEP_DONE) }
         return steps
     }
 
@@ -378,7 +410,7 @@ class SettingsActivity : Activity() {
         body.setLineSpacing(0f, 1.2f)
         card.addView(body)
         if (step.id == "contact") {
-            card.addView(Ui.label(this, "Mesajlarda korunan kişinin adı:", 17f, Ui.SECONDARY))
+            card.addView(Ui.label(this, "Bu telefonu kim kullanıyor?", 17f, Ui.SECONDARY))
             val nf = EditText(this)
             nf.setText(prefs.protectedName)
             nf.hint = "Annem"
@@ -387,6 +419,7 @@ class SettingsActivity : Activity() {
             nameField = nf
             card.addView(nf)
         }
+        if (step.example.isNotEmpty()) card.addView(exampleRows(step.example, isSwitch = step.id == "autostart"))
         root.addView(
             card,
             LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
@@ -399,13 +432,20 @@ class SettingsActivity : Activity() {
             openedStep = step.id
             step.action()
         }
-        if (step.manual && tried) {
-            root.addView(Ui.button(this, "✓ Yaptım", Ui.GREEN) { closeStep(step, STEP_DONE) })
+        val smsReady = step.id == "test" && prefs.notifyMethod != NotifyMethod.NONE &&
+            (prefs.notifyMethod.usesTelegram || PhoneUtils.has(this, Manifest.permission.SEND_SMS))
+        if (smsReady) {
+            root.addView(Ui.button(this, step.button, Ui.GREEN) { step.action() })
+            smallButton(if (prefs.stepState("sms_sent") == STEP_DONE) "Gelmedi, tekrar gönder" else if (prefs.notifyMethod.usesTelegram) "Deneme mesajı gönder" else "Deneme SMS'i gönder") {
+                enableAndTest()
+            }
+        } else if (step.manual && tried) {
+            root.addView(Ui.button(this, "✓ Yaptım", Ui.GREEN) { closeStep(step.id, STEP_DONE) })
             smallButton("Tekrar aç", Ui.GRAY) { open() }
         } else {
             root.addView(Ui.button(this, step.button, Ui.GREEN) { open() })
             if (step.id == "contact") smallButton("Numarayı yaz") { addSafeManually() }
-            smallButton("Diğer ayarlara geç", Ui.GRAY) { closeStep(step, STEP_SKIPPED) }
+            smallButton("Diğer ayarlara geç", Ui.GRAY) { closeStep(step.id, STEP_SKIPPED) }
         }
 
         // Yedek yollar ancak bir kez denenip olmadıysa görünür
@@ -430,8 +470,37 @@ class SettingsActivity : Activity() {
         root.addView(t)
     }
 
-    private fun closeStep(step: Step, state: String) {
-        prefs.setStepState(step.id, state)
+    /** Telefonun kendi sayfasında görülecek satırların örneği: adı + açık düğme ya da yeşil tik. Dokunulmaz. */
+    private fun exampleRows(names: List<String>, isSwitch: Boolean): View {
+        val box = Ui.column(this, 12)
+        box.background = Ui.cardBackground(this, Ui.GREEN_TINT, Ui.GREEN_TINT)
+        for (name in names) {
+            val row = Ui.row(this)
+            row.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 6))
+            row.addView(
+                Ui.label(this, name, 17f, Ui.TEXT, bold = true),
+                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f),
+            )
+            if (isSwitch) {
+                @Suppress("DEPRECATION")
+                val sw = Switch(this)
+                sw.isChecked = true
+                sw.isClickable = false
+                sw.isFocusable = false
+                row.addView(sw)
+            } else {
+                row.addView(Ui.label(this, "✓ Kabul et", 16f, Ui.GREEN, bold = true))
+            }
+            box.addView(row)
+        }
+        box.layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT,
+        ).apply { topMargin = Ui.dp(this@SettingsActivity, 10) }
+        return box
+    }
+
+    private fun closeStep(id: String, state: String) {
+        prefs.setStepState(id, state)
         build()
         scrollToTop()
     }
@@ -446,9 +515,14 @@ class SettingsActivity : Activity() {
             Ui.label(this, if (on) "✓ Koruma açık" else "Koruma henüz açık değil", 30f, if (on) Ui.GREEN else Ui.RED, bold = true),
         )
         val skipped = steps.filter { !it.done && prefs.stepState(it.id) == STEP_SKIPPED }
-        if (skipped.isNotEmpty()) {
-            note("Atladığınız adımlar:")
-            skipped.forEach { root.addView(Ui.label(this, "– " + it.title, 19f, Ui.RED)) }
+        if (skipped.isEmpty() && on) {
+            // Hiç eksik yok: ana ekranda "Kuruluma devam et" kalmasın, ayrıca düğmeye basmak gerekmesin
+            prefs.setupDone = true
+            showWizardEnd = true
+            note("Her şey hazır.")
+        } else if (skipped.isNotEmpty()) {
+            note("Eksik kalanlar:")
+            skipped.forEach { root.addView(Ui.label(this, "– " + it.title.removePrefix("Son adım: "), 19f, Ui.AMBER)) }
             root.addView(Ui.button(this, "Şimdi tamamla", Ui.GREEN) {
                 skipped.forEach { prefs.setStepState(it.id, "") }
                 openedStep = ""
@@ -456,26 +530,18 @@ class SettingsActivity : Activity() {
                 scrollToTop()
             })
         }
-        if (prefs.stepState("test") == STEP_DONE) {
-            note("Deneme mesajı gönderildi. Karşı telefona geldi mi bakın.")
-            smallButton("Gelmedi, tekrar gönder", Ui.GRAY) { sendTest() }
-        }
         if (on) {
-            root.addView(Ui.label(this, "Son bir öneri", 21f, bold = true))
-            note(
-                "Ana ekranda eski Telefon simgesinin yerine ${BuildConfig.APP_NAME} simgesini koyun. " +
-                    "Eski uygulama \"varsayılan yapılsın mı?\" diye sorarsa \"Hayır\" deyin.",
-            )
-            smallButton("📤 Aile grubuna paylaş") { shareInvite() }
-            val finishButton = Ui.button(this, "Kurulumu bitir", Ui.GREEN) {
+            val ok = Ui.button(this, "Tamam", Ui.GREEN) {
                 prefs.setupDone = true
                 finish()
             }
-            if (skipped.isNotEmpty()) Ui.soften(finishButton, Ui.CARD, Ui.TEXT, Ui.BORDER)
-            root.addView(finishButton)
+            if (skipped.isNotEmpty()) Ui.soften(ok, Ui.CARD, Ui.TEXT, Ui.BORDER)
+            root.addView(ok)
+            smallButton("📤 Aile grubuna paylaş") { shareInvite() }
         }
-        smallButton("Diğer ayarlar", Ui.GRAY) {
+        smallButton("Ayarları kontrol et", Ui.GRAY) {
             showAllSettings = true
+            showWizardEnd = false
             build()
             scrollToTop()
         }
@@ -497,9 +563,9 @@ class SettingsActivity : Activity() {
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 if (err == null) {
-                    prefs.setStepState("test", STEP_DONE)
+                    prefs.setStepState("sms_sent", STEP_DONE)
+                    toast("Gönderildi ✓")
                     build()
-                    scrollToTop()
                 } else {
                     Ui.info(this, "Mesaj gönderilemedi", err)
                 }
@@ -514,7 +580,7 @@ class SettingsActivity : Activity() {
         root.removeAllViews()
         if (Setup.isDefaultDialer(this)) prefs.wasDefaultDialer = true
 
-        if (!BuildConfig.LEGACY && !prefs.setupDone && !showAllSettings) {
+        if (!BuildConfig.LEGACY && !showAllSettings && (!prefs.setupDone || showWizardEnd)) {
             buildWizard()
             return
         }
@@ -575,7 +641,10 @@ class SettingsActivity : Activity() {
                 prefs.setStepState("lockscreen", "")
                 prefs.setStepState("contact", STEP_DONE)
                 prefs.setStepState("test", STEP_DONE)
+                prefs.setStepState("icon", STEP_DONE)
                 prefs.setupDone = false
+                showAllSettings = false
+                showWizardEnd = false
                 openedStep = ""
                 build()
                 scrollToTop()
@@ -1069,7 +1138,8 @@ class SettingsActivity : Activity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == RC_SMS_TEST && unlocked) {
             if (PhoneUtils.has(this, Manifest.permission.SEND_SMS)) {
-                enableAndTest()
+                // Adım adım kurulumda ekran kendini yeniler; ayar listesinde istenen deneme mesajı gönderilir
+                if (prefs.setupDone || showAllSettings) enableAndTest()
             } else {
                 Ui.info(
                     this, "SMS izni verilmedi",

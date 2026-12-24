@@ -110,10 +110,12 @@ class MainActivity : Activity() {
         titles.orientation = LinearLayout.VERTICAL
         titles.addView(Ui.label(this, BuildConfig.APP_NAME, 30f, Ui.TEXT, bold = true).apply { setPadding(0, 0, 0, 0) })
         val ok = Setup.isDefaultDialer(this) && PhoneUtils.hasContactsPermission(this)
+        // İlk kurulumda kırmızı uyarı korkutmasın; kırmızı yalnızca açık koruma sonradan kapanırsa
+        val fresh = !BuildConfig.LEGACY && !Prefs(this).setupDone
         titles.addView(
             Ui.label(
-                this, if (ok) "✓ Koruma Açık" else "⚠ Kurulum Tamamlanmadı",
-                19f, if (ok) Ui.GREEN else Ui.RED, bold = true,
+                this, if (ok) "✓ Koruma Açık" else if (fresh) "Kurulum bekliyor" else "⚠ Kurulum Tamamlanmadı",
+                19f, if (ok) Ui.GREEN else if (fresh) Ui.AMBER else Ui.RED, bold = true,
             ),
         )
         row.addView(titles, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
@@ -130,7 +132,7 @@ class MainActivity : Activity() {
             header.addView(Ui.button(this, "Kuruluma devam et", Ui.GREEN, 22f) {
                 startActivity(Intent(this, SettingsActivity::class.java))
             })
-        } else if (!ok) {
+        } else if (!ok && !fresh) {
             header.addView(Ui.label(this, "Ailenizden yardım isteyin.", 17f, Ui.RED))
         }
 
@@ -344,24 +346,24 @@ class MainActivity : Activity() {
     private fun askWhosePhone() {
         if (consentShowing) return
         consentShowing = true
-        android.app.AlertDialog.Builder(this)
-            .setTitle("Bu telefon kimin?")
-            .setMessage(
-                "${BuildConfig.APP_NAME}, korunacak kişinin (anneniz, babanız, büyüğünüz) telefonuna kurulur " +
-                    "ve o telefonun arama uygulaması olur.",
-            )
-            .setCancelable(false)
-            .setPositiveButton("Korunacak kişinin telefonu") { _, _ ->
-                consentShowing = false
-                Prefs(this).ownerConfirmed = true
-                showConsent()
-            }
-            .setNegativeButton("Benim, yakınıma kuracağım") { _, _ ->
-                consentShowing = false
-                relativeChosen = true
-                showInstallForRelative()
-            }
-            .showLight()
+        val box = Ui.column(this, 20)
+        box.addView(Ui.label(this, "Bu telefon kimin?", 25f, bold = true))
+        box.addView(Ui.label(this, "${BuildConfig.APP_NAME}, korumak istediğiniz kişinin telefonuna kurulur.", 19f))
+        val dialog = android.app.AlertDialog.Builder(this).setView(Ui.scroll(this, box)).setCancelable(false).create()
+        box.addView(Ui.button(this, "Korunacak kişinin", Ui.GREEN, 21f) {
+            dialog.dismiss()
+            consentShowing = false
+            Prefs(this).ownerConfirmed = true
+            showConsent()
+        })
+        box.addView(Ui.button(this, "Benim, yakınıma kuracağım", Ui.GRAY, 19f) {
+            dialog.dismiss()
+            consentShowing = false
+            relativeChosen = true
+            showInstallForRelative()
+        })
+        dialog.show()
+        Ui.lightDialog(dialog)
     }
 
     private fun showInstallForRelative() {
@@ -448,9 +450,9 @@ class MainActivity : Activity() {
             "• Engellenen aramaları, kesilen görüşmeleri, rehber değişikliklerini ve Yardım çağrılarını, arayan numarayla " +
             "birlikte, seçtiğiniz yakınlarınıza SMS veya Telegram ile bildirir.\n\n" +
             "• Bunun için rehberinizi ve arama kayıtlarınızı kullanır. Hiçbiri bizde saklanmaz."
-        val box = Ui.column(this, 20)
-        box.addView(Ui.label(this, "${BuildConfig.APP_NAME} sizi telefon dolandırıcılığından korur", 23f, Ui.GREEN_DARK, bold = true))
-        val body = Ui.label(this, text, 18f)
+        val box = Ui.column(this, 16)
+        box.addView(Ui.label(this, "${BuildConfig.APP_NAME} sizi telefon dolandırıcılığından korur", 20f, Ui.GREEN_DARK, bold = true))
+        val body = Ui.label(this, text, 17f)
         body.setLineSpacing(0f, 1.1f)
         // Yazı uzun kalırsa yazı kayar; düğmeler her telefonda ekranda kalır
         box.addView(
