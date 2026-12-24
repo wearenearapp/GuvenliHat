@@ -46,7 +46,7 @@ class SettingsActivity : Activity() {
     /** Ayar sayfası açılan son elle yapılacak adım: "Yaptım" düğmesi ancak ondan sonra çıkar. */
     private var openedStep = ""
 
-    /** Dosyadan (APK) kurulumda telefon, varsayılan uygulama seçimini reddetti: önce kısıtlı ayar açılmalı. */
+    /** Seçim yapılmadan dönüldü: telefon "erişim reddedildi" demiş olabilir (24 Ara: HyperOS), kısıtlı ayar açılmalı. */
     private var dialerDenied = false
 
     /** Kurulum bu açılışta bitti: paylaşımdan dönünce ayar listesi değil yine "Koruma açık" ekranı görünsün. */
@@ -313,7 +313,8 @@ class SettingsActivity : Activity() {
         steps += when {
             !Setup.isDefaultDialer(this) && dialerDenied -> Step(
                 "dialer", "Önce bir düğmeyi açın",
-                "Açılan sayfada en alta inin, bu düğmeyi açıp geri dönün. (Bazı telefonlarda sağ üstteki ⋮ menüsündedir.)",
+                "Telefonunuz \"Erişim reddedildi\" dediyse: açılan sayfada en alta inin, bu düğmeyi açıp geri dönün. " +
+                    "(Bazı telefonlarda sağ üstteki ⋮ menüsündedir.)",
                 "Sayfayı aç", false, example = listOf("Kısıtlanan ayarlara izin ver"),
             ) {
                 dialerDenied = false
@@ -478,6 +479,10 @@ class SettingsActivity : Activity() {
             smallButton("Tekrar aç", Ui.GRAY) { open() }
         } else {
             root.addView(Ui.button(this, step.button, Ui.GREEN) { open() })
+            if (step.id == "dialer" && dialerDenied) smallButton("Uyarı çıkmadı, tekrar dene") {
+                dialerDenied = false
+                Setup.requestDefaultDialer(this, RC_DIALER)
+            }
             if (step.id == "contact") smallButton("Numarayı yaz") { addSafeManually() }
             // PIN atlanmaz: dolandırıcı telefonda yönlendirse bile ayarları kapattıramasın
             if (step.id != "pin") smallButton("Diğer ayarlara geç", Ui.GRAY) { closeStep(step.id, STEP_SKIPPED) }
@@ -1216,7 +1221,7 @@ class SettingsActivity : Activity() {
             }
         }
         if (requestCode == RC_DIALER) {
-            dialerDenied = Build.VERSION.SDK_INT >= 33 && !Setup.isDefaultDialer(this) && !Setup.installedFromPlay(this)
+            dialerDenied = Build.VERSION.SDK_INT >= 33 && !Setup.isDefaultDialer(this)
         }
         // Adım adım kurulumda sistem pencereleri art arda açılsın; reddedilirse adım ekranda kalır
         if (unlocked && !BuildConfig.LEGACY && !prefs.setupDone && !showAllSettings && Setup.isDefaultDialer(this)) {
