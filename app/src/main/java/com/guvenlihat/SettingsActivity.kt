@@ -1230,7 +1230,8 @@ class SettingsActivity : Activity() {
             }
         }
         if (requestCode == RC_DIALER) {
-            dialerDenied = Build.VERSION.SDK_INT >= 33 && !Setup.isDefaultDialer(this)
+            // 24 Ara HyperOS denemesi: Play'den kurulumda engel çıkmıyor; bu ekran yalnızca dosyadan kuranlara
+            dialerDenied = Build.VERSION.SDK_INT >= 33 && !Setup.isDefaultDialer(this) && !Setup.installedFromPlay(this)
         }
         // Adım adım kurulumda sistem pencereleri art arda açılsın; reddedilirse adım ekranda kalır
         if (unlocked && !BuildConfig.LEGACY && !prefs.setupDone && !showAllSettings && Setup.isDefaultDialer(this)) {
