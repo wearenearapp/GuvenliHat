@@ -38,6 +38,7 @@ class SettingsActivity : Activity() {
     private var wrongPins = 0
     private var nameField: EditText? = null
     private var tokenField: EditText? = null
+    private var pinFields: Pair<EditText, EditText>? = null
 
     /** Adım adım kurulum bitmeden bütün ayarlar görülmek istendi. */
     private var showAllSettings = false
@@ -59,6 +60,8 @@ class SettingsActivity : Activity() {
         unlocked = savedInstanceState?.getBoolean("unlocked") == true
         showAllSettings = savedInstanceState?.getBoolean("show_all") == true
         openedStep = savedInstanceState?.getString("opened_step") ?: ""
+        // İlk kurulumda PIN sona yakın istenir; PIN yokken korunacak ayar da yoktur
+        if (!BuildConfig.LEGACY && !prefs.hasPin && !prefs.setupDone) unlocked = true
         if (!unlocked) showPinGate()
     }
 
@@ -99,7 +102,7 @@ class SettingsActivity : Activity() {
             root.addView(
                 Ui.label(
                     this,
-                    "Ayarları yalnızca siz değiştirebilin diye en az 4 rakam belirleyin. Korunan kişiye söylemeyin.",
+                    "Ayarlara yabancılar giremesin diye en az 4 rakam belirleyin. Yalnızca siz bilin.",
                     18f, Ui.GRAY,
                 ),
             )
@@ -369,6 +372,12 @@ class SettingsActivity : Activity() {
                 Setup.openXiaomiPermissions(this)
             }
         }
+        // Simge adımından önce: o adımda ana ekrana çıkılır, dönülmezse PIN'siz kalmasın
+        steps += Step(
+            "pin", "Ayarları kilitleyelim",
+            "Ayarlara yabancılar giremesin diye en az 4 rakamlı bir PIN belirleyin. Yalnızca siz bilin.",
+            "Kaydet", prefs.hasPin,
+        ) { savePinFromStep() }
         steps += Step(
             "icon", "Son adım: simgeyi yerine koyun",
             "El alışkanlığıyla hep aynı yere dokunulur. Ana ekranda eski Telefon simgesini kaldırın, yerine $app'ı koyun.\n\n" +
@@ -419,6 +428,13 @@ class SettingsActivity : Activity() {
             nameField = nf
             card.addView(nf)
         }
+        if (step.id == "pin") {
+            val p1 = pinField("PIN")
+            val p2 = pinField("PIN tekrar")
+            card.addView(p1)
+            card.addView(p2)
+            pinFields = p1 to p2
+        }
         if (step.example.isNotEmpty()) card.addView(exampleRows(step.example, isSwitch = step.id == "autostart"))
         root.addView(
             card,
@@ -445,7 +461,8 @@ class SettingsActivity : Activity() {
         } else {
             root.addView(Ui.button(this, step.button, Ui.GREEN) { open() })
             if (step.id == "contact") smallButton("Numarayı yaz") { addSafeManually() }
-            smallButton("Diğer ayarlara geç", Ui.GRAY) { closeStep(step.id, STEP_SKIPPED) }
+            // PIN atlanmaz: dolandırıcı telefonda yönlendirse bile ayarları kapattıramasın
+            if (step.id != "pin") smallButton("Diğer ayarlara geç", Ui.GRAY) { closeStep(step.id, STEP_SKIPPED) }
         }
 
         // Yedek yollar ancak bir kez denenip olmadıysa görünür
@@ -497,6 +514,23 @@ class SettingsActivity : Activity() {
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT,
         ).apply { topMargin = Ui.dp(this@SettingsActivity, 10) }
         return box
+    }
+
+    private fun savePinFromStep() {
+        val (p1, p2) = pinFields ?: return
+        val pin = p1.text.toString()
+        when {
+            pin.length < 4 -> toast("En az 4 rakam girin")
+            pin != p2.text.toString() -> toast("İki PIN aynı değil")
+            else -> {
+                prefs.setPin(pin)
+                getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+                    ?.hideSoftInputFromWindow(p1.windowToken, 0)
+                pinFields = null
+                build()
+                scrollToTop()
+            }
+        }
     }
 
     private fun closeStep(id: String, state: String) {
