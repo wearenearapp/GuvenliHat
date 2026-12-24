@@ -110,16 +110,50 @@ class ContactsActivity : Activity() {
         return out.sortedBy { !it.hasName }
     }
 
+    /** Karşılaştırma için sade hâl: Türkçe küçük harf, ç/ğ/ı/ö/ş/ü yerine düz harf, işaretler boşluk. */
+    private fun plain(s: String): String {
+        val lower = s.lowercase(java.util.Locale("tr"))
+        val sb = StringBuilder()
+        for (ch in lower) {
+            sb.append(
+                when (ch) {
+                    'ç' -> 'c'; 'ğ' -> 'g'; 'ı' -> 'i'; 'ö' -> 'o'; 'ş' -> 's'; 'ü' -> 'u'; 'â' -> 'a'
+                    else -> if (ch.isLetterOrDigit()) ch else ' '
+                },
+            )
+        }
+        return sb.toString().trim().replace(Regex(" +"), " ")
+    }
+
+    /**
+     * Önce adı yazılanla BAŞLAYANLAR, sonra soyadı ya da ikinci adı başlayanlar. Harfin adın ortasında
+     * geçmesi sayılmaz ("B" yazınca Abdullah çıkmasın). Rakam yazılırsa numarada aranır.
+     */
+    private fun search(query: String): List<Entry> {
+        val raw = query.trim()
+        if (raw.isEmpty()) return all
+        val digits = raw.filter { it.isDigit() }
+        if (digits.isNotEmpty() && raw.none { it.isLetter() }) {
+            return all.filter { e -> e.number.filter { it.isDigit() }.contains(digits) }
+        }
+        val q = plain(raw)
+        if (q.isEmpty()) return emptyList()
+        val first = mutableListOf<Entry>()
+        val rest = mutableListOf<Entry>()
+        for (e in all) {
+            val n = plain(e.name)
+            if (n.startsWith(q)) first.add(e) else if (n.contains(" $q")) rest.add(e)
+        }
+        return first + rest
+    }
+
     private fun render(query: String) {
         list.removeAllViews()
         if (!PhoneUtils.hasContactsPermission(this)) {
             list.addView(Ui.label(this, "Rehbere erişim izni yok. Ailenizden ayarları yapmasını isteyin.", 22f, Ui.RED))
             return
         }
-        val q = query.trim()
-        val shown = all.filter {
-            q.isEmpty() || it.name.contains(q, ignoreCase = true) || it.number.contains(q)
-        }.take(300)
+        val shown = search(query).take(300)
         if (shown.isEmpty()) {
             list.addView(Ui.label(this, "Kişi bulunamadı.", 22f, Ui.GRAY))
             return

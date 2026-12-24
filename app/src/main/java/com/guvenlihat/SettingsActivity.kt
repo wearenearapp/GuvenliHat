@@ -46,6 +46,9 @@ class SettingsActivity : Activity() {
     /** Ayar sayfası açılan son elle yapılacak adım: "Yaptım" düğmesi ancak ondan sonra çıkar. */
     private var openedStep = ""
 
+    /** Dosyadan (APK) kurulumda telefon, varsayılan uygulama seçimini reddetti: önce kısıtlı ayar açılmalı. */
+    private var dialerDenied = false
+
     /** Kurulum bu açılışta bitti: paylaşımdan dönünce ayar listesi değil yine "Koruma açık" ekranı görünsün. */
     private var showWizardEnd = false
 
@@ -308,6 +311,14 @@ class SettingsActivity : Activity() {
         // Üç sistem penceresi (telefon uygulaması, arayan kimliği, izinler) tek adım: biri bitince diğeri kendiliğinden açılır
         val missing = missingBasics()
         steps += when {
+            !Setup.isDefaultDialer(this) && dialerDenied -> Step(
+                "dialer", "Önce bir düğmeyi açın",
+                "Açılan sayfada en alta inin, bu düğmeyi açıp geri dönün. (Bazı telefonlarda sağ üstteki ⋮ menüsündedir.)",
+                "Sayfayı aç", false, example = listOf("Kısıtlanan ayarlara izin ver"),
+            ) {
+                dialerDenied = false
+                Setup.openAppDetails(this)
+            }
             !Setup.isDefaultDialer(this) -> Step(
                 "dialer", "Korumayı başlatın", "Çıkan iki pencerede de $app'ı seçin, \"Varsayılan olarak ayarla\"ya dokunun.", "Başlat", false,
                 fallback = "Pencere çıkmadı" to { Setup.openDefaultApps(this) },
@@ -325,6 +336,10 @@ class SettingsActivity : Activity() {
             "contact", "Kime haber verelim?", "Bir sorun olunca bu kişiyi arar, mesaj atarız. Genellikle sizsiniz.",
             "Rehberden seç", prefs.safeContacts.isNotEmpty(),
         ) {
+            if (!PhoneUtils.hasContactsPermission(this)) {
+                requestPermissions(arrayOf(Manifest.permission.READ_CONTACTS), RC_PERMS)
+                return@Step
+            }
             startActivityForResult(
                 Intent(this, ContactsActivity::class.java).putExtra(ContactsActivity.EXTRA_PICK, true), RC_PICK,
             )
@@ -358,20 +373,20 @@ class SettingsActivity : Activity() {
         if (Setup.isXiaomi()) {
             steps += Step(
                 "autostart", "Koruma hep açık kalsın",
-                "Açılan listede $app'ın düğmesini açın, sonra geri dönün. Şöyle görünmeli:",
+                "Açılan listede $app'ın düğmesini açıp geri dönün. Liste harf sırasında, $app sonlara doğru. Şöyle görünmeli:",
                 "Otomatik başlatmayı aç", false, manual = true, example = listOf(app),
             ) {
-                toast("$app'ın yanındaki düğmeyi açın, sonra geri dönün")
+                toast("Listede aşağı inin, $app'ı açın")
                 Setup.openXiaomiAutostart(this)
             }
             steps += Step(
                 "lockscreen", "Kilit ekranında görünsün",
-                "Kilit ekranında arama ve uyarıların gelmesi için şu iki satırda \"Kabul et\"i seçin, sonra geri dönün. " +
-                    "(Bazı telefonlarda \"Her zaman izin ver\" yazar.)",
+                "Arama ve uyarılar kilit ekranında da gelsin diye bu iki satırda \"Kabul et\" ya da \"Her zaman izin ver\"i seçin, " +
+                    "geri dönün. Önce \"Diğer izinler\" çıkarsa ona dokunun.",
                 "İzinleri aç", false, manual = true,
-                example = listOf("Kilit ekranında görüntüle", "Arka planda çalışırken açılır pencereleri görüntüle"),
+                example = listOf("Kilit ekranında görüntüle", "Arka planda çalışırken … pencere"),
             ) {
-                toast("İki satırda da \"Kabul et\"i seçin, sonra geri dönün")
+                toast("İki satıra da izin verin, geri dönün")
                 Setup.openXiaomiPermissions(this)
             }
         }
@@ -438,7 +453,7 @@ class SettingsActivity : Activity() {
             card.addView(p2)
             pinFields = p1 to p2
         }
-        if (step.example.isNotEmpty()) card.addView(exampleRows(step.example, isSwitch = step.id == "autostart"))
+        if (step.example.isNotEmpty()) card.addView(exampleRows(step.example, isSwitch = step.id != "lockscreen"))
         root.addView(
             card,
             LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
@@ -470,7 +485,7 @@ class SettingsActivity : Activity() {
 
         // Yedek yollar ancak bir kez denenip olmadıysa görünür
         if (tried) step.fallback?.let { (text, action) -> link(text) { action() } }
-        if (tried && Build.VERSION.SDK_INT >= 33 && !Setup.installedFromPlay(this) && (step.id == "dialer" || step.id == "test")) {
+        if (tried && Build.VERSION.SDK_INT >= 33 && !Setup.installedFromPlay(this) && step.id == "test") {
             note(
                 "\"Erişim reddedildi\" çıkarsa: Uygulama bilgisi sayfasında sağ üstteki ⋮ menüsünden " +
                     "\"Kısıtlanmış ayarlara izin ver\"i seçin, sonra buraya dönüp tekrar deneyin.",
@@ -509,7 +524,7 @@ class SettingsActivity : Activity() {
                 sw.isFocusable = false
                 row.addView(sw)
             } else {
-                row.addView(Ui.label(this, "✓ Kabul et", 16f, Ui.GREEN, bold = true))
+                row.addView(Ui.label(this, "✓", 20f, Ui.GREEN, bold = true))
             }
             box.addView(row)
         }
@@ -1199,6 +1214,9 @@ class SettingsActivity : Activity() {
             if (!PhoneUtils.isSafe(prefs, p) && prefs.safeContacts.size < 3) {
                 prefs.safeContacts = prefs.safeContacts + SafeContact(n, p)
             }
+        }
+        if (requestCode == RC_DIALER) {
+            dialerDenied = Build.VERSION.SDK_INT >= 33 && !Setup.isDefaultDialer(this) && !Setup.installedFromPlay(this)
         }
         // Adım adım kurulumda sistem pencereleri art arda açılsın; reddedilirse adım ekranda kalır
         if (unlocked && !BuildConfig.LEGACY && !prefs.setupDone && !showAllSettings && Setup.isDefaultDialer(this)) {
