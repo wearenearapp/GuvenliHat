@@ -30,6 +30,9 @@ class SettingsActivity : Activity() {
 
         private const val STEP_DONE = "done"
         private const val STEP_SKIPPED = "skipped"
+
+        /** SMS okuma izni (READ_SMS) istenmediği sürece doğru; eklenirse değişmeli. */
+        private const val SMS_ONLY_SENDS = "Uygulama yalnızca mesaj gönderir, gelen mesajlarınızı okuyamaz."
     }
 
     private lateinit var prefs: Prefs
@@ -312,6 +315,11 @@ class SettingsActivity : Activity() {
         }
         // Üç sistem penceresi (telefon uygulaması, arayan kimliği, izinler) tek adım: biri bitince diğeri kendiliğinden açılır
         val missing = missingBasics()
+        // İlk sistem penceresinden önce: Android orada kamera ve mikrofonu da sayabiliyor, neden istendiği önceden bilinsin
+        steps += Step(
+            "why", "Sizi korumak için birkaç izin gerekiyor", "", "Devam et",
+            Setup.isDefaultDialer(this) && missing.isEmpty(),
+        ) { closeStep("why", STEP_DONE) }
         steps += when {
             !Setup.isDefaultDialer(this) && dialerDenied -> Step(
                 "dialer", "Önce bir düğmeyi açın",
@@ -359,7 +367,7 @@ class SettingsActivity : Activity() {
             Step("test", "Aileye haber gitsin", "", "", true) {}
         } else if (bySms && !canSms) {
             Step(
-                "test", "Aileye haber gitsin", "$target haber alabilsin diye SMS iznini verin.", "İzin ver", false,
+                "test", "Aileye haber gitsin", "Bir sorun olunca seçtiğiniz kişiye mesaj gitsin. $SMS_ONLY_SENDS", "İzin ver", false,
                 fallback = "Pencere çıkmadı" to { Setup.openAppDetails(this) },
             ) { requestPermissions(arrayOf(Manifest.permission.SEND_SMS), RC_SMS_TEST) }
         } else {
@@ -368,7 +376,7 @@ class SettingsActivity : Activity() {
                 if (prefs.stepState("sms_sent") == STEP_DONE) {
                     "Deneme mesajı gönderildi. $target telefonuna baksın."
                 } else {
-                    "Bir sorun olunca $target mesaj alır." + if (bySms) " Mesajlar bu telefonun SMS paketinden gider." else ""
+                    "Bir sorun olunca $target mesaj alır." + if (bySms) " $SMS_ONLY_SENDS Mesajlar bu telefonun SMS paketinden gider." else ""
                 },
                 "Diğer ayarlara geç", false,
             ) { closeStep("test", STEP_DONE) }
@@ -438,9 +446,12 @@ class SettingsActivity : Activity() {
         card.background = Ui.cardBackground(this)
         card.addView(Ui.label(this, "Adım ${index + 1} / ${steps.size}", 16f, Ui.GREEN, bold = true))
         card.addView(Ui.label(this, step.title, 26f, bold = true))
-        val body = Ui.label(this, step.text, 19f)
-        body.setLineSpacing(0f, 1.2f)
-        card.addView(body)
+        if (step.text.isNotEmpty()) {
+            val body = Ui.label(this, step.text, 19f)
+            body.setLineSpacing(0f, 1.2f)
+            card.addView(body)
+        }
+        if (step.id == "why") addPermissionReasons(card)
         if (step.id == "contact") {
             card.addView(Ui.label(this, "Bu telefonu kim kullanıyor?", 17f, Ui.SECONDARY))
             val nf = EditText(this)
@@ -490,7 +501,7 @@ class SettingsActivity : Activity() {
             }
             if (step.id == "contact") smallButton("Numarayı yaz") { addSafeManually() }
             // PIN atlanmaz: dolandırıcı telefonda yönlendirse bile ayarları kapattıramasın
-            if (step.id != "pin") smallButton("Diğer ayarlara geç", Ui.GRAY) { closeStep(step.id, STEP_SKIPPED) }
+            if (step.id != "pin" && step.id != "why") smallButton("Diğer ayarlara geç", Ui.GRAY) { closeStep(step.id, STEP_SKIPPED) }
         }
 
         // Yedek yollar ancak bir kez denenip olmadıysa görünür
@@ -503,6 +514,27 @@ class SettingsActivity : Activity() {
             link("Uygulama bilgisini aç") { Setup.openAppDetails(this) }
         }
         link("Takıldınız mı? Bize yazın") { askForSetupHelp() }
+    }
+
+    /** İzinlerin nedeni. Mikrofon, kamera ya da galeri izni eklenirse son satır değişmeli. */
+    private fun addPermissionReasons(card: LinearLayout) {
+        val reasons = listOf(
+            "Kişiler" to "Rehberinizde olmayan numaraları engellemek için",
+            "Telefon ve arama kaydı" to "Arama yapmanız ve son aramalarınızı görmeniz için",
+            "Bildirimler" to "Önemli bir durumda haberiniz olması için",
+        )
+        for ((name, why) in reasons) {
+            val title = Ui.label(this, name, 19f, bold = true)
+            title.setPadding(0, Ui.dp(this, 12), 0, 0)
+            card.addView(title)
+            card.addView(Ui.label(this, why, 18f))
+        }
+        val promises = listOf("Bilgileriniz sizinle aileniz arasında kalır", "Mikrofon, kamera ve galeri kullanılmaz")
+        promises.forEachIndexed { i, text ->
+            val t = Ui.label(this, "✓ $text", 18f, Ui.GREEN_DARK, bold = true)
+            if (i == 0) t.setPadding(0, Ui.dp(this, 18), 0, Ui.dp(this, 4))
+            card.addView(t)
+        }
     }
 
     /** Düğme kadar yer kaplamayan, altı çizili ikincil bağlantı. */
