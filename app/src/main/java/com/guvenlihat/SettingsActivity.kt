@@ -28,6 +28,8 @@ class SettingsActivity : Activity() {
         private const val RC_PICK = 13
         private const val RC_SMS_TEST = 14
 
+        const val EXTRA_ENABLE_NOTIFY = "enable_notify"
+
         private const val STEP_DONE = "done"
         private const val STEP_SKIPPED = "skipped"
 
@@ -55,6 +57,10 @@ class SettingsActivity : Activity() {
     /** Kurulum bu açılışta bitti: paylaşımdan dönünce ayar listesi değil yine "Koruma açık" ekranı görünsün. */
     private var showWizardEnd = false
 
+    /** Ana ekrandaki "haber verelim mi?" sorusundan gelindi: PIN'den sonra kişi seçimi ve SMS izni sırayla istenir. */
+    private var notifyPending = false
+    private var notifyPicked = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
@@ -67,6 +73,8 @@ class SettingsActivity : Activity() {
         unlocked = savedInstanceState?.getBoolean("unlocked") == true
         showAllSettings = savedInstanceState?.getBoolean("show_all") == true
         openedStep = savedInstanceState?.getString("opened_step") ?: ""
+        notifyPending = savedInstanceState?.getBoolean("notify_pending") ?: intent.getBooleanExtra(EXTRA_ENABLE_NOTIFY, false)
+        notifyPicked = savedInstanceState?.getBoolean("notify_picked") == true
         // İlk kurulumda PIN sona yakın istenir; PIN yokken korunacak ayar da yoktur
         if (!BuildConfig.LEGACY && !prefs.hasPin && !prefs.setupDone) unlocked = true
         if (!unlocked) showPinGate()
@@ -77,6 +85,8 @@ class SettingsActivity : Activity() {
         outState.putBoolean("unlocked", unlocked)
         outState.putBoolean("show_all", showAllSettings)
         outState.putString("opened_step", openedStep)
+        outState.putBoolean("notify_pending", notifyPending)
+        outState.putBoolean("notify_picked", notifyPicked)
     }
 
     override fun onResume() {
@@ -638,12 +648,29 @@ class SettingsActivity : Activity() {
             if (skipped.isNotEmpty()) Ui.soften(ok, Ui.CARD, Ui.TEXT, Ui.BORDER)
             root.addView(ok)
             smallButton("📤 Aile grubuna paylaş") { shareInvite() }
+            askHowItWent()
         }
         smallButton("Ayarları kontrol et", Ui.GRAY) {
             showAllSettings = true
             showWizardEnd = false
             build()
             scrollToTop()
+        }
+    }
+
+    /** Bir kez sorulur. Cevap telefonda kalır; "Takıldım" yalnızca yardım penceresini açar. */
+    private fun askHowItWent() {
+        if (prefs.stepState("feedback").isNotEmpty()) return
+        note("Kurulum nasıl geçti?")
+        smallButton("👍 Kolaydı") {
+            prefs.setStepState("feedback", "easy")
+            toast("Teşekkür ederiz")
+            build()
+        }
+        smallButton("🙋 Takıldım") {
+            prefs.setStepState("feedback", "stuck")
+            build()
+            askForSetupHelp()
         }
     }
 
@@ -712,7 +739,27 @@ class SettingsActivity : Activity() {
         }.start()
     }
 
+    /** Haber vermeyi açar: kişi yoksa önce rehberden seçtirir. Seçmeden dönülürse ısrar edilmez. */
+    private fun continueNotify() {
+        if (!notifyPending || isFinishing) return
+        if (prefs.notifyMethod != NotifyMethod.NONE) {
+            notifyPending = false
+        } else if (prefs.safeContacts.isNotEmpty()) {
+            notifyPending = false
+            enableAndTest()
+        } else if (notifyPicked) {
+            notifyPending = false
+        } else {
+            notifyPicked = true
+            toast("Haber gidecek kişiyi seçin")
+            startActivityForResult(
+                Intent(this, ContactsActivity::class.java).putExtra(ContactsActivity.EXTRA_PICK, true), RC_PICK,
+            )
+        }
+    }
+
     private fun build() {
+        if (notifyPending) root.post { continueNotify() }
         saveFields()
         nameField = null
         tokenField = null

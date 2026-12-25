@@ -145,6 +145,7 @@ class MainActivity : Activity() {
         val prefs = Prefs(this)
 
         migrationNotice()
+        notifyQuestion(prefs)
 
         // Yardım düğmesi ve "yanlışlıkla bastım" seçeneği
         if (prefs.helpButtonEnabled) {
@@ -214,6 +215,27 @@ class MainActivity : Activity() {
     }
 
     /** Güvenli Hat -> WeAreNear geçiş kartı (eski uygulamada her zaman, yenisinde eskisi duruyorsa). */
+    /** 0.10.8 öncesi kuranlarda haber verme kapalı kalmış olabilir: bir kez sorulur, "Şimdi değil" denirse bir daha çıkmaz. */
+    private fun notifyQuestion(prefs: Prefs) {
+        if (BuildConfig.LEGACY || !prefs.setupDone || prefs.notifyMethod != NotifyMethod.NONE) return
+        if (!Setup.isDefaultDialer(this) || prefs.stepState("notify_ask").isNotEmpty()) return
+        val box = Ui.column(this, 14)
+        box.background = Ui.cardBackground(this, Ui.GREEN_TINT, Ui.GREEN_TINT)
+        box.addView(Ui.label(this, "Bir arama engellenince ailenize haber verelim mi?", 20f, Ui.TEXT, bold = true))
+        box.addView(Ui.button(this, "Evet, haber verin", Ui.GREEN, 22f) {
+            startActivity(Intent(this, SettingsActivity::class.java).putExtra(SettingsActivity.EXTRA_ENABLE_NOTIFY, true))
+        })
+        val later = Ui.label(this, "Şimdi değil", 18f, Ui.SECONDARY)
+        later.gravity = Gravity.CENTER
+        later.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 12))
+        later.setOnClickListener {
+            prefs.setStepState("notify_ask", "later")
+            build()
+        }
+        box.addView(later)
+        content.addView(box)
+    }
+
     private fun migrationNotice() {
         val newInstalled = Migration.isInstalled(this, Migration.NEW_PACKAGE)
         val text: String
