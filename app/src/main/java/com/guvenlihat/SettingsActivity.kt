@@ -1143,7 +1143,7 @@ class SettingsActivity : Activity() {
         call.isChecked = prefs.checkInAutoCall
         call.setOnCheckedChangeListener { _, checked -> if (checked) askAutoCallConsent() else { prefs.checkInAutoCall = false } }
         root.addView(call)
-        note("Aramadan önce ekranda 20 saniye \"İYİYİM, ARAMA\" düğmesi görünür. Açan olmazsa sıradaki güvenli kişi aranır. 112 kendiliğinden aranmaz.")
+        note("Aramadan önce ekranda 20 saniye \"İYİYİM\" düğmesi görünür. Açan olmazsa sıradaki güvenli kişi aranır. 112 kendiliğinden aranmaz.")
         if (prefs.checkInAutoCall && !Setup.isDefaultDialer(this)) {
             statusRow("Arama için varsayılan telefon uygulaması", false, "${BuildConfig.APP_NAME}'yi seç") {
                 Setup.requestDefaultDialer(this, RC_DIALER)
@@ -1252,7 +1252,7 @@ class SettingsActivity : Activity() {
             .setMessage(
                 "\"İyi misiniz?\" sorusuna cevap vermezseniz bu telefon yakınlarınızı kendiliğinden arar ve hoparlörü açar.\n\n" +
                     "Yakınınız o sırada odadaki sesleri de duyar.\n\n" +
-                    "Aramadan önce ekranda büyük \"İYİYİM, ARAMA\" düğmesi çıkar; basarsanız kimse aranmaz.",
+                    "Aramadan önce ekranda büyük \"İYİYİM\" düğmesi çıkar; basarsanız kimse aranmaz.",
             )
             .setPositiveButton("Anladı, kabul ediyor") { _, _ ->
                 prefs.checkInAutoCall = true

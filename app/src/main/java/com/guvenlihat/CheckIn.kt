@@ -27,7 +27,7 @@ import java.util.Locale
  *  1. Telefon çalar, ekranda büyük "İyi misiniz?" sorusu ve "İYİYİM" düğmesi çıkar, soru sesli okunur (60 sn).
  *  2. Cevap yoksa 5 dakika arayla toplam 3 kez sorulur (~12–13 dakika).
  *  3. Yine cevap yoksa önce güvenli kişilere konum ve pil bilgisiyle mesaj gider.
- *  4. İzin verildiyse 20 saniyelik "İYİYİM, arama" ekranından sonra güvenli kişiler hoparlör açık sırayla aranır.
+ *  4. İzin verildiyse 20 saniyelik "İYİYİM" ekranından sonra güvenli kişiler hoparlör açık sırayla aranır.
  * Arada telefon kullanılırsa kontrol kendiliğinden biter. 112 hiçbir zaman kendiliğinden aranmaz.
  */
 object CheckIn {

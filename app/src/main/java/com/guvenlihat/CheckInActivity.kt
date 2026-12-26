@@ -104,7 +104,7 @@ class CheckInActivity : Activity(), TextToSpeech.OnInitListener {
         }
         root.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
 
-        val ok = Ui.button(this, if (calling) "İYİYİM,\nARAMA" else "İYİYİM", Ui.GREEN, 44f) {
+        val ok = Ui.button(this, "İYİYİM", Ui.GREEN, 44f) {
             stopAll()
             if (!test) CheckIn.confirmOk(applicationContext)
             finish()
