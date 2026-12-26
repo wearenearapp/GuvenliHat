@@ -43,6 +43,7 @@ object CallManager {
         var wasActive = false
         var cutByLimit = false
         var rejectedByUser = false
+        val addedAt = System.currentTimeMillis()
     }
 
     private val main = Handler(Looper.getMainLooper())
@@ -217,6 +218,9 @@ object CallManager {
         val info = CallInfo(number, incoming, limited, fromChain, unknown, recent)
         infos[call] = info
         calls.add(call)
+        // Çalan telefon, dokunan biri olduğu anlamına gelmez: açılmadan biterse "kullanıldı" sayılmaz.
+        // Yoksa merak edip arayan aile, hareketsizlik süresini her aramada sıfırlardı (26 Ara denemesi).
+        if (incoming) prefs.addOwnWindow(info.addedAt - 2_000L, info.addedAt + 3 * 60_000L)
         call.registerCallback(callback, main)
 
         // Gelen aramada adı sesli oku (ayar açıksa): biraz zil çaldıktan sonra, iki kez
@@ -251,6 +255,11 @@ object CallManager {
         if (infos.values.none { it.limited && it.wasActive }) releaseWakeLock()
 
         if (info != null && info.incoming && !info.wasActive) CareMonitor.markSystemWake(app)
+        if (info != null && info.incoming) {
+            val byHuman = info.wasActive || info.rejectedByUser
+            Prefs(app).endLastOwnWindow(if (byHuman) info.addedAt else System.currentTimeMillis() + 20_000L)
+            if (info.rejectedByUser) CareMonitor.markActive(app)
+        }
         if (info != null && info.incoming && !info.wasActive && !info.rejectedByUser) {
             val cause = try {
                 call.details.disconnectCause?.code
@@ -287,6 +296,7 @@ object CallManager {
         val info = infos[call] ?: return
         when (state) {
             Call.STATE_ACTIVE -> if (!info.wasActive) {
+                if (info.incoming) Prefs(app).endLastOwnWindow(info.addedAt)
                 CareMonitor.markActive(app)
                 if (info.incoming) CallerAnnouncer.stop()
                 info.wasActive = true
