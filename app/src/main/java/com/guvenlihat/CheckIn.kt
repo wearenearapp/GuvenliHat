@@ -12,7 +12,10 @@ import android.location.Location
 import android.media.AudioAttributes
 import android.media.RingtoneManager
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -101,8 +104,14 @@ object CheckIn {
     }
 
     /** Alarm: sonraki deneme, aileye haber ya da otomatik arama. */
+    @Synchronized
     fun onStep(ctx: Context, done: () -> Unit) {
         val prefs = Prefs(ctx)
+        // Bu adımı öteki zamanlayıcı zaten yürüttü: sıradaki adımın vakti gelmedi
+        if (System.currentTimeMillis() < prefs.checkInNextAt - 1_500L) {
+            done()
+            return
+        }
         val stage = prefs.checkInStage
         if (stage == STAGE_CALL) {
             callNow(ctx)
@@ -131,6 +140,7 @@ object CheckIn {
     /** Üç deneme de cevapsız: önce mesaj, hemen ardından (izinliyse) arama. */
     private fun escalate(ctx: Context, prefs: Prefs, done: () -> Unit) {
         val call = canAutoCall(ctx, prefs)
+        prefs.checkInNextAt = System.currentTimeMillis() + 30_000L // konum beklenirken ikinci kez çalışmasın
         prefs.checkInAlertedAt = System.currentTimeMillis()
         prefs.checkInStage = if (call) STAGE_CALL else STAGE_ALERTED
         CheckInActivity.closeAll()
@@ -145,7 +155,7 @@ object CheckIn {
                 val tail = if (call) " Telefon şimdi sizi arayacak, hoparlörü açık olacak." else " Lütfen hemen arayın."
                 Notifier.send(
                     ctx,
-                    "$head Saat $started'dan beri $ATTEMPTS kez sesli soruldu.$tail " +
+                    "$head İlk soru $started, $ATTEMPTS kez sesli soruldu.$tail " +
                         "${CareMonitor.locationText(loc)} ${CareMonitor.batteryText(ctx)}".trim(),
                 )
                 if (call) showCallCountdown(ctx) else showQuietNotice(ctx, "Yakınlarınıza haber verildi")
@@ -219,7 +229,7 @@ object CheckIn {
     /** Gerçek akışın hızlısı: 1 dakika sonra başlar, sorular 1 dakika arayla gelir, mesaj ve arama gerçekten gider. */
     fun startRealTest(ctx: Context) {
         reset(ctx)
-        setExact(ctx, System.currentTimeMillis() + 60_000L, broadcast(ctx, 44, ACTION_TEST))
+        setClock(ctx, System.currentTimeMillis() + 60_000L, broadcast(ctx, 44, ACTION_TEST))
     }
 
     /** Süren kontrolü sessizce bırakır. */
@@ -335,7 +345,50 @@ object CheckIn {
     private fun broadcast(ctx: Context, code: Int, action: String): PendingIntent =
         PendingIntent.getBroadcast(ctx, code, Intent(ctx, CheckInReceiver::class.java).setAction(action), FLAGS)
 
-    private fun scheduleStep(ctx: Context, at: Long) = setExact(ctx, at, broadcast(ctx, 42, ACTION_STEP))
+    /**
+     * Soru sürerken iki zamanlayıcı birden: (1) çalar saat alarmı, Android bunu pil için ertelemez;
+     * (2) işlemciyi uyanık tutup uygulama içinden sayma. 26 Ara Xiaomi denemesinde sıradan "tam zamanlı"
+     * alarmlar gecikti, 5 dakikalık akış 20 dakika sürdü. Hangisi önce gelirse adımı o yürütür.
+     */
+    private fun scheduleStep(ctx: Context, at: Long) {
+        Prefs(ctx).checkInNextAt = at
+        setClock(ctx, at, broadcast(ctx, 42, ACTION_STEP))
+        val app = ctx.applicationContext
+        val wait = (at - System.currentTimeMillis()).coerceAtLeast(0L)
+        stopInnerTimer()
+        try {
+            stepLock = app.getSystemService(PowerManager::class.java)
+                ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "guvenlihat:checkinstep")?.apply {
+                    setReferenceCounted(false)
+                    acquire(wait + 20_000L)
+                }
+        } catch (e: Exception) {
+        }
+        main.postAtTime({ Thread { onStep(app) {} }.start() }, stepToken, SystemClock.uptimeMillis() + wait + 1_000L)
+    }
+
+    private val main = Handler(Looper.getMainLooper())
+    private val stepToken = Any()
+    private var stepLock: PowerManager.WakeLock? = null
+
+    private fun stopInnerTimer() {
+        main.removeCallbacksAndMessages(stepToken)
+        try {
+            if (stepLock?.isHeld == true) stepLock?.release()
+        } catch (e: Exception) {
+        }
+        stepLock = null
+    }
+
+    private fun setClock(ctx: Context, at: Long, pi: PendingIntent) {
+        val am = ctx.getSystemService(AlarmManager::class.java) ?: return
+        try {
+            val show = PendingIntent.getActivity(ctx, 45, Intent(ctx, MainActivity::class.java), FLAGS)
+            am.setAlarmClock(AlarmManager.AlarmClockInfo(at, show), pi)
+        } catch (e: Exception) {
+            setExact(ctx, at, pi)
+        }
+    }
 
     private fun setExact(ctx: Context, at: Long, pi: PendingIntent) {
         val am = ctx.getSystemService(AlarmManager::class.java) ?: return
@@ -351,6 +404,7 @@ object CheckIn {
     }
 
     private fun cancelUi(ctx: Context) {
+        stopInnerTimer()
         ctx.getSystemService(AlarmManager::class.java)?.cancel(broadcast(ctx, 42, ACTION_STEP))
         ctx.getSystemService(NotificationManager::class.java)?.cancel(NOTIF_ID)
         CheckInActivity.closeAll()

@@ -60,11 +60,9 @@ object CareMonitor {
             val now = System.currentTimeMillis()
             val at = maxOf(Prefs(ctx).lastActivityAt + QUICK_MS + 5_000L, now + 60_000L)
             try {
-                if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) {
-                    am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, quickIntent(ctx))
-                } else {
-                    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, quickIntent(ctx))
-                }
+                // Çalar saat alarmı: Android ve Xiaomi pil için ertelemez
+                val show = PendingIntent.getActivity(ctx, 46, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+                am.setAlarmClock(AlarmManager.AlarmClockInfo(at, show), quickIntent(ctx))
             } catch (e: Exception) {
                 am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, quickIntent(ctx))
             }

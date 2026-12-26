@@ -106,7 +106,7 @@ object Notifier {
             'ç' to 'c', 'Ç' to 'C', 'ğ' to 'g', 'Ğ' to 'G', 'ı' to 'i', 'İ' to 'I',
             'ö' to 'o', 'Ö' to 'O', 'ş' to 's', 'Ş' to 'S', 'ü' to 'u', 'Ü' to 'U',
         )
-        return s.map { map[it] ?: it }.joinToString("").filter { it.code < 0x2000 }
+        return s.map { map[it] ?: it }.joinToString("").filter { it.code < 0x2000 }.replace(Regex(" {2,}"), " ")
     }
 
     private fun sendTelegram(token: String, chatId: String, text: String): String? {

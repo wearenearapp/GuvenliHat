@@ -87,8 +87,8 @@ android {
         create("deneme") {
             dimension = "dagitim"
             applicationId = "app.wearenear.deneme"
-            versionCode = 2
-            versionName = "0.11.0-deneme2"
+            versionCode = 3
+            versionName = "0.11.0-deneme3"
             buildConfigField("boolean", "CARE_FEATURES", "true")
             buildConfigField("boolean", "LEGACY", "false")
             buildConfigField("String", "APP_NAME", "\"WeAreNear Deneme\"")

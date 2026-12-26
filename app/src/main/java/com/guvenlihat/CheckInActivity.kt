@@ -192,6 +192,21 @@ class CheckInActivity : Activity(), TextToSpeech.OnInitListener {
         val uri = RingtoneManager.getActualDefaultRingtoneUri(this, type)
             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+        val own = resources.getIdentifier("checkin_tone", "raw", packageName)
+        if (own != 0) {
+            try {
+                val mp = MediaPlayer()
+                mp.setAudioAttributes(alarmAttrs(AudioAttributes.CONTENT_TYPE_SONIFICATION))
+                resources.openRawResourceFd(own).use { mp.setDataSource(it.fileDescriptor, it.startOffset, it.length) }
+                mp.setOnCompletionListener { handler.postDelayed({ speak() }, 300L) }
+                mp.prepare()
+                mp.start()
+                player = mp
+                return
+            } catch (e: Exception) {
+                player = null
+            }
+        }
         try {
             val mp = MediaPlayer()
             mp.setAudioAttributes(alarmAttrs(AudioAttributes.CONTENT_TYPE_SONIFICATION))

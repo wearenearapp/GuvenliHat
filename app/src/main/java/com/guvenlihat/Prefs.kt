@@ -175,6 +175,11 @@ class Prefs(context: Context) {
         get() = sp.getLong("checkin_started_at", 0L)
         set(value) = sp.edit().putLong("checkin_started_at", value).apply()
 
+    /** Sıradaki adımın zamanı: iki ayrı zamanlayıcı aynı adımı iki kez yürütmesin. */
+    var checkInNextAt: Long
+        get() = sp.getLong("checkin_next_at", 0L)
+        set(value) = sp.edit().putLong("checkin_next_at", value).commit().let { }
+
     var checkInAlertText: String?
         get() = sp.getString("checkin_alert_text", null)
         set(value) = sp.edit().putString("checkin_alert_text", value).apply()
