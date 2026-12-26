@@ -18,7 +18,7 @@ import android.widget.TextView
 import java.util.Locale
 
 /** Gelen / giden / süren görüşme ekranı ve "konuşma sonlandırıldı" uyarısı. */
-class InCallActivity : Activity() {
+class InCallActivity : BaseActivity() {
 
     companion object {
         const val ACTION_ANSWER = "com.guvenlihat.ANSWER"

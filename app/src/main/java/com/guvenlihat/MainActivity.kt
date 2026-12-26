@@ -24,7 +24,7 @@ import android.widget.LinearLayout
  * Yaşlı kişinin gördüğü ana ekran.
  * Üstte başlık ve durum, ortada kaydırılabilir "Yakınlarım", altta her zaman görünen menü.
  */
-class MainActivity : Activity() {
+class MainActivity : BaseActivity() {
 
     companion object {
         /** Yakınlarım'da en fazla kaç kişi görünsün (güvenli kişiler dahil) */
@@ -280,6 +280,10 @@ class MainActivity : Activity() {
         prefs.safeContacts.forEach {
             if (seen.add(PhoneUtils.key(it.number))) out.add(Person(it.name, it.number, true))
         }
+        if (Demo.on) {
+            if (prefs.setupDone) Demo.people.forEach { if (seen.add(PhoneUtils.key(it.number))) out.add(Person(it.name, it.number, false)) }
+            return out
+        }
         if (out.size >= MAX_PEOPLE || !PhoneUtils.has(this, Manifest.permission.READ_CALL_LOG)) return out
 
         val counts = LinkedHashMap<String, Int>()
@@ -426,13 +430,19 @@ class MainActivity : Activity() {
                 tr("Kurulum yaklaşık 5 dakika sürer ve yakınınızın telefonunda yapılır.\n\n• Linki ona gönderin, ziyaretinizde birlikte kurun.\n• Ya da ziyaret gününüz için takvime hatırlatma ekleyin.\n\nKurulum rehberleri: wearenear.app"),
             )
             .setCancelable(true)
-            .setOnCancelListener { consentShowing = false }
+            .setOnCancelListener {
+                consentShowing = false
+                if (Demo.on) askWhosePhone()
+            }
             .setPositiveButton(tr("Linki gönder")) { _, _ ->
                 consentShowing = false
+                // Gösterim sürümünde tıkanıp kalmasın: arkada ilk soru yine dursun
+                if (Demo.on) askWhosePhone()
                 shareToRelative()
             }
             .setNegativeButton(tr("Takvime hatırlatma")) { _, _ ->
                 consentShowing = false
+                if (Demo.on) askWhosePhone()
                 addVisitReminder()
             }
             .setNeutralButton(tr("Yine de bu telefonda kur")) { _, _ ->
@@ -521,6 +531,7 @@ class MainActivity : Activity() {
         no.setOnClickListener {
             dialog.dismiss()
             consentShowing = false
+            if (Demo.on) showConsent()
             Ui.info(
                 this, tr("Dilediğiniz zaman başlayabilirsiniz"),
                 tr("Koruma, siz kabul edince başlar. Uygulamayı yeniden açtığınızda buradan devam edersiniz."),

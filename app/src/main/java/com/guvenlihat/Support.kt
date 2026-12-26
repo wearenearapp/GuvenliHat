@@ -82,7 +82,7 @@ object Support {
         "?"
     }
 
-    private fun deviceInfo(act: Activity): String =
+    private fun deviceInfo(act: Activity): String = if (Demo.on) "" else
         "Telefon: ${Build.MANUFACTURER} ${Build.MODEL}\n" +
             "Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\n" +
             "Sistem: ${Build.DISPLAY}\n" +
@@ -92,6 +92,7 @@ object Support {
 
     /** Telefon, kurulum durumu, ayarlar ve maskelenmiş son olaylar. */
     fun diagnostics(act: Activity): String {
+        if (Demo.on) return ""
         val prefs = Prefs(act)
         val missing = Setup.missingPermissions(act, prefs)
         val sb = StringBuilder()

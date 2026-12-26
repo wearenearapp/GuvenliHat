@@ -25,6 +25,7 @@ object ContactsWatcher {
 
     /** Uygulama süreci açık olduğu sürece rehber değişikliklerini dinler. */
     fun register(ctx: Context) {
+        if (Demo.on) return
         appCtx = ctx.applicationContext
         try {
             ctx.contentResolver.registerContentObserver(
@@ -48,7 +49,7 @@ object ContactsWatcher {
     /** Rehberi son kayıtla karşılaştırır; farkları aileye bildirir. */
     @Synchronized
     fun check(ctx: Context) {
-        if (!PhoneUtils.hasContactsPermission(ctx)) return
+        if (Demo.on || !PhoneUtils.hasContactsPermission(ctx)) return
         val current = loadPhones(ctx) ?: return
         val prefs = Prefs(ctx)
         val now = System.currentTimeMillis()

@@ -15,7 +15,7 @@ import java.util.Date
  * Sistemin engellediği aramalar burada gösterilmez:
  * yaşlı kişi dolandırıcıyı merak edip geri aramasın (aile bunları bildirimle görür).
  */
-class RecentsActivity : Activity() {
+class RecentsActivity : BaseActivity() {
 
     private lateinit var list: LinearLayout
 
@@ -83,6 +83,14 @@ class RecentsActivity : Activity() {
     /** Arka planda: arama kaydını okur, her numara için rehberi bir kez sorar. */
     private fun load(ctx: android.content.Context): List<Row> {
         val rows = ArrayList<Row>()
+        if (Demo.on) {
+            val now = System.currentTimeMillis()
+            for (c in Demo.calls) {
+                val name = Demo.nameOf(c.number)
+                rows.add(Row(c.number, name ?: c.number.ifBlank { tr("Gizli Numara") }, c.type, now - c.minutesAgo * 60_000L, name != null, null))
+            }
+            return rows
+        }
         val prefs = Prefs(ctx)
         val cache = HashMap<String, Triple<String?, Boolean, Uri?>>()
         try {

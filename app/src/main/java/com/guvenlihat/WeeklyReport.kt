@@ -93,6 +93,7 @@ object WeeklyReport {
     }
 
     fun schedule(ctx: Context) {
+        if (Demo.on) return
         val am = ctx.getSystemService(AlarmManager::class.java) ?: return
         val pi = PendingIntent.getBroadcast(
             ctx, 21, Intent(ctx, CareReceiver::class.java).setAction(ACTION),

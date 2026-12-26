@@ -63,7 +63,7 @@ object PhoneUtils {
     }
 
     fun has(ctx: Context, permission: String): Boolean =
-        ctx.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
+        if (Demo.on) Demo.has(ctx, permission) else ctx.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 
     fun hasContactsPermission(ctx: Context) = has(ctx, Manifest.permission.READ_CONTACTS)
 
@@ -78,6 +78,7 @@ object PhoneUtils {
     }
 
     fun contactName(ctx: Context, number: String?): String? {
+        if (Demo.on) return Demo.nameOf(number)
         if (number.isNullOrBlank() || !hasContactsPermission(ctx)) return null
         return try {
             // İsimsiz kayıtlarda isim alanı numaranın kendisidir; onu isim sayma
@@ -89,7 +90,7 @@ object PhoneUtils {
 
     /** Rehberdeki küçük fotoğraf (varsa). Ek izin gerekmez, rehber izniyle gelir. */
     fun photoUri(ctx: Context, number: String?): Uri? {
-        if (number.isNullOrBlank() || !hasContactsPermission(ctx)) return null
+        if (Demo.on || number.isNullOrBlank() || !hasContactsPermission(ctx)) return null
         return try {
             val uri = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number))
             ctx.contentResolver.query(
@@ -107,6 +108,7 @@ object PhoneUtils {
      * null: bilinemiyor (rehber izni yok). Bilinmiyorsa kimse engellenmez.
      */
     fun isKnown(ctx: Context, number: String?): Boolean? {
+        if (Demo.on) return Demo.nameOf(number) != null
         if (!hasContactsPermission(ctx)) return null
         if (number.isNullOrBlank()) return false
         return try {
@@ -133,6 +135,10 @@ object PhoneUtils {
     // ---------- Arama başlatma ----------
 
     fun placeCall(ctx: Context, number: String, autoSim: Boolean = false) {
+        if (Demo.on) {
+            Demo.notice(ctx)
+            return
+        }
         val uri = Uri.fromParts("tel", number, null)
         try {
             val tm = ctx.getSystemService(TelecomManager::class.java)
@@ -158,7 +164,7 @@ object PhoneUtils {
     }
 
     fun phoneAccounts(ctx: Context): List<PhoneAccountHandle> {
-        if (!has(ctx, Manifest.permission.READ_PHONE_STATE)) return emptyList()
+        if (Demo.on || !has(ctx, Manifest.permission.READ_PHONE_STATE)) return emptyList()
         return try {
             ctx.getSystemService(TelecomManager::class.java)?.callCapablePhoneAccounts ?: emptyList()
         } catch (e: Exception) {
@@ -167,7 +173,7 @@ object PhoneUtils {
     }
 
     fun defaultAccount(ctx: Context): PhoneAccountHandle? {
-        if (!has(ctx, Manifest.permission.READ_PHONE_STATE)) return null
+        if (Demo.on || !has(ctx, Manifest.permission.READ_PHONE_STATE)) return null
         val def = try {
             ctx.getSystemService(TelecomManager::class.java)
                 ?.getDefaultOutgoingPhoneAccount(PhoneAccount.SCHEME_TEL)

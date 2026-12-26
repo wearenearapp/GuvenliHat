@@ -15,13 +15,14 @@ import android.telecom.TelecomManager
 /** Kurulum adımları: varsayılan telefon uygulaması, izinler, Xiaomi ayarları. */
 object Setup {
 
-    fun isDefaultDialer(ctx: Context): Boolean = try {
+    fun isDefaultDialer(ctx: Context): Boolean = if (Demo.on) Demo.isDialer(ctx) else try {
         ctx.getSystemService(TelecomManager::class.java)?.defaultDialerPackage == ctx.packageName
     } catch (e: Exception) {
         false
     }
 
     fun requestDefaultDialer(act: Activity, requestCode: Int) {
+        if (Demo.on) return Demo.grantDialer(act)
         try {
             if (Build.VERSION.SDK_INT >= 29) {
                 val rm = act.getSystemService(RoleManager::class.java)
@@ -37,6 +38,7 @@ object Setup {
     }
 
     fun hasScreeningRole(ctx: Context): Boolean {
+        if (Demo.on) return Demo.hasScreening(ctx)
         if (Build.VERSION.SDK_INT < 29) return true
         return try {
             ctx.getSystemService(RoleManager::class.java)?.isRoleHeld(RoleManager.ROLE_CALL_SCREENING) == true
@@ -46,6 +48,7 @@ object Setup {
     }
 
     fun requestScreeningRole(act: Activity, requestCode: Int) {
+        if (Demo.on) return Demo.grantScreening(act)
         if (Build.VERSION.SDK_INT < 29) return
         try {
             val rm = act.getSystemService(RoleManager::class.java)
@@ -89,12 +92,13 @@ object Setup {
         if (!tryStart(act, Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))) openAppDetails(act)
     }
 
-    fun isXiaomi(): Boolean = listOf("xiaomi", "redmi", "poco").any {
+    /** Gösterim sürümünde Xiaomi adımları her telefonda görünür (metinleri okunabilsin). */
+    fun isXiaomi(): Boolean = Demo.on || listOf("xiaomi", "redmi", "poco").any {
         Build.MANUFACTURER.contains(it, ignoreCase = true) || Build.BRAND.contains(it, ignoreCase = true)
     }
 
     /** Google Play'den yüklendiyse "kısıtlanmış ayarlar" engeli olmaz; uyarı yalnızca APK kurulumunda gerekir. */
-    fun installedFromPlay(ctx: Context): Boolean = try {
+    fun installedFromPlay(ctx: Context): Boolean = if (Demo.on) true else try {
         val source = if (Build.VERSION.SDK_INT >= 30) {
             ctx.packageManager.getInstallSourceInfo(ctx.packageName).installingPackageName
         } else {

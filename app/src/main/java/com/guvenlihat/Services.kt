@@ -13,6 +13,11 @@ import android.telecom.InCallService
 class App : Application() {
     override fun onCreate() {
         super.onCreate()
+        if (Demo.on) {
+            Demo.prepare(this)
+            L.init(this)
+            return
+        }
         L.init(this)
         PhoneUtils.initRegion(this)
         CallNotification.createChannels(this)

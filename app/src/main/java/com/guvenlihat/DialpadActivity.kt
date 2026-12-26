@@ -6,7 +6,7 @@ import android.view.Gravity
 import android.widget.TextView
 
 /** Büyük tuşlu numara çevirme ekranı. Sistem "Ara/Çevir" istekleri de buraya gelir. */
-class DialpadActivity : Activity() {
+class DialpadActivity : BaseActivity() {
 
     private lateinit var display: TextView
     private val number = StringBuilder()

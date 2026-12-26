@@ -135,6 +135,7 @@ object MissedCalls {
     /** "Son aramalar" açılınca sayı sıfırlanır. */
     fun clear(ctx: Context) {
         Prefs(ctx).missedCount = 0
+        if (Demo.on) return
         cancel(ctx)
         try {
             // Varsayılan telefon uygulaması olarak sistemin sayacını da sıfırla
@@ -144,6 +145,7 @@ object MissedCalls {
     }
 
     private fun cancel(ctx: Context) {
+        if (Demo.on) return
         ctx.getSystemService(NotificationManager::class.java)?.cancel(ID)
     }
 

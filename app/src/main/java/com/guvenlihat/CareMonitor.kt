@@ -45,6 +45,7 @@ object CareMonitor {
 
     /** Bir sonraki kontrolü kurar (gerekmiyorsa iptal eder). */
     fun schedule(ctx: Context) {
+        if (Demo.on) return
         WeeklyReport.schedule(ctx)
         val am = ctx.getSystemService(AlarmManager::class.java) ?: return
         val pi = tickIntent(ctx)

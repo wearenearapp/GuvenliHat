@@ -17,7 +17,7 @@ import android.widget.Switch
 import android.widget.Toast
 
 /** PIN korumalı aile ayarları ve kurulum sihirbazı. */
-class SettingsActivity : Activity() {
+class SettingsActivity : BaseActivity() {
 
     companion object {
         private const val SHARE_URL =
@@ -100,6 +100,15 @@ class SettingsActivity : Activity() {
         super.onPause()
     }
 
+    private fun askPermissions(permissions: Array<String>, code: Int) {
+        if (Demo.on) {
+            Demo.grantPermissions(this, permissions)
+            build()
+        } else {
+            requestPermissions(permissions, code)
+        }
+    }
+
     private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_LONG).show()
 
     // ---------------- PIN ----------------
@@ -144,7 +153,7 @@ class SettingsActivity : Activity() {
             val p = pinField(tr("PIN"))
             root.addView(p)
             root.addView(Ui.button(this, tr("Giriş"), Ui.GREEN) {
-                if (prefs.checkPin(p.text.toString())) {
+                if (Demo.on || prefs.checkPin(p.text.toString())) {
                     unlocked = true
                     Notifier.send(this, tr("{0} ayarları açıldı.", BuildConfig.APP_NAME), throttleKey = "settings_open", throttleMs = 30 * 60_000L)
                     build()
@@ -245,7 +254,10 @@ class SettingsActivity : Activity() {
 
     private fun statusRow(title: String, ok: Boolean, buttonText: String, onFix: () -> Unit) {
         root.addView(Ui.label(this, (if (ok) "✓ " else "✗ ") + title, 20f, if (ok) Ui.GREEN else Ui.RED, bold = true))
-        if (!ok) root.addView(Ui.button(this, buttonText, Ui.GREEN, 20f, onFix))
+        if (!ok) root.addView(Ui.button(this, buttonText, Ui.GREEN, 20f) {
+            onFix()
+            if (Demo.on) build()
+        })
     }
 
     /** Yeşil dolu = asıl iş; diğerleri yumuşak zeminli, ekran renk karmaşasına dönmesin. */
@@ -347,14 +359,14 @@ class SettingsActivity : Activity() {
             else -> Step(
                 "dialer", tr("İzin verin"), tr("Çıkan her soruda \"İzin ver\"e dokunun."), tr("Devam et"), missing.isEmpty(),
                 fallback = tr("Pencere çıkmadı") to { Setup.openAppDetails(this) },
-            ) { requestPermissions(missing.toTypedArray(), RC_PERMS) }
+            ) { askPermissions(missing.toTypedArray(), RC_PERMS) }
         }
         steps += Step(
             "contact", tr("Kime haber verelim?"), tr("Oğlunuz, kızınız ya da güvendiğiniz bir yakınınız olabilir. Telefonu yakınınız için kuruyorsanız kendinizi seçin."),
             tr("Rehberden seç"), prefs.safeContacts.isNotEmpty(),
         ) {
             if (!PhoneUtils.hasContactsPermission(this)) {
-                requestPermissions(arrayOf(Manifest.permission.READ_CONTACTS), RC_PERMS)
+                askPermissions(arrayOf(Manifest.permission.READ_CONTACTS), RC_PERMS)
                 return@Step
             }
             startActivityForResult(
@@ -375,7 +387,7 @@ class SettingsActivity : Activity() {
             Step(
                 "test", tr("Aileye haber gitsin"), tr("Önemli bir durumda seçtiğiniz kişiye SMS gider. {0}", SMS_ONLY_SENDS), tr("İzin ver"), false,
                 fallback = tr("Pencere çıkmadı") to { Setup.openAppDetails(this) },
-            ) { requestPermissions(arrayOf(Manifest.permission.SEND_SMS), RC_SMS_TEST) }
+            ) { askPermissions(arrayOf(Manifest.permission.SEND_SMS), RC_SMS_TEST) }
         } else {
             Step(
                 "test", tr("✓ Aileye haber açık"),
@@ -485,6 +497,8 @@ class SettingsActivity : Activity() {
         val open = {
             openedStep = step.id
             step.action()
+            // Gösterimde telefon sayfası açılmaz, dönüşte yenilenmez: ekran burada yenilenir
+            if (Demo.on && step.id != "pin") build()
         }
         val smsReady = step.id == "test" && prefs.notifyMethod != NotifyMethod.NONE &&
             (prefs.notifyMethod.usesTelegram || PhoneUtils.has(this, Manifest.permission.SEND_SMS))
@@ -710,7 +724,7 @@ class SettingsActivity : Activity() {
     private fun enableAndTest() {
         val method = prefs.notifyMethod
         if ((method == NotifyMethod.NONE || method.usesSms) && !PhoneUtils.has(this, Manifest.permission.SEND_SMS)) {
-            requestPermissions(arrayOf(Manifest.permission.SEND_SMS), RC_SMS_TEST)
+            askPermissions(arrayOf(Manifest.permission.SEND_SMS), RC_SMS_TEST)
             return
         }
         // İzin verilmeden SMS seçilmez; yoksa bildirim açık görünür ama hiçbir mesaj gitmez
@@ -773,6 +787,9 @@ class SettingsActivity : Activity() {
             }
         }
 
+        // Gösterimde diller arasında hızlı geçilsin: dil seçimi en üstte
+        if (Demo.on) languageSection()
+
         // 1. Kurulum: yalnızca eksik olanlar gösterilir
         section(tr("1. Kurulum"))
         val missing = Setup.missingPermissions(this, prefs)
@@ -789,7 +806,7 @@ class SettingsActivity : Activity() {
             statusRow(tr("Korunan kişinin onayı"), false, tr("Göster")) { startActivity(Intent(this, MainActivity::class.java)) }
         }
         if (missing.isNotEmpty()) {
-            statusRow(tr("İzinler"), false, tr("İzinleri ver")) { requestPermissions(missing.toTypedArray(), RC_PERMS) }
+            statusRow(tr("İzinler"), false, tr("İzinleri ver")) { askPermissions(missing.toTypedArray(), RC_PERMS) }
             smallButton(tr("Pencere çıkmadı, izinleri aç"), Ui.GRAY) { Setup.openAppDetails(this) }
         }
         if (!Setup.hasScreeningRole(this)) {
@@ -834,7 +851,7 @@ class SettingsActivity : Activity() {
         if (allOk) {
             smallButton(tr("📤 Aile grubuna paylaş")) { shareInvite() }
             // Değerlendirme isteği: ancak birkaç gün kullanıldıktan sonra, yalnızca PIN'li aile ekranında.
-            if (!BuildConfig.LEGACY && daysSinceInstall() >= 3) {
+            if (!BuildConfig.LEGACY && (Demo.on || daysSinceInstall() >= 3)) {
                 note(tr("Memnunsanız Google Play'e birkaç kelime yazmanız, başka ailelerin de bizi bulmasını sağlar."))
                 smallButton(tr("⭐ Google Play'de değerlendirin")) { openStoreReview() }
             }
@@ -954,7 +971,7 @@ class SettingsActivity : Activity() {
                 tr("SMS'ler korunan kişinin hattından gönderilir. Paketinde SMS yoksa operatör ücret alabilir. Aynı numara için 10 dakikada bir mesaj gider."),
             )
             if (!PhoneUtils.has(this, Manifest.permission.SEND_SMS)) {
-                smallButton(tr("SMS iznini ver")) { requestPermissions(arrayOf(Manifest.permission.SEND_SMS), RC_PERMS) }
+                smallButton(tr("SMS iznini ver")) { askPermissions(arrayOf(Manifest.permission.SEND_SMS), RC_PERMS) }
             }
         }
         if (method.usesTelegram) {
@@ -1057,7 +1074,7 @@ class SettingsActivity : Activity() {
             if (checked) prefs.lastLocationSentAt = 0L
             CareMonitor.schedule(this)
             if (checked && !CareMonitor.hasLocationPermission(this)) {
-                requestPermissions(
+                askPermissions(
                     arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), RC_PERMS,
                 )
             }
@@ -1094,7 +1111,7 @@ class SettingsActivity : Activity() {
                 }
             }
             statusRow(tr("Konum izni"), CareMonitor.hasLocationPermission(this), tr("İzin ver")) {
-                requestPermissions(
+                askPermissions(
                     arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), RC_PERMS,
                 )
             }
@@ -1118,10 +1135,7 @@ class SettingsActivity : Activity() {
         smallButton(tr("Bildirim ayarlarını aç"), Ui.GRAY) { Setup.openNotificationSettings(this) }
 
         // Dil: başlık iki dilde, yanlış dil seçen de bulabilsin
-        if (!BuildConfig.LEGACY) {
-            section("🌐 Language / Dil")
-            smallButton("${L.current.flag}   ${L.current.name}   ▾") { pickLanguage() }
-        }
+        if (!BuildConfig.LEGACY && !Demo.on) languageSection()
 
         // Destek (deneme sürecinde testçiler için)
         section(tr("Destek"))
@@ -1136,7 +1150,7 @@ class SettingsActivity : Activity() {
 
         // 8. Olaylar
         section(tr("8. Son olaylar"))
-        val events = prefs.events()
+        val events = if (Demo.on) Demo.messages() + prefs.events() else prefs.events()
         if (events.isEmpty()) note(tr("Henüz olay yok."))
         events.take(30).forEach { root.addView(Ui.label(this, it, 15f)) }
 
@@ -1147,10 +1161,21 @@ class SettingsActivity : Activity() {
         })
     }
 
+    private fun languageSection() {
+        section("🌐 Language / Dil")
+        smallButton("${L.current.flag}   ${L.current.name}   ▾") { pickLanguage() }
+    }
+
     private fun pickLanguage() {
         AlertDialog.Builder(this)
             .setTitle("🌐 Language / Dil")
             .setItems(L.LANGS.map { "${it.flag}   ${it.name}" }.toTypedArray()) { _, i ->
+                if (Demo.on) {
+                    nameField = null
+                    tokenField = null
+                    Demo.restart(this, L.LANGS[i].code)
+                    return@setItems
+                }
                 saveFields()
                 L.choose(this, L.LANGS[i].code)
                 recreate()
@@ -1193,7 +1218,7 @@ class SettingsActivity : Activity() {
             toast(tr("Açılan ekranda \"Her zaman izin ver\" seçeneğini seçin"))
         }
         try {
-            requestPermissions(arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION), RC_PERMS)
+            askPermissions(arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION), RC_PERMS)
         } catch (e: Exception) {
             Setup.openAppDetails(this)
         }
@@ -1280,6 +1305,7 @@ class SettingsActivity : Activity() {
     }
 
     private fun testVoice() {
+        if (Demo.on) return Demo.notice(this)
         CallerAnnouncer.say(this, tr("Ayşe arıyor"))
         // Motor hazırlanırken biraz bekleyip Türkçe ses olup olmadığına bak
         root.postDelayed({
@@ -1323,7 +1349,7 @@ class SettingsActivity : Activity() {
                 Setup.requestScreeningRole(this, RC_SCREENING)
             } else if (requestCode == RC_DIALER || (requestCode == RC_SCREENING && Setup.hasScreeningRole(this))) {
                 val missing = missingBasics()
-                if (missing.isNotEmpty()) requestPermissions(missing.toTypedArray(), RC_PERMS)
+                if (missing.isNotEmpty()) askPermissions(missing.toTypedArray(), RC_PERMS)
             }
         }
         // build() onResume'da yeniden çalışır

@@ -120,6 +120,11 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("weekly_report", true)
         set(value) = sp.edit().putBoolean("weekly_report", value).apply()
 
+    /** Yalnızca gösterim sürümü: dil değişince her şey baştan başlasın. */
+    fun clearAll() {
+        sp.edit().clear().commit()
+    }
+
     fun getRaw(key: String): String? = sp.getString(key, null)
     fun putRaw(key: String, value: String) = sp.edit().putString(key, value).apply()
 

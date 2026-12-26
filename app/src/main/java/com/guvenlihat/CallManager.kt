@@ -337,6 +337,7 @@ object CallManager {
 
     /** "Yardım" düğmesi: güvenli kişileri sırayla arar (mesajlar MainActivity'den gider). */
     fun startHelp(ctx: Context) {
+        if (Demo.on) return
         app = ctx.applicationContext
         chainForHelp = true
         startChain()

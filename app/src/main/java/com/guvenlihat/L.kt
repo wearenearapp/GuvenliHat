@@ -79,6 +79,7 @@ object L {
     fun choose(ctx: Context, newCode: String) {
         Prefs(ctx).language = newCode
         load(ctx, newCode)
+        if (Demo.on) return
         CallNotification.createChannels(ctx)
         if (Prefs(ctx).announceCaller) CallerAnnouncer.reload(ctx)
     }

@@ -20,7 +20,7 @@ object CallerAnnouncer : TextToSpeech.OnInitListener {
         private set
 
     fun init(ctx: Context) {
-        if (tts == null) {
+        if (!Demo.on && tts == null) {
             turkishReady = null
             tts = TextToSpeech(ctx.applicationContext, this)
         }

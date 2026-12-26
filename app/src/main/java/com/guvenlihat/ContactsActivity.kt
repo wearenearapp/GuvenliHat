@@ -19,7 +19,7 @@ import android.widget.Toast
  * ContactsWatcher tarafından aileye bildirilir.
  * EXTRA_PICK ile açılırsa sadece kişi seçip geri döner (ayarlar için).
  */
-class ContactsActivity : Activity() {
+class ContactsActivity : BaseActivity() {
 
     companion object {
         const val EXTRA_PICK = "pick"
@@ -82,6 +82,7 @@ class ContactsActivity : Activity() {
     }
 
     private fun load(): List<Entry> {
+        if (Demo.on) return Demo.people.mapIndexed { i, p -> Entry(p.name, p.number, i.toLong(), null) }
         val out = mutableListOf<Entry>()
         val seen = HashSet<String>()
         try {
@@ -211,6 +212,10 @@ class ContactsActivity : Activity() {
             return
         }
         Ui.ask(this, tr("Kişiyi sil"), tr("{0} rehberden silinsin mi?\n\nBu işlem geri alınamaz.", e.title), yes = tr("Sil")) {
+            if (Demo.on) {
+                Demo.notice(this)
+                return@ask
+            }
             val ok = try {
                 contentResolver.delete(lookupUri(e), null, null) > 0
             } catch (ex: Exception) {

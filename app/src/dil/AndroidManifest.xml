@@ -1,16 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Dil denemesi: Play sürümüyle aynı izinler. -->
+<!-- Dil gösterimi: hiçbir izin istemez, telefon uygulaması olamaz, arka planda çalışmaz (bkz. Demo.kt). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.READ_CONTACTS" tools:node="remove" />
+    <uses-permission android:name="android.permission.WRITE_CONTACTS" tools:node="remove" />
+    <uses-permission android:name="android.permission.CALL_PHONE" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_CALL_LOG" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" tools:node="remove" />
+    <uses-permission android:name="android.permission.SEND_SMS" tools:node="remove" />
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" tools:node="remove" />
+    <uses-permission android:name="android.permission.VIBRATE" tools:node="remove" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" tools:node="remove" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" tools:node="remove" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" tools:node="remove" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove" />
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" tools:node="remove" />
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:node="remove" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" tools:node="remove" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" tools:node="remove" />
-    <!-- Play incelemesi (17 Ara 2026) tam ekran intent iznini reddetti. Gelen arama ekranını
-         GuardInCallService zaten doğrudan açıyor (sistemin bağladığı InCallService arka plandan
-         etkinlik başlatabilir); izin yalnızca yedekti. İzin yokken bildirim, Aç/Reddet düğmeli
-         yüksek öncelikli bildirim olarak görünür. -->
-    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" tools:node="remove" />
+
+    <application>
+        <!-- Arama isteklerini karşılamaz: "telefon uygulaması" listesinde görünmesin -->
+        <activity android:name=".DialpadActivity" android:exported="false" tools:node="replace" />
+        <service android:name=".GuardInCallService" tools:node="remove" />
+        <service android:name=".GuardScreeningService" tools:node="remove" />
+        <receiver android:name=".CallActionReceiver" tools:node="remove" />
+        <receiver android:name=".CareReceiver" tools:node="remove" />
+        <receiver android:name=".MissedCallReceiver" tools:node="remove" />
+    </application>
 </manifest>

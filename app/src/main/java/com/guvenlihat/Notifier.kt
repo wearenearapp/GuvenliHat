@@ -29,6 +29,7 @@ object Notifier {
         val app = ctx.applicationContext
         val prefs = Prefs(app)
         prefs.addEvent(text)
+        if (Demo.on) return
         // Eski uygulama, görevi WeAreNear'a devrettiyse susar (aileye aynı mesaj iki kez gitmesin)
         if (Migration.retired(app)) return
         if (throttleKey != null && !prefs.shouldNotify(throttleKey, throttleMs)) return
@@ -55,6 +56,7 @@ object Notifier {
 
     /** Bekleyerek gönderir; ana iş parçacığından çağırmayın. Hata varsa açıklamasını döner. */
     fun sendNow(ctx: Context, text: String): String? {
+        if (Demo.on) return null
         val prefs = Prefs(ctx)
         val time = SimpleDateFormat("HH:mm", L.locale).format(Date())
         val full = "${BuildConfig.APP_NAME} (${prefs.whoName}): $text [$time]"
@@ -137,6 +139,7 @@ object Notifier {
      * Ana iş parçacığından çağırmayın.
      */
     fun findTelegramChats(token: String): List<Pair<String, String>> {
+        if (Demo.on) return emptyList()
         val conn = URL("https://api.telegram.org/bot$token/getUpdates").openConnection() as HttpURLConnection
         conn.connectTimeout = 15_000
         conn.readTimeout = 15_000

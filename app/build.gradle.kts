@@ -83,13 +83,13 @@ android {
             buildConfigField("String", "APP_NAME", "\"WeAreNear\"")
             resValue("string", "app_name", "WeAreNear")
         }
-        // Dil denemesi: Play sürümünün yanına ayrı uygulama olarak kurulur, İngilizce açılır.
-        // Çevirileri okutmak içindir; mağazaya yüklenmez.
+        // Dil gösterimi: çevirileri okutmak için ayrı uygulama. İzinsizdir, hiçbir şey yapmaz (Demo.kt);
+        // mağazaya yüklenmez.
         create("dil") {
             dimension = "dagitim"
             applicationId = "app.wearenear.dil"
-            versionCode = 3
-            versionName = "0.12.0-dil3"
+            versionCode = 4
+            versionName = "0.12.0-dil4"
             buildConfigField("boolean", "CARE_FEATURES", "false")
             buildConfigField("boolean", "LANG_TEST", "true")
             buildConfigField("boolean", "LEGACY", "false")
