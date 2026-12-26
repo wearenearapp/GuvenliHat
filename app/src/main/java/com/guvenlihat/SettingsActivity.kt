@@ -396,7 +396,7 @@ class SettingsActivity : Activity() {
                 "autostart", "Koruma hep açık kalsın",
                 "Açılan listede $app'ın düğmesini açıp geri dönün. Liste harf sırasında, $app sonlara doğru. Şöyle görünmeli:",
                 "Otomatik başlatmayı aç", false, manual = true, example = listOf(app),
-                confirm = "✓ Düğme mavi oldu",
+                confirm = "✓ İzin verildi",
             ) {
                 toast("Listede aşağı inin, $app'ı açın")
                 Setup.openXiaomiAutostart(this)
@@ -406,7 +406,7 @@ class SettingsActivity : Activity() {
                 "Arama ve uyarılar kilit ekranında da gelsin diye bu iki satırda \"Kabul et\" ya da \"Her zaman izin ver\"i seçin, " +
                     "geri dönün. Önce \"Diğer izinler\" çıkarsa ona dokunun.",
                 "İzinleri aç", false, manual = true,
-                confirm = "✓ İkisi de yeşil",
+                confirm = "✓ İzin verildi",
                 example = listOf("Kilit ekranında görüntüle", "Arka planda çalışırken … pencere"),
             ) {
                 toast("İki satıra da izin verin, geri dönün")
