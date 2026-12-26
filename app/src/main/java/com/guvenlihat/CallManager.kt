@@ -99,6 +99,8 @@ object CallManager {
 
     fun hasCalls() = calls.isNotEmpty()
 
+    fun isTalking() = calls.any { stateOf(it) == Call.STATE_ACTIVE }
+
     fun info(call: Call): CallInfo? = infos[call]
 
     fun primaryCall(): Call? {
@@ -483,7 +485,7 @@ object CallManager {
             Notifier.send(
                 app,
                 if (chainForCheckIn) {
-                    "⚠ \"İyi misiniz?\" sorusu cevapsız kaldı, telefon sizi aradı ama kimseye ulaşılamadı. Lütfen HEMEN arayın!"
+                    CheckIn.onNobodyAnswered(app)
                 } else if (chainForHelp) {
                     "🆘 Yardım çağrısından sonra telefonla ulaşılamadı. Lütfen HEMEN arayın!"
                 } else {

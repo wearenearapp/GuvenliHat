@@ -1144,7 +1144,7 @@ class SettingsActivity : Activity() {
         call.isChecked = prefs.checkInAutoCall
         call.setOnCheckedChangeListener { _, checked -> if (checked) askAutoCallConsent() else { prefs.checkInAutoCall = false } }
         root.addView(call)
-        note("Aramadan önce ekranda 20 saniye \"İYİYİM\" düğmesi görünür. Açan olmazsa sıradaki güvenli kişi aranır. 112 kendiliğinden aranmaz.")
+        note("Aramadan önce ekranda 20 saniye \"İYİYİM\" düğmesi görünür. Meşgulse ya da açmazsa sıradaki güvenli kişi aranır. Kimse açmazsa 5 dakika sonra bir kez daha denenir. 112 kendiliğinden aranmaz.")
         if (prefs.checkInAutoCall && !Setup.isDefaultDialer(this)) {
             statusRow("Arama için varsayılan telefon uygulaması", false, "${BuildConfig.APP_NAME}'yi seç") {
                 Setup.requestDefaultDialer(this, RC_DIALER)

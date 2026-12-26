@@ -175,6 +175,11 @@ class Prefs(context: Context) {
         get() = sp.getLong("checkin_started_at", 0L)
         set(value) = sp.edit().putLong("checkin_started_at", value).apply()
 
+    /** Otomatik aramanın kaçıncı turu (1 ya da 2). */
+    var checkInRound: Int
+        get() = sp.getInt("checkin_round", 1)
+        set(value) = sp.edit().putInt("checkin_round", value).commit().let { }
+
     /** Sıradaki adımın zamanı: iki ayrı zamanlayıcı aynı adımı iki kez yürütmesin. */
     var checkInNextAt: Long
         get() = sp.getLong("checkin_next_at", 0L)

@@ -28,6 +28,7 @@ import java.util.Locale
  *  2. Cevap yoksa 5 dakika arayla toplam 3 kez sorulur (~12–13 dakika).
  *  3. Yine cevap yoksa önce güvenli kişilere konum ve pil bilgisiyle mesaj gider.
  *  4. İzin verildiyse 20 saniyelik "İYİYİM" ekranından sonra güvenli kişiler hoparlör açık sırayla aranır.
+ *  5. Kimse açmazsa 5 dakika sonra (yine "İYİYİM" ekranından sonra) bir tur daha aranır; üçüncü tur yok.
  * Arada telefon kullanılırsa kontrol kendiliğinden biter. 112 hiçbir zaman kendiliğinden aranmaz.
  */
 object CheckIn {
@@ -37,6 +38,7 @@ object CheckIn {
     const val GAP_MS = 5 * 60_000L
     private const val TEST_GAP_MS = 60_000L
     const val CALL_COUNTDOWN_MS = 20_000L
+    private const val RETRY_MS = 5 * 60_000L
     private const val HOUR = 60 * 60_000L
 
     /** 1..3 deneme; sonra: */
@@ -51,6 +53,7 @@ object CheckIn {
     const val ACTION_OK = "com.guvenlihat.CHECKIN_OK"
     const val ACTION_DAILY = "com.guvenlihat.CHECKIN_DAILY"
     const val ACTION_TEST = "com.guvenlihat.CHECKIN_TEST"
+    const val ACTION_RETRY = "com.guvenlihat.CHECKIN_RETRY"
     private const val CH_ASK = "checkin_v2"
     private const val CH_QUIET = "checkin_quiet_v1"
     private const val NOTIF_ID = 1004
@@ -142,6 +145,7 @@ object CheckIn {
         val call = canAutoCall(ctx, prefs)
         prefs.checkInNextAt = System.currentTimeMillis() + 30_000L // konum beklenirken ikinci kez çalışmasın
         prefs.checkInAlertedAt = System.currentTimeMillis()
+        prefs.checkInRound = 1
         prefs.checkInStage = if (call) STAGE_CALL else STAGE_ALERTED
         CheckInActivity.closeAll()
         if (prefs.checkInReason == REASON_INACTIVITY) prefs.inactivityAlerted = true
@@ -177,6 +181,29 @@ object CheckIn {
         cancelUi(ctx)
         showQuietNotice(ctx, "Yakınlarınıza haber verildi")
         CallManager.startCheckInCalls(ctx)
+    }
+
+    /** Güvenli kişilerin hiçbiri açmadı (meşgul, kapalı, cevapsız). Aileye gidecek metni döner, gerekirse ikinci turu kurar. */
+    fun onNobodyAnswered(ctx: Context): String {
+        val prefs = Prefs(ctx)
+        if (prefs.checkInStage == STAGE_ALERTED && prefs.checkInRound < 2) {
+            prefs.checkInRound = 2
+            setClock(ctx, System.currentTimeMillis() + RETRY_MS, broadcast(ctx, 47, ACTION_RETRY))
+            return "⚠ \"İyi misiniz?\" sorusu cevapsız kaldı, telefon sizi aradı ama kimseye ulaşılamadı. " +
+                "Lütfen HEMEN arayın! 5 dakika sonra sizi bir kez daha arayacak."
+        }
+        return "⚠ Telefon sizi ikinci kez aradı, yine kimseye ulaşılamadı. Lütfen HEMEN arayın!"
+    }
+
+    /** İkinci tur: arada biri iyi olduğunu göstermediyse yeniden "İYİYİM" ekranı, sonra arama. */
+    @Synchronized
+    private fun onRetry(ctx: Context) {
+        val prefs = Prefs(ctx)
+        if (prefs.checkInStage != STAGE_ALERTED || prefs.checkInRound != 2) return
+        checkUsedAfterAlert(ctx)
+        if (prefs.checkInStage != STAGE_ALERTED || CallManager.isTalking() || !canAutoCall(ctx, prefs)) return
+        prefs.checkInStage = STAGE_CALL
+        showCallCountdown(ctx)
     }
 
     /** Telefon kontrol sırasında kapanıp açıldıysa alarmlar silinmiştir: kaldığı yerden devam. */
@@ -406,6 +433,7 @@ object CheckIn {
     private fun cancelUi(ctx: Context) {
         stopInnerTimer()
         ctx.getSystemService(AlarmManager::class.java)?.cancel(broadcast(ctx, 42, ACTION_STEP))
+        ctx.getSystemService(AlarmManager::class.java)?.cancel(broadcast(ctx, 47, ACTION_RETRY))
         ctx.getSystemService(NotificationManager::class.java)?.cancel(NOTIF_ID)
         CheckInActivity.closeAll()
     }
@@ -440,6 +468,7 @@ object CheckIn {
         when (action) {
             ACTION_OK -> confirmOk(app)
             ACTION_DAILY -> onDaily(app)
+            ACTION_RETRY -> onRetry(app)
             ACTION_TEST -> start(app, REASON_TEST, "🧪 DENEME: \"İyi misiniz?\" sorusuna cevap verilmedi.", fast = true)
             ACTION_STEP -> {
                 onStep(app, done)
