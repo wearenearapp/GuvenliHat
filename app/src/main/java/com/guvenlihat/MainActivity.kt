@@ -469,7 +469,7 @@ class MainActivity : Activity() {
         // Rehber ve arama kayıtlarının kullanıldığı burada yazmalı (Google Play belirgin açıklama şartı); silinmemeli.
         // Önce fayda, sonra sakin bir dille izinler (kullanıcı kararı, 26 Ara): ilk ekran korkutmasın.
         val text = "• Rehberde kayıtlı olmayan numaralar sizi arayamaz, telefon hiç çalmaz.\n\n" +
-            "• Böyle bir numarayla görüşme uzarsa kapanır, seçtiğiniz yakınınız aranır.\n\n" +
+            "• Rehberde kayıtlı olmayan bir numarayı siz ararsanız ve görüşme uzarsa kapanır, seçtiğiniz yakınınız aranır.\n\n" +
             "• Yakınınıza SMS ya da Telegram ile haber gider: rehberde kayıtlı olmayan numaralarla aramalar, " +
             "rehbere yeni eklenen kişiler ve Yardım çağrıları.\n\n" +
             "Bunun için rehber ve arama kayıtları kullanılır. Bilgileriniz sizinle aileniz arasında kalır."
