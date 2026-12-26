@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Samsung kurulum rehberi · WeAreNear</title>
-<meta name="description" content="WeAreNear'ı Samsung Galaxy telefonlara adım adım kurma rehberi.">
+<meta name="description" content="WeAreNear'ı Samsung telefonlara kurma rehberi: sesli video ve 6 adım, 5 dakikada.">
 <link rel="icon" href="/favicon.png">
 <style>
   :root { --green:#2F7D57; --text:#2A2A2A; --muted:#5F6368; --bg:#F6F4EF; --card:#fff; --border:#D9D5CC; --tint:#DCEFE4; }
@@ -24,10 +24,11 @@
   footer { margin:0 0 30px; color:var(--muted); font-size:15px; }
   @media (max-width:640px) { main { padding:20px; } }
   ol.steps { list-style:none; padding:0; margin:0; counter-reset:s; }
-  ol.steps li { margin:0 0 34px; }
+  ol.steps li { margin:0 0 24px; }
   ol.steps h2 { margin:0 0 4px; }
   ol.steps h2 small { color:var(--green); font-size:15px; font-weight:700; display:block; letter-spacing:.04em; }
   ol.steps img { width:100%; max-width:540px; height:auto; display:block; border-radius:14px; border:1px solid var(--border); margin-top:10px; }
+  .kv { display:block; width:100%; max-width:340px; height:auto; aspect-ratio:9/16; margin:20px auto 30px; border-radius:18px; background:#0b2a1f; }
   .note { background:#FFF4E5; border-radius:12px; padding:14px 18px; }
 </style>
 <script data-goatcounter="https://wearenear.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -42,78 +43,49 @@
 
 <div class="wrap">
 <main>
-  <h1>Samsung Galaxy'de kurulum</h1>
-  <p>11 adım, yaklaşık 10 dakika. Sevdiğinizin telefonuna kurarken bu sayfayı açık tutun. Uygulama, eksik kalan her adımı <strong>⚙ Aile → 1. Kurulum</strong> bölümünde kırmızıyla gösterir.</p>
-  <p class="note">Samsung telefonlar az açılan uygulamaları uyku moduna alabilir. 7. ve 8. adımlar bu yüzden önemli; atlamayın.</p>
+  <h1>Samsung telefonda kurulum</h1>
+  <p>6 adım, 5 dakikada kurulur. Sevdiğinizin telefonuna kurarken bu sayfayı açık tutun. Telefon Xiaomi, Redmi ya da POCO ise <a href="/kurulum/xiaomi/">öbür rehbere</a> bakın.</p>
+  <video class="kv" controls playsinline preload="none" poster="/media/kurulum/kurulum-samsung-kapak.jpg" width="1080" height="1920" aria-label="Samsung telefonda sesli ve yazılı kurulum videosu">
+    <source src="/media/kurulum/kurulum-samsung.mp4" type="video/mp4">
+  </video>
   <ol class="steps">
   <li>
-    <h2><small>ADIM 1/11</small>Play'den yükleyin</h2>
-    <p>Google Play'de "WeAreNear" arayıp <strong>Yükle</strong>'ye basın, sonra <strong>Aç</strong>'a basın.</p>
-    <img src="/media/kurulum/samsung-01-yukle.jpg" alt="Adım 1: Play'den yükleyin" loading="lazy" width="720" height="900">
+    <h2><small>ÖNCE</small>Google Play'den yükleyin</h2>
+    <p>Korunacak telefonda <a href="https://play.google.com/store/apps/details?id=app.wearenear&amp;referrer=utm_source%3Dwearenear.app%26utm_medium%3Dsite%26utm_campaign%3Dkurulum-samsung">Google Play'de WeAreNear</a>'ı açın, <strong>Yükle</strong>'ye, sonra <strong>Aç</strong>'a dokunun.</p>
   </li>
   <li>
-    <h2><small>ADIM 2/11</small>Ne yaptığını okuyun</h2>
-    <p>Uygulama ilk açılışta neyi neden istediğini anlatır. Okuyup <strong>"Anladım, kabul ediyorum"</strong>a basın.</p>
-    <img src="/media/kurulum/samsung-02-kabul.jpg" alt="Adım 2: Ne yaptığını okuyun" loading="lazy" width="720" height="900">
+    <h2><small>ADIM 1/6</small>Ne yaptığını okuyun, izinleri verin</h2>
+    <p><strong>Bu telefonu</strong> düğmesine dokunun, okuyup <strong>Kabul ediyorum</strong>'a dokunun. Uygulama neyi neden istediğini anlatır. Mikrofon, kamera ve galeri kullanılmaz.</p>
   </li>
   <li>
-    <h2><small>ADIM 3/11</small>Aile PIN'i belirleyin</h2>
-    <p>Ayarları yalnızca siz değiştirebilin. PIN'i sevdiğinize söylemeyin; dolandırıcı onu telefonda yönlendirse bile ayarlara giremez.</p>
-    <img src="/media/kurulum/samsung-03-pin.jpg" alt="Adım 3: Aile PIN'i belirleyin" loading="lazy" width="720" height="900">
+    <h2><small>ADIM 2/6</small>İki pencerede de WeAreNear'ı seçin</h2>
+    <p><strong>Başlat</strong>'a dokunun. Çıkan iki pencerede de WeAreNear'ı seçip <strong>Varsayılan olarak ayarla</strong>'ya dokunun. Ardından izin soruları gelirse <strong>İzin ver</strong> deyin.</p>
   </li>
   <li>
-    <h2><small>ADIM 4/11</small>Üç soruya da "İzin ver"</h2>
-    <p>"İzinleri ver"e basınca kişiler, telefon ve arama kayıtları için üç soru gelir. Üçüne de <strong>"İzin ver"</strong> deyin.</p>
-    <img src="/media/kurulum/samsung-04-izinler.jpg" alt="Adım 4: Üç soruya da "İzin ver"" loading="lazy" width="720" height="900">
+    <h2><small>ADIM 3/6</small>Haber gidecek kişiyi ekleyin</h2>
+    <p>Telefonu kimin kullandığını yazın (ör. Annem). Sonra haber gidecek kişiyi rehberden seçin ya da numarasını yazın. Telefonu yakınınız için kuruyorsanız kendinizi seçin.</p>
   </li>
   <li>
-    <h2><small>ADIM 5/11</small>Dördü de açık olsun</h2>
-    <p>SMS izni, aile bildirimi için SMS seçince sorulur. <strong>Ayarlar → Uygulamalar → WeAreNear → İzinler</strong>'de Arama kayıtları, Kişiler, SMS ve Telefon açık olmalı.</p>
-    <img src="/media/kurulum/samsung-05-izinkontrol.jpg" alt="Adım 5: Dördü de açık olsun" loading="lazy" width="720" height="900">
+    <h2><small>ADIM 4/6</small>Aileye haber açık</h2>
+    <p>SMS izni sorulursa <strong>İzin ver</strong> deyin. İsterseniz <strong>Deneme SMS'i gönder</strong>'e dokunup mesajın geldiğini görün. Mesajlar o telefonun SMS paketinden gider.</p>
   </li>
   <li>
-    <h2><small>ADIM 6/11</small>Arama uygulaması: WeAreNear</h2>
-    <p>"Bu uygulamayı varsayılan yap"a basıp WeAreNear'ı seçin. Kontrol: Uygulama bilgileri'nde <strong>"Arama uygulaması: WeAreNear"</strong> yazmalı.</p>
-    <img src="/media/kurulum/samsung-06-varsayilan.jpg" alt="Adım 6: Arama uygulaması: WeAreNear" loading="lazy" width="720" height="900">
+    <h2><small>ADIM 5/6</small>PIN belirleyin</h2>
+    <p>Ayarlar yanlışlıkla değişmesin diye en az 4 rakamlı bir PIN belirleyin. Yalnızca siz bilin.</p>
   </li>
   <li>
-    <h2><small>ADIM 7/11</small>Pil: optimize edilmesin</h2>
-    <p>"Pil kullanımını optimize et" listesinde WeAreNear <strong>kapalı</strong> olsun ("Optimize edilmedi"). Yeni modellerde: <strong>Uygulamalar → WeAreNear → Pil → "Kısıtlanmamış"</strong>.</p>
-    <img src="/media/kurulum/samsung-07-pil.jpg" alt="Adım 7: Pil: optimize edilmesin" loading="lazy" width="720" height="900">
+    <h2><small>ADIM 6/6</small>Telefon simgesinin yerine WeAreNear'ı koyun</h2>
+    <p>Ana ekranda eski Telefon simgesini kenara alın, yerine WeAreNear'ı koyun. Eski uygulama "varsayılan yapılsın mı?" derse <strong>Hayır</strong> deyin.</p>
   </li>
   <li>
-    <h2><small>ADIM 8/11</small>Uyku moduna alınmasın</h2>
-    <p><strong>Ayarlar → Pil → Arka plan kullanım sınırları → "Asla uyku moduna alınmayan uygulamalar" → + → WeAreNear → Ekle.</strong> Bazı modellerde yol "Pil ve cihaz bakımı → Pil", eski modellerde "Cihaz bakımı → Pil → Uygulama güç yönetimi"; listenin adı modele göre biraz farklı olabilir. WeAreNear "Uyku modundaki" ya da "Derin uyku modundaki" listede olmamalı.</p>
-    <img src="/media/kurulum/samsung-08-uyku.jpg" alt="Adım 8: Uyku moduna alınmasın" loading="lazy" width="720" height="900">
-  </li>
-  <li>
-    <h2><small>ADIM 9/11</small>Bildirimler açık</h2>
-    <p>Bildirimler açık kalsın. "Gelen aramalar" ekranda açılır pencere olsun; uyarılar telefon kilitliyken de görünür.</p>
-    <img src="/media/kurulum/samsung-09-bildirim.jpg" alt="Adım 9: Bildirimler açık" loading="lazy" width="720" height="900">
-  </li>
-  <li>
-    <h2><small>ADIM 10/11</small>Kişileri ekleyin</h2>
-    <p>Bildirimlerde görünecek adı yazın (ör. Annem). Sonra uzun görüşmelerde aranacak güvenli kişileri rehberden ekleyin.</p>
-    <img src="/media/kurulum/samsung-10-kisiler.jpg" alt="Adım 10: Kişileri ekleyin" loading="lazy" width="720" height="900">
-  </li>
-  <li>
-    <h2><small>ADIM 11/11</small>Deneme mesajı</h2>
-    <p>Aile bildirimi için SMS'i seçip <strong>"Deneme mesajı gönder"</strong>e basın. Size mesaj geldiyse bildirimler çalışıyor.</p>
-    <img src="/media/kurulum/samsung-11-deneme.jpg" alt="Adım 11: Deneme mesajı" loading="lazy" width="720" height="900">
-  </li>
-  <li>
-    <h2><small>SON ADIM</small>Telefon simgesinin yerine WeAreNear</h2>
-    <p>Parmak alışkanlıkla hep aynı yere gider. Ana ekranın alt sırasındaki eski <strong>Telefon</strong> simgesine basılı tutup bir klasöre taşıyın (<strong>silmeyin</strong>), <strong>WeAreNear</strong>'ı onun yerine bırakın. Eski Telefon uygulaması açılırsa "varsayılan yapılsın mı?" diye sorabilir; ona <strong>"Hayır"</strong> denmeli, yoksa koruma kapanır.</p>
-    <img src="/media/kurulum/son-adim-simge.jpg" alt="Son adım: Telefon simgesinin yerine WeAreNear" loading="lazy" width="720" height="900">
-  </li>
-  <li>
-    <h2>Bitti: Koruma Açık</h2>
-    <p>Ana ekranda <strong>"Koruma Açık"</strong> yazıyorsa hazır.</p>
-    <img src="/media/kurulum/samsung-12-bitti.jpg" alt="Bitti: Koruma Açık" loading="lazy" width="720" height="900">
+    <h2>Bitti: Koruma açık</h2>
+    <p>Ekranda <strong>✓ Koruma açık</strong> yazıyorsa hazır. Rehberde kayıtlı olmayan numaralar artık sevdiğinizi arayamaz; aramaya çalışan olursa size haber gelir.</p>
   </li>
   </ol>
+  <h2>Koruma bir süre sonra durursa</h2>
+  <p>Samsung, az açılan uygulamaları uyku moduna alabilir. <strong>Ayarlar → Pil → Arka plan kullanım sınırları → Asla uyku moduna alınmayan uygulamalar</strong> bölümüne WeAreNear'ı ekleyin. Bazı modellerde yol "Pil ve cihaz bakımı → Pil"dir.</p>
   <p class="contact">Takıldığınız yer olursa yazın: <a href="mailto:destek@wearenear.app">destek@wearenear.app</a><br>
-  <span style="font-size:16px">En kolayı: uygulamada <strong>Aile ayarları → Destek → Sorun bildir</strong>.</span></p>
+  <span style="font-size:16px">En kolayı: uygulamada <strong>⚙ Aile → Destek → Sorun bildir</strong>.</span></p>
 </main>
 </div>
 

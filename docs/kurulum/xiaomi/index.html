@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Xiaomi kurulum rehberi · WeAreNear</title>
-<meta name="description" content="WeAreNear'ı Xiaomi, Redmi ve POCO telefonlara adım adım kurma rehberi.">
+<meta name="description" content="WeAreNear'ı Xiaomi, Redmi, POCO telefonlara kurma rehberi: sesli video ve 8 adım, 5 dakikada.">
 <link rel="icon" href="/favicon.png">
 <style>
   :root { --green:#2F7D57; --text:#2A2A2A; --muted:#5F6368; --bg:#F6F4EF; --card:#fff; --border:#D9D5CC; --tint:#DCEFE4; }
@@ -24,10 +24,11 @@
   footer { margin:0 0 30px; color:var(--muted); font-size:15px; }
   @media (max-width:640px) { main { padding:20px; } }
   ol.steps { list-style:none; padding:0; margin:0; counter-reset:s; }
-  ol.steps li { margin:0 0 34px; }
+  ol.steps li { margin:0 0 24px; }
   ol.steps h2 { margin:0 0 4px; }
   ol.steps h2 small { color:var(--green); font-size:15px; font-weight:700; display:block; letter-spacing:.04em; }
   ol.steps img { width:100%; max-width:540px; height:auto; display:block; border-radius:14px; border:1px solid var(--border); margin-top:10px; }
+  .kv { display:block; width:100%; max-width:340px; height:auto; aspect-ratio:9/16; margin:20px auto 30px; border-radius:18px; background:#0b2a1f; }
   .note { background:#FFF4E5; border-radius:12px; padding:14px 18px; }
 </style>
 <script data-goatcounter="https://wearenear.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -42,78 +43,57 @@
 
 <div class="wrap">
 <main>
-  <h1>Xiaomi, Redmi, POCO'da kurulum</h1>
-  <p>11 adım, yaklaşık 10 dakika. Sevdiğinizin telefonuna kurarken bu sayfayı açık tutun. Uygulama, eksik kalan her adımı <strong>⚙ Aile → 1. Kurulum</strong> bölümünde kırmızıyla gösterir.</p>
-  <p class="note">Xiaomi telefonlar arka planda çalışan uygulamaları kendiliğinden kapatabilir. 5., 8. ve 9. adımlar bu yüzden önemli; atlamayın.</p>
+  <h1>Xiaomi, Redmi, POCO telefonda kurulum</h1>
+  <p>8 adım, 5 dakikada kurulur. Sevdiğinizin telefonuna kurarken bu sayfayı açık tutun. Telefon Samsung ise <a href="/kurulum/samsung/">öbür rehbere</a> bakın.</p>
+  <video class="kv" controls playsinline preload="none" poster="/media/kurulum/kurulum-xiaomi-kapak.jpg" width="1080" height="1920" aria-label="Xiaomi, Redmi, POCO telefonda sesli ve yazılı kurulum videosu">
+    <source src="/media/kurulum/kurulum-xiaomi.mp4" type="video/mp4">
+  </video>
   <ol class="steps">
   <li>
-    <h2><small>ADIM 1/11</small>Play'den yükleyin</h2>
-    <p>Google Play'de "WeAreNear" arayıp <strong>Yükle</strong>'ye basın. Xiaomi güvenlik taraması çıkarsa bitmesini bekleyin, sonra <strong>Aç</strong>'a basın.</p>
-    <img src="/media/kurulum/xiaomi-01-yukle.jpg" alt="Adım 1: Play'den yükleyin" loading="lazy" width="720" height="900">
+    <h2><small>ÖNCE</small>Google Play'den yükleyin</h2>
+    <p>Korunacak telefonda <a href="https://play.google.com/store/apps/details?id=app.wearenear&amp;referrer=utm_source%3Dwearenear.app%26utm_medium%3Dsite%26utm_campaign%3Dkurulum-xiaomi">Google Play'de WeAreNear</a>'ı açın, <strong>Yükle</strong>'ye, sonra <strong>Aç</strong>'a dokunun. Xiaomi güvenlik taraması çıkarsa bitmesini bekleyin.</p>
   </li>
   <li>
-    <h2><small>ADIM 2/11</small>Ne yaptığını okuyun</h2>
-    <p>Uygulama ilk açılışta neyi neden istediğini anlatır. Okuyup <strong>"Anladım, kabul ediyorum"</strong>a basın.</p>
-    <img src="/media/kurulum/xiaomi-02-kabul.jpg" alt="Adım 2: Ne yaptığını okuyun" loading="lazy" width="720" height="900">
+    <h2><small>ADIM 1/8</small>Ne yaptığını okuyun, izinleri verin</h2>
+    <p><strong>Bu telefonu</strong> düğmesine dokunun, okuyup <strong>Kabul ediyorum</strong>'a dokunun. Uygulama neyi neden istediğini anlatır. Mikrofon, kamera ve galeri kullanılmaz.</p>
   </li>
   <li>
-    <h2><small>ADIM 3/11</small>Aile PIN'i belirleyin</h2>
-    <p>Ayarları yalnızca siz değiştirebilin. PIN'i sevdiğinize söylemeyin; dolandırıcı onu telefonda yönlendirse bile ayarlara giremez.</p>
-    <img src="/media/kurulum/xiaomi-03-pin.jpg" alt="Adım 3: Aile PIN'i belirleyin" loading="lazy" width="720" height="900">
+    <h2><small>ADIM 2/8</small>İki pencerede de WeAreNear'ı seçin</h2>
+    <p><strong>Başlat</strong>'a dokunun. Çıkan iki pencerede de WeAreNear'ı seçip <strong>Varsayılan olarak ayarla</strong>'ya dokunun. Ardından izin soruları gelirse <strong>İzin ver</strong> deyin.</p>
   </li>
   <li>
-    <h2><small>ADIM 4/11</small>Uygulama yolu gösterir</h2>
-    <p>Kırmızı satırlar henüz yapılmamış adımlardır. Altlarındaki düğmelere sırayla basın; her biri doğru ayar sayfasını açar. Bittiğinde hepsi yeşil olur.</p>
-    <img src="/media/kurulum/xiaomi-04-liste.jpg" alt="Adım 4: Uygulama yolu gösterir" loading="lazy" width="720" height="900">
+    <h2><small>ADIM 3/8</small>Haber gidecek kişiyi ekleyin</h2>
+    <p>Telefonu kimin kullandığını yazın (ör. Annem). Sonra haber gidecek kişiyi rehberden seçin ya da numarasını yazın. Telefonu yakınınız için kuruyorsanız kendinizi seçin.</p>
   </li>
   <li>
-    <h2><small>ADIM 5/11</small>En önemli Xiaomi ayarı</h2>
-    <p>Uygulama bilgisi'nde <strong>"Kullanılmıyorsa uygulama etkinliğini duraklat" KAPALI</strong>, <strong>"Kısıtlanan ayarlara izin ver" AÇIK</strong> olsun. Kapatmazsanız telefon bir süre sonra izinleri geri alır.</p>
-    <img src="/media/kurulum/xiaomi-05-duraklat.jpg" alt="Adım 5: En önemli Xiaomi ayarı" loading="lazy" width="720" height="900">
+    <h2><small>ADIM 4/8</small>Aileye haber açık</h2>
+    <p>SMS izni sorulursa <strong>İzin ver</strong> deyin. İsterseniz <strong>Deneme SMS'i gönder</strong>'e dokunup mesajın geldiğini görün. Mesajlar o telefonun SMS paketinden gider.</p>
   </li>
   <li>
-    <h2><small>ADIM 6/11</small>İzinleri verin</h2>
-    <p>Arama kayıtları, SMS, Kişiler ve Telefon için ayrı ayrı <strong>"İzin ver"</strong> seçin. Mikrofon, kamera, fotoğraf istenmez.</p>
-    <img src="/media/kurulum/xiaomi-06-izinler.jpg" alt="Adım 6: İzinleri verin" loading="lazy" width="720" height="900">
+    <h2><small>ADIM 5/8</small>Otomatik başlatmayı açın</h2>
+    <p><strong>Otomatik başlatmayı aç</strong>'a dokunun. Listede WeAreNear'ı bulup düğmesini açın, geri dönüp <strong>✓ İzin verildi</strong>'ye dokunun.</p>
   </li>
   <li>
-    <h2><small>ADIM 7/11</small>İki soruda da WeAreNear</h2>
-    <p>Önce varsayılan telefon uygulaması, sonra arayan kimliği ve spam uygulaması sorulur. İkisinde de WeAreNear'ı seçip onaylayın.</p>
-    <img src="/media/kurulum/xiaomi-07-varsayilan.jpg" alt="Adım 7: İki soruda da WeAreNear" loading="lazy" width="720" height="900">
+    <h2><small>ADIM 6/8</small>Kilit ekranı izinlerini verin</h2>
+    <p><strong>İzinleri aç</strong>'a dokunun. "Kilit ekranında görüntüle" ve "Arka planda çalışırken açılır pencereleri görüntüle" satırlarında <strong>Kabul et</strong> ya da <strong>Her zaman izin ver</strong>'i seçin. Geri dönüp <strong>✓ İzin verildi</strong>'ye dokunun.</p>
   </li>
   <li>
-    <h2><small>ADIM 8/11</small>Otomatik başlatma</h2>
-    <p>"Arka planda otomatik başlatma" listesinde WeAreNear'ı açın. Telefon yeniden başlasa da koruma kendiliğinden açılır.</p>
-    <img src="/media/kurulum/xiaomi-08-otobaslat.jpg" alt="Adım 8: Otomatik başlatma" loading="lazy" width="720" height="900">
+    <h2><small>ADIM 7/8</small>PIN belirleyin</h2>
+    <p>Ayarlar yanlışlıkla değişmesin diye en az 4 rakamlı bir PIN belirleyin. Yalnızca siz bilin.</p>
   </li>
   <li>
-    <h2><small>ADIM 9/11</small>Kilit ekranı izinleri</h2>
-    <p>"Diğer izinler"de üç satırın üçüne de <strong>"Her zaman izin ver"</strong> deyin. Uyarı ve Yardım ekranı telefon kilitliyken de açılır.</p>
-    <img src="/media/kurulum/xiaomi-09-kilit.jpg" alt="Adım 9: Kilit ekranı izinleri" loading="lazy" width="720" height="900">
+    <h2><small>ADIM 8/8</small>Telefon simgesinin yerine WeAreNear'ı koyun</h2>
+    <p>Ana ekranda eski Telefon simgesini kenara alın, yerine WeAreNear'ı koyun. Eski uygulama "varsayılan yapılsın mı?" derse <strong>Hayır</strong> deyin.</p>
   </li>
   <li>
-    <h2><small>ADIM 10/11</small>Kişileri ekleyin</h2>
-    <p>Bildirimlerde görünecek adı yazın (ör. Annem). Sonra uzun görüşmelerde aranacak güvenli kişileri rehberden ekleyin.</p>
-    <img src="/media/kurulum/xiaomi-10-kisiler.jpg" alt="Adım 10: Kişileri ekleyin" loading="lazy" width="720" height="900">
-  </li>
-  <li>
-    <h2><small>ADIM 11/11</small>Deneme mesajı</h2>
-    <p>Aile bildirimi için SMS'i seçip <strong>"Deneme mesajı gönder"</strong>e basın. Size mesaj geldiyse bildirimler çalışıyor.</p>
-    <img src="/media/kurulum/xiaomi-11-deneme.jpg" alt="Adım 11: Deneme mesajı" loading="lazy" width="720" height="900">
-  </li>
-  <li>
-    <h2><small>SON ADIM</small>Telefon simgesinin yerine WeAreNear</h2>
-    <p>Parmak alışkanlıkla hep aynı yere gider. Ana ekranın alt sırasındaki eski <strong>Telefon</strong> simgesine basılı tutup bir klasöre taşıyın (<strong>silmeyin</strong>), <strong>WeAreNear</strong>'ı onun yerine bırakın. Eski Telefon uygulaması açılırsa "varsayılan yapılsın mı?" diye sorabilir; ona <strong>"Hayır"</strong> denmeli, yoksa koruma kapanır.</p>
-    <img src="/media/kurulum/son-adim-simge.jpg" alt="Son adım: Telefon simgesinin yerine WeAreNear" loading="lazy" width="720" height="900">
-  </li>
-  <li>
-    <h2>Bitti: Koruma Açık</h2>
-    <p>Ana ekranda <strong>"Koruma Açık"</strong> yazıyorsa hazır.</p>
-    <img src="/media/kurulum/xiaomi-12-bitti.jpg" alt="Bitti: Koruma Açık" loading="lazy" width="720" height="900">
+    <h2>Bitti: Koruma açık</h2>
+    <p>Ekranda <strong>✓ Koruma açık</strong> yazıyorsa hazır. Rehberde kayıtlı olmayan numaralar artık sevdiğinizi arayamaz; aramaya çalışan olursa size haber gelir.</p>
   </li>
   </ol>
+  <h2>Koruma bir süre sonra durursa</h2>
+  <p>WeAreNear simgesine basılı tutup <strong>Uygulama bilgisi</strong>'ni açın. <strong>Kullanılmıyorsa uygulama etkinliğini duraklat</strong> düğmesi kapalı olsun.</p>
   <p class="contact">Takıldığınız yer olursa yazın: <a href="mailto:destek@wearenear.app">destek@wearenear.app</a><br>
-  <span style="font-size:16px">En kolayı: uygulamada <strong>Aile ayarları → Destek → Sorun bildir</strong>.</span></p>
+  <span style="font-size:16px">En kolayı: uygulamada <strong>⚙ Aile → Destek → Sorun bildir</strong>.</span></p>
 </main>
 </div>
 
