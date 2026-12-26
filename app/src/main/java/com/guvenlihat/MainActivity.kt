@@ -369,16 +369,16 @@ class MainActivity : Activity() {
         if (consentShowing) return
         consentShowing = true
         val box = Ui.column(this, 20)
-        box.addView(Ui.label(this, "Bu telefon kimin?", 25f, bold = true))
-        box.addView(Ui.label(this, "${BuildConfig.APP_NAME}, korumak istediğiniz kişinin telefonuna kurulur.", 19f))
+        box.addView(Ui.label(this, "Hangi telefonu koruyalım?", 25f, bold = true))
+        box.addView(Ui.label(this, "${BuildConfig.APP_NAME}, korunacak telefona kurulur.", 19f))
         val dialog = android.app.AlertDialog.Builder(this).setView(Ui.scroll(this, box)).setCancelable(false).create()
-        box.addView(Ui.button(this, "Korunacak kişinin", Ui.GREEN, 21f) {
+        box.addView(Ui.button(this, "Bu telefonu", Ui.GREEN, 21f) {
             dialog.dismiss()
             consentShowing = false
             Prefs(this).ownerConfirmed = true
             showConsent()
         })
-        box.addView(Ui.button(this, "Benim, yakınıma kuracağım", Ui.GRAY, 19f) {
+        box.addView(Ui.button(this, "Yakınımın telefonunu", Ui.GRAY, 19f) {
             dialog.dismiss()
             consentShowing = false
             relativeChosen = true
@@ -393,7 +393,7 @@ class MainActivity : Activity() {
         android.app.AlertDialog.Builder(this)
             .setTitle("Yakınınızın telefonuna kurun")
             .setMessage(
-                "Kurulum yaklaşık 10 dakika sürer ve yakınınızın telefonunda yapılır.\n\n" +
+                "Kurulum yaklaşık 5 dakika sürer ve yakınınızın telefonunda yapılır.\n\n" +
                     "• Linki ona gönderin, ziyaretinizde birlikte kurun.\n" +
                     "• Ya da ziyaret gününüz için takvime hatırlatma ekleyin.\n\n" +
                     "Kurulum rehberleri: wearenear.app",
@@ -448,7 +448,7 @@ class MainActivity : Activity() {
             .putExtra(android.provider.CalendarContract.Events.TITLE, "Yakınımın telefonuna WeAreNear'ı kur")
             .putExtra(
                 android.provider.CalendarContract.Events.DESCRIPTION,
-                "Yaklaşık 10 dakika. Google Play'de WeAreNear. Kurulum rehberleri: https://wearenear.app",
+                "Yaklaşık 5 dakika. Google Play'de WeAreNear. Kurulum rehberleri: https://wearenear.app",
             )
             .putExtra(android.provider.CalendarContract.EXTRA_EVENT_BEGIN_TIME, start)
             .putExtra(android.provider.CalendarContract.EXTRA_EVENT_END_TIME, start + 30 * 60_000L)
@@ -467,12 +467,14 @@ class MainActivity : Activity() {
         if (consentShowing) return
         consentShowing = true
         // Rehber ve arama kayıtlarının kullanıldığı burada yazmalı (Google Play belirgin açıklama şartı); silinmemeli.
-        val text = "• Rehberinize ve arama kayıtlarınıza bakarak, rehberde kayıtlı olmayan numaraların aramalarını engeller. " +
-            "Bu numaralarla uzun görüşmeleri keser, güvenli kişinizi arar ve ona mesajla haber verir.\n\n" +
-            "• Engellenen aramaları, kesilen görüşmeleri, rehber değişikliklerini ve Yardım çağrılarını, arayan numarayla " +
-            "birlikte, seçtiğiniz yakınlarınıza SMS veya Telegram ile bildirir."
+        // Önce fayda, sonra sakin bir dille izinler (kullanıcı kararı, 26 Ara): ilk ekran korkutmasın.
+        val text = "• Rehberde kayıtlı olmayan numaralar sizi arayamaz, telefon hiç çalmaz.\n\n" +
+            "• Böyle bir numarayla görüşme uzarsa kapanır, seçtiğiniz yakınınız aranır.\n\n" +
+            "• Yakınınıza SMS ya da Telegram ile haber gider: rehberde kayıtlı olmayan numaralarla aramalar, " +
+            "rehbere yeni eklenen kişiler ve Yardım çağrıları.\n\n" +
+            "Bunun için rehber ve arama kayıtları kullanılır. Bilgileriniz sizinle aileniz arasında kalır."
         val box = Ui.column(this, 16)
-        box.addView(Ui.label(this, "${BuildConfig.APP_NAME} sizi telefon dolandırıcılığından korur", 20f, Ui.GREEN_DARK, bold = true))
+        box.addView(Ui.label(this, "Sizi yalnızca rehberinizdekiler arayabilir", 22f, Ui.GREEN_DARK, bold = true))
         val body = Ui.label(this, text, 17f)
         body.setLineSpacing(0f, 1.1f)
         // Yazı uzun kalırsa yazı kayar; düğmeler her telefonda ekranda kalır
@@ -492,15 +494,15 @@ class MainActivity : Activity() {
                 startActivity(Intent(this, SettingsActivity::class.java))
             }
         })
-        val no = Ui.label(this, "Kabul etmiyorum", 17f, Ui.SECONDARY)
+        val no = Ui.label(this, "Şimdi değil", 17f, Ui.SECONDARY)
         no.gravity = Gravity.CENTER
         no.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 12))
         no.setOnClickListener {
             dialog.dismiss()
             consentShowing = false
             Ui.info(
-                this, "Koruma çalışmayacak",
-                "Kabul etmeden ${BuildConfig.APP_NAME} sizi koruyamaz. Uygulamayı bir sonraki açışınızda bu ekran tekrar gelecek.",
+                this, "Dilediğiniz zaman başlayabilirsiniz",
+                "Koruma, siz kabul edince başlar. Uygulamayı yeniden açtığınızda buradan devam edersiniz.",
             )
         }
         box.addView(no)

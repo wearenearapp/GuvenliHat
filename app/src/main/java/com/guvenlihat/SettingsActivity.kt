@@ -34,7 +34,7 @@ class SettingsActivity : Activity() {
         private const val STEP_SKIPPED = "skipped"
 
         /** SMS okuma izni (READ_SMS) istenmediği sürece doğru; eklenirse değişmeli. */
-        private const val SMS_ONLY_SENDS = "Uygulama yalnızca mesaj gönderir, gelen mesajlarınızı okuyamaz."
+        private const val SMS_ONLY_SENDS = "Bu izin yalnızca mesaj göndermek içindir."
     }
 
     private lateinit var prefs: Prefs
@@ -176,7 +176,7 @@ class SettingsActivity : Activity() {
     /** Kurulumu yapan kişi, uygulamayı aile grubuna tek dokunuşla önerebilsin (veri toplanmaz, Android paylaş menüsü). */
     private fun shareInvite() {
         val text = "Ailemizin büyüğünün telefonuna WeAreNear'ı kurdum. Rehberde kayıtlı olmayan numaralar artık onu arayamıyor, " +
-            "şüpheli bir arama olursa bize anında haber geliyor. Ücretsiz ve reklamsız, kurulumu yaklaşık 10 dakika. " +
+            "şüpheli bir arama olursa bize anında haber geliyor. Ücretsiz ve reklamsız, kurulumu yaklaşık 5 dakika. " +
             "Siz de kendi büyüklerinize kurun: " + SHARE_URL
         val send = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
@@ -327,7 +327,7 @@ class SettingsActivity : Activity() {
         val missing = missingBasics()
         // İlk sistem penceresinden önce: Android orada kamera ve mikrofonu da sayabiliyor, neden istendiği önceden bilinsin
         steps += Step(
-            "why", "Sizi korumak için birkaç izin gerekiyor", "", "Devam et",
+            "why", "Koruma için birkaç izin", "", "Devam et",
             Setup.isDefaultDialer(this) && missing.isEmpty(),
         ) { closeStep("why", STEP_DONE) }
         steps += when {
@@ -354,7 +354,7 @@ class SettingsActivity : Activity() {
             ) { requestPermissions(missing.toTypedArray(), RC_PERMS) }
         }
         steps += Step(
-            "contact", "Kime haber verelim?", "Bir sorun olunca bu kişiyi arar, mesaj atarız. Genellikle sizsiniz.",
+            "contact", "Kime haber verelim?", "Oğlunuz, kızınız ya da güvendiğiniz bir yakınınız olabilir. Telefonu yakınınız için kuruyorsanız kendinizi seçin.",
             "Rehberden seç", prefs.safeContacts.isNotEmpty(),
         ) {
             if (!PhoneUtils.hasContactsPermission(this)) {
@@ -377,7 +377,7 @@ class SettingsActivity : Activity() {
             Step("test", "Aileye haber gitsin", "", "", true) {}
         } else if (bySms && !canSms) {
             Step(
-                "test", "Aileye haber gitsin", "Bir sorun olunca seçtiğiniz kişiye mesaj gitsin. $SMS_ONLY_SENDS", "İzin ver", false,
+                "test", "Aileye haber gitsin", "Önemli bir durumda seçtiğiniz kişiye SMS gider. $SMS_ONLY_SENDS", "İzin ver", false,
                 fallback = "Pencere çıkmadı" to { Setup.openAppDetails(this) },
             ) { requestPermissions(arrayOf(Manifest.permission.SEND_SMS), RC_SMS_TEST) }
         } else {
@@ -386,7 +386,7 @@ class SettingsActivity : Activity() {
                 if (prefs.stepState("sms_sent") == STEP_DONE) {
                     "Deneme mesajı gönderildi. $target telefonuna baksın."
                 } else {
-                    "Bir sorun olunca $target mesaj alır." + if (bySms) " $SMS_ONLY_SENDS Mesajlar bu telefonun SMS paketinden gider." else ""
+                    "Önemli bir durumda $target mesaj alır." + if (bySms) " $SMS_ONLY_SENDS Mesajlar bu telefonun SMS paketinden gider." else ""
                 },
                 "Diğer ayarlara geç", false,
             ) { closeStep("test", STEP_DONE) }
@@ -416,7 +416,7 @@ class SettingsActivity : Activity() {
         // Simge adımından önce: o adımda ana ekrana çıkılır, dönülmezse PIN'siz kalmasın
         steps += Step(
             "pin", "Ayarları kilitleyelim",
-            "Ayarlara yabancılar giremesin diye en az 4 rakamlı bir PIN belirleyin. Yalnızca siz bilin.",
+            "Ayarlar yanlışlıkla değişmesin diye en az 4 rakamlı bir PIN belirleyin. Yalnızca siz bilin.",
             "Kaydet", prefs.hasPin,
         ) { savePinFromStep() }
         steps += Step(
@@ -529,9 +529,9 @@ class SettingsActivity : Activity() {
     /** İzinlerin nedeni. Mikrofon, kamera ya da galeri izni eklenirse son satır değişmeli. */
     private fun addPermissionReasons(card: LinearLayout) {
         val reasons = listOf(
-            "Kişiler" to "Rehberinizde olmayan numaraları engellemek için",
-            "Telefon ve arama kaydı" to "Arama yapmanız ve son aramalarınızı görmeniz için",
-            "Bildirimler" to "Önemli bir durumda haberiniz olması için",
+            "Kişiler" to "Rehberinizdekiler sizi arayabilsin diye",
+            "Telefon ve arama kaydı" to "Arama yapabilin ve son aramalarınızı görün diye",
+            "Bildirimler" to "Önemli bir durumda haberiniz olsun diye",
         )
         for ((name, why) in reasons) {
             val title = Ui.label(this, name, 19f, bold = true)
@@ -627,7 +627,7 @@ class SettingsActivity : Activity() {
             // Hiç eksik yok: ana ekranda "Kuruluma devam et" kalmasın, ayrıca düğmeye basmak gerekmesin
             prefs.setupDone = true
             showWizardEnd = true
-            note("Her şey hazır.")
+            note("Her şey hazır. Artık yalnızca rehberdeki kişiler arayabilir.")
             summaryRow(emptyList())
         } else if (skipped.isNotEmpty()) {
             note("Eksik kalanlar:")
