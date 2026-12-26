@@ -1207,7 +1207,7 @@ class SettingsActivity : Activity() {
             }
         }
 
-        if (prefs.careOn) carePermissions()
+        carePermissions()
 
         section("Deneyin")
         smallButton("Soru ekranını göster (mesaj gitmez)", Ui.GREEN) { CheckIn.test(this) }
