@@ -139,7 +139,9 @@ object Ui {
         ctx: Context, s: String, size: Float = 20f, color: Int = TEXT, bold: Boolean = false,
     ): TextView {
         val t = TextView(ctx)
-        t.text = s
+        t.text = L.isolateNumbers(s)
+        // Sağdan sola dillerde Latin harfli satır da (WeAreNear) sağa yaslansın
+        if (L.rtl) t.textDirection = View.TEXT_DIRECTION_LOCALE
         t.textSize = size
         t.setTextColor(color)
         if (bold) t.setTypeface(t.typeface, Typeface.BOLD)
@@ -246,7 +248,7 @@ object Ui {
         ).apply { setMargins(0, dp(ctx, 5), 0, dp(ctx, 5)) }
         if (avatarView != null) {
             row.addView(avatarView)
-            (avatarView.layoutParams as? LinearLayout.LayoutParams)?.rightMargin = dp(ctx, 14)
+            (avatarView.layoutParams as? LinearLayout.LayoutParams)?.marginEnd = dp(ctx, 14)
         }
         val texts = LinearLayout(ctx)
         texts.orientation = LinearLayout.VERTICAL

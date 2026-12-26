@@ -115,6 +115,12 @@ object L {
         }
     }
 
+    private val NUMBER_IN_TEXT = Regex("\\+?\\d[\\d ()/-]{5,}\\d")
+
+    /** Sağdan sola yazıda boşluklu telefon numarasının öbekleri ters dizilmesin. */
+    fun isolateNumbers(s: String): String =
+        if (rtl && '\u2066' !in s) NUMBER_IN_TEXT.replace(s) { "\u2066${it.value}\u2069" } else s
+
     fun text(key: String, args: Array<out Any?>): String {
         val raw = table[key] ?: fallback[key] ?: key.substringBefore('§')
         if (args.isEmpty()) return raw

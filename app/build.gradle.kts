@@ -88,8 +88,8 @@ android {
         create("dil") {
             dimension = "dagitim"
             applicationId = "app.wearenear.dil"
-            versionCode = 4
-            versionName = "0.12.0-dil4"
+            versionCode = 5
+            versionName = "0.12.0-dil5"
             buildConfigField("boolean", "CARE_FEATURES", "false")
             buildConfigField("boolean", "LANG_TEST", "true")
             buildConfigField("boolean", "LEGACY", "false")

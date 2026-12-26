@@ -38,10 +38,10 @@ class DialpadActivity : BaseActivity() {
         }
 
         val bottom = Ui.row(this)
-        bottom.addView(Ui.weighted(Ui.button(this, tr("⌫ Sil"), Ui.GRAY, 24f) {
+        bottom.addView(Ui.weighted(Ui.compact(Ui.button(this, tr("⌫ Sil"), Ui.GRAY, 24f) {
             if (number.isNotEmpty()) number.deleteCharAt(number.length - 1)
             refresh()
-        }))
+        }, 24f)))
         bottom.addView(Ui.weighted(Ui.button(this, tr("📞 Ara"), Ui.GREEN, 28f) {
             CallFlow.start(this, number.toString())
         }, weight = 2f))

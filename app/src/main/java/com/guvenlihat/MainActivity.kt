@@ -583,7 +583,7 @@ class MainActivity : BaseActivity() {
         val hs = Ui.dp(this, 34)
         circle.addView(heart, FrameLayout.LayoutParams(hs, hs, Gravity.CENTER))
         val cs = Ui.dp(this, 62)
-        row.addView(circle, LinearLayout.LayoutParams(cs, cs).apply { rightMargin = Ui.dp(this@MainActivity, 16) })
+        row.addView(circle, LinearLayout.LayoutParams(cs, cs).apply { marginEnd = Ui.dp(this@MainActivity, 16) })
 
         val texts = LinearLayout(this)
         texts.orientation = LinearLayout.VERTICAL

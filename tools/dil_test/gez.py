@@ -5,6 +5,8 @@ from PIL import Image
 PKG = 'app.wearenear.dil'; OUT = 'ekranlar'; os.makedirs(OUT, exist_ok=True)
 LANGS = [('en','English'),('de','Deutsch'),('fr','Français'),('es','Español'),('it','Italiano'),('pt','Português'),('ar','العربية'),
          ('ur','اردو'),('hi','हिन्दी'),('bn','বাংলা'),('ja','日本語'),('ko','한국어'),('tr','Türkçe')]
+SEC = os.environ.get('DILLER', '').split()
+if SEC: LANGS = [l for l in LANGS if l[0] in SEC or l[0] == 'en']
 T = {c: ({} if c == 'tr' else json.load(open(f'app/src/main/assets/lang/{c}.json', encoding='utf8'))) for c, _ in LANGS}
 cur = 'en'; shots = []; log = []
 def tr(k, *a):
