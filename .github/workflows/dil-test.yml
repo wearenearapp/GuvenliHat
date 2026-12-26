@@ -44,7 +44,7 @@ jobs:
           disable-animations: true
           script: |
             adb install app/build/outputs/apk/dil/debug/app-dil-debug.apk
-            DILLER="de fr ar" python3 tools/dil_test/gez.py
+            DILLER="ar ur" python3 tools/dil_test/gez.py
       - name: Sonuçları ayrı dala koy
         if: always()
         run: |

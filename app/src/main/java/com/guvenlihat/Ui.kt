@@ -141,7 +141,7 @@ object Ui {
         val t = TextView(ctx)
         t.text = L.isolateNumbers(s)
         // Sağdan sola dillerde Latin harfli satır da (WeAreNear) sağa yaslansın
-        if (L.rtl) t.textDirection = View.TEXT_DIRECTION_LOCALE
+        if (L.rtl) t.textDirection = View.TEXT_DIRECTION_RTL
         t.textSize = size
         t.setTextColor(color)
         if (bold) t.setTypeface(t.typeface, Typeface.BOLD)
