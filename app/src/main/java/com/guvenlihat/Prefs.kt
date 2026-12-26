@@ -184,6 +184,11 @@ class Prefs(context: Context) {
         get() = sp.getString("checkin_alert_text", null)
         set(value) = sp.edit().putString("checkin_alert_text", value).apply()
 
+    /** Son kullanım neye dayanıyor (Son olaylar'da gösterilir, telefonda kalır). */
+    var lastUseNote: String
+        get() = sp.getString("last_use_note", "") ?: ""
+        set(value) = sp.edit().putString("last_use_note", value).apply()
+
     /** Kısa deneme: 5 dakika hareketsizlik yeter. Bir kez çalışır, soru başlayınca kendiliğinden kapanır. */
     var inactivityQuick: Boolean
         get() = sp.getBoolean("inactivity_quick", false)

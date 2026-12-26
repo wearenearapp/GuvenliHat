@@ -58,7 +58,7 @@ object CareMonitor {
         // 5 dakikalık deneme: süre dolar dolmaz bakılsın (telefon kullanıldıkça ileri kayar)
         if (Prefs(ctx).inactivityQuick) {
             val now = System.currentTimeMillis()
-            val at = maxOf(Prefs(ctx).lastActivityAt + QUICK_MS + 5_000L, now + 60_000L)
+            val at = maxOf(Prefs(ctx).lastActivityAt + QUICK_MS + 2_000L, now + 5_000L)
             try {
                 // Çalar saat alarmı: Android ve Xiaomi pil için ertelemez
                 val show = PendingIntent.getActivity(ctx, 46, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
@@ -117,7 +117,10 @@ object CareMonitor {
         val prefs = Prefs(ctx)
         val now = System.currentTimeMillis()
         // Soru ekranımız kapanınca alttaki ekranın öne gelmesi kullanım değildir
-        if (!prefs.inOwnWindow(now)) prefs.lastActivityAt = now
+        if (!prefs.inOwnWindow(now)) {
+            prefs.lastActivityAt = now
+            prefs.lastUseNote = "uygulama ya da görüşme"
+        }
     }
 
     // ---------------- Her 30 dakikada bir ----------------
@@ -222,6 +225,7 @@ object CareMonitor {
             return
         }
         prefs.inactivityQuick = false
+        prefs.addEvent("Son kullanım ${SimpleDateFormat("HH:mm:ss", Locale("tr")).format(Date(last))}: ${prefs.lastUseNote}")
         CheckIn.start(ctx, CheckIn.REASON_INACTIVITY, "🧪 DENEME, HAREKETSİZLİK: Telefon 5 dakikadır kullanılmadı.", fast = true)
         schedule(ctx)
     }
@@ -262,6 +266,7 @@ object CareMonitor {
                 val events = usm?.queryEvents(from, now)
                 val e = UsageEvents.Event()
                 val wakes = prefs.systemWakes()
+                val home = homePackages(ctx) + "com.android.systemui"
                 while (events != null && events.hasNextEvent()) {
                     events.getNextEvent(e)
                     if (!isUserEvent(e.eventType)) continue
@@ -270,7 +275,15 @@ object CareMonitor {
                     if (prefs.inOwnWindow(e.timeStamp)) continue
                     // Sadece ekranın yanması, gelen arama ya da kendi bildirimimiz yüzünden olduysa sayma
                     if (isScreenOnOnly(e.eventType) && wakes.any { e.timeStamp - it in -5_000L..120_000L }) continue
-                    last = maxOf(last, e.timeStamp)
+                    // Ana ekranın öne gelmesi ve görüşme ekranımız tek başına dokunuş değildir
+                    @Suppress("DEPRECATION")
+                    if (e.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND &&
+                        (e.packageName in home || e.className?.endsWith("InCallActivity") == true)
+                    ) continue
+                    if (e.timeStamp > last) {
+                        last = e.timeStamp
+                        prefs.lastUseNote = "${eventName(e.eventType)} ${e.packageName ?: ""}".trim()
+                    }
                 }
             } catch (ex: Exception) {
             }
@@ -288,7 +301,11 @@ object CareMonitor {
                         val type = c.getInt(2)
                         if (prefs.inOwnWindow(c.getLong(0))) continue // otomatik aramayı kişi yapmadı
                         if (type == CallLog.Calls.INCOMING_TYPE || type == CallLog.Calls.OUTGOING_TYPE) {
-                            last = maxOf(last, c.getLong(0) + c.getLong(1) * 1000L)
+                            val end = c.getLong(0) + c.getLong(1) * 1000L
+                            if (end > last) {
+                                last = end
+                                prefs.lastUseNote = "telefon görüşmesi"
+                            }
                             break
                         }
                     }
@@ -363,6 +380,14 @@ object CareMonitor {
             (type == UsageEvents.Event.SCREEN_INTERACTIVE || type == UsageEvents.Event.KEYGUARD_HIDDEN)
         ) return true
         return false
+    }
+
+    private fun eventName(type: Int): String = when (type) {
+        1 -> "açılan uygulama:"
+        7 -> "dokunma:"
+        15 -> "ekran yandı"
+        18 -> "kilit açıldı"
+        else -> "olay $type"
     }
 
     private fun isScreenOnOnly(type: Int): Boolean =
