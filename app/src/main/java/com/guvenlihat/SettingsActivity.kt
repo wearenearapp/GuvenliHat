@@ -30,6 +30,9 @@ class SettingsActivity : Activity() {
 
         const val EXTRA_ENABLE_NOTIFY = "enable_notify"
 
+        /** Hareketsizlik seçeneklerinde "5 dakika" */
+        private const val QUICK = -5
+
         private const val STEP_DONE = "done"
         private const val STEP_SKIPPED = "skipped"
 
@@ -1091,9 +1094,18 @@ class SettingsActivity : Activity() {
         section("Hareketsizlik")
         note("Telefon bu süre boyunca hiç kullanılmazsa \"İyi misiniz?\" diye sorulur. Uyku saatleri sayılmaz, gece kimse uyandırılmaz.")
         choice(
-            listOf(0 to "Kapalı", 1 to "1 saat (sadece deneme için)", 6 to "6 saat", 12 to "12 saat", 24 to "24 saat"),
-            prefs.inactivityHours,
+            listOf(
+                0 to "Kapalı", QUICK to "5 dakika (kısa deneme, bir kez çalışır)", 1 to "1 saat (sadece deneme için)",
+                6 to "6 saat", 12 to "12 saat", 24 to "24 saat",
+            ),
+            if (prefs.inactivityQuick) QUICK else prefs.inactivityHours,
         ) {
+            prefs.inactivityQuick = it == QUICK
+            if (it == QUICK) {
+                prefs.lastActivityAt = System.currentTimeMillis()
+                careChanged()
+                return@choice
+            }
             if (prefs.inactivityHours == 0 && it > 0) {
                 prefs.lastActivityAt = System.currentTimeMillis()
                 prefs.inactivityAlerted = false
@@ -1101,7 +1113,10 @@ class SettingsActivity : Activity() {
             prefs.inactivityHours = it
             careChanged()
         }
-        if (prefs.inactivityHours > 0) {
+        if (prefs.inactivityQuick) {
+            note("Telefonu kilitleyip bırakın. 5 dakika dokunulmazsa soru başlar, 1 dakika arayla 3 kez sorulur. Cevap vermezseniz güvenli kişilere gerçekten mesaj gider.")
+        }
+        if (prefs.inactivityHours > 0 && !prefs.inactivityQuick) {
             smallButton("Uyku saatleri: ${hourRange(prefs.sleepStart, prefs.sleepEnd, "yok")}  (değiştir)", Ui.GRAY) {
                 pickHours("Uyku saatleri", listOf(21 to 7, 22 to 7, 22 to 8, 23 to 8, 23 to 9), "Uyku saati yok") { st, en ->
                     prefs.sleepStart = st
@@ -1109,6 +1124,8 @@ class SettingsActivity : Activity() {
                     build()
                 }
             }
+        }
+        if (prefs.inactivityHours > 0 || prefs.inactivityQuick) {
             statusRow("Telefon kullanımını görme izni", CareMonitor.hasUsageAccess(this), "İzin ver (Kullanım erişimi)") {
                 Setup.openUsageAccess(this)
             }

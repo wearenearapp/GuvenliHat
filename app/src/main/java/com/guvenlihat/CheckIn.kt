@@ -88,10 +88,11 @@ object CheckIn {
     // ---------------- Akış ----------------
 
     /** Kontrolü başlatır. [alertText]: üç deneme cevapsız kalırsa gönderilecek metnin başı. */
-    fun start(ctx: Context, reason: String, alertText: String) {
+    fun start(ctx: Context, reason: String, alertText: String, fast: Boolean = false) {
         val prefs = Prefs(ctx)
         if (prefs.checkInStage in 1..STAGE_CALL) return
         prefs.checkInReason = reason
+        prefs.checkInFast = fast
         prefs.checkInStartedAt = System.currentTimeMillis()
         prefs.checkInAlertText = alertText
         prefs.checkInStage = 1
@@ -226,7 +227,7 @@ object CheckIn {
         cancelUi(ctx)
     }
 
-    private fun gap(prefs: Prefs) = if (prefs.checkInReason == REASON_TEST) TEST_GAP_MS else GAP_MS
+    private fun gap(prefs: Prefs) = if (prefs.checkInFast) TEST_GAP_MS else GAP_MS
 
     fun gapMinutes(ctx: Context) = gap(Prefs(ctx)) / 60_000L
 
@@ -380,7 +381,7 @@ object CheckIn {
         when (action) {
             ACTION_OK -> confirmOk(app)
             ACTION_DAILY -> onDaily(app)
-            ACTION_TEST -> start(app, REASON_TEST, "🧪 DENEME: \"İyi misiniz?\" sorusuna cevap verilmedi.")
+            ACTION_TEST -> start(app, REASON_TEST, "🧪 DENEME: \"İyi misiniz?\" sorusuna cevap verilmedi.", fast = true)
             ACTION_STEP -> {
                 onStep(app, done)
                 return

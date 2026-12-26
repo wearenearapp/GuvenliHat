@@ -38,6 +38,7 @@ object CareMonitor {
     private const val ACTION_TICK = "com.guvenlihat.CARE_TICK"
     private const val TICK_MS = 30 * 60_000L
     private const val HOUR = 60 * 60_000L
+    const val QUICK_MS = 5 * 60_000L
 
     // ---------------- Planlama ----------------
 
@@ -53,6 +54,22 @@ object CareMonitor {
             am.cancel(pi)
             am.cancel(exactIntent(ctx))
             return
+        }
+        // 5 dakikalık deneme: süre dolar dolmaz bakılsın (telefon kullanıldıkça ileri kayar)
+        if (Prefs(ctx).inactivityQuick) {
+            val now = System.currentTimeMillis()
+            val at = maxOf(Prefs(ctx).lastActivityAt + QUICK_MS + 5_000L, now + 60_000L)
+            try {
+                if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) {
+                    am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, quickIntent(ctx))
+                } else {
+                    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, quickIntent(ctx))
+                }
+            } catch (e: Exception) {
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, quickIntent(ctx))
+            }
+        } else {
+            am.cancel(quickIntent(ctx))
         }
         // Düzenli kontrol (hareketsizlik, pil, aralıklı konum): esnek alarm, pil dostu
         try {
@@ -78,6 +95,12 @@ object CareMonitor {
             }
         }
     }
+
+    private fun quickIntent(ctx: Context): PendingIntent =
+        PendingIntent.getBroadcast(
+            ctx, 12, Intent(ctx, CareReceiver::class.java).setAction(ACTION_TICK).putExtra("quick", true),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
 
     private fun exactIntent(ctx: Context): PendingIntent =
         PendingIntent.getBroadcast(
@@ -113,6 +136,7 @@ object CareMonitor {
         val batteryAlert = checkBattery(ctx, prefs)
         CheckIn.checkUsedAfterAlert(ctx)
 
+        if (prefs.inactivityQuick) checkQuick(ctx, prefs, now)
         var inactivityAlert = checkInactivity(ctx, prefs, now)
         val locationDue = isLocationDue(prefs, now)
 
@@ -191,6 +215,18 @@ object CareMonitor {
     }
 
     // ---------------- Hareketsizlik ----------------
+
+    /** Kısa deneme: 5 dakika kullanılmadıysa soruyu başlatır; uyku saatine bakmaz, bir kez çalışır. */
+    private fun checkQuick(ctx: Context, prefs: Prefs, now: Long) {
+        val last = lastActivity(ctx, prefs, now)
+        if (now - last < QUICK_MS) {
+            schedule(ctx) // telefon kullanılmış: süre baştan
+            return
+        }
+        prefs.inactivityQuick = false
+        CheckIn.start(ctx, CheckIn.REASON_INACTIVITY, "🧪 DENEME, HAREKETSİZLİK: Telefon 5 dakikadır kullanılmadı.", fast = true)
+        schedule(ctx)
+    }
 
     /** Uyarı gerekiyorsa mesaj metni, yoksa null. "Tekrar hareket var" mesajını kendisi gönderir. */
     private fun checkInactivity(ctx: Context, prefs: Prefs, now: Long): String? {

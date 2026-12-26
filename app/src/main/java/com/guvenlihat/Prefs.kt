@@ -179,6 +179,16 @@ class Prefs(context: Context) {
         get() = sp.getString("checkin_alert_text", null)
         set(value) = sp.edit().putString("checkin_alert_text", value).apply()
 
+    /** Kısa deneme: 5 dakika hareketsizlik yeter. Bir kez çalışır, soru başlayınca kendiliğinden kapanır. */
+    var inactivityQuick: Boolean
+        get() = sp.getBoolean("inactivity_quick", false)
+        set(value) = sp.edit().putBoolean("inactivity_quick", value).commit().let { }
+
+    /** Sorular 5 yerine 1 dakika arayla gelsin (denemelerde). */
+    var checkInFast: Boolean
+        get() = sp.getBoolean("checkin_fast", false)
+        set(value) = sp.edit().putBoolean("checkin_fast", value).apply()
+
     /** Kontrol neden başladı: CheckIn.REASON_* */
     var checkInReason: String
         get() = sp.getString("checkin_reason", "") ?: ""
@@ -204,7 +214,7 @@ class Prefs(context: Context) {
         set(value) = sp.edit().putBoolean("checkin_auto_call", value).apply()
 
     /** Bakım özelliklerinden en az biri açık mı? */
-    val careOn: Boolean get() = inactivityHours > 0 || dailyCheckHour >= 0 || locationEnabled
+    val careOn: Boolean get() = inactivityHours > 0 || inactivityQuick || dailyCheckHour >= 0 || locationEnabled
 
     /**
      * Telefonu bizim kullandığımız zaman aralıkları (soru ekranı, otomatik arama). Bu aralıktaki olaylar
