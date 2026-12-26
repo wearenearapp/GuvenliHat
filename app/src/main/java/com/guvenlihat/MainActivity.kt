@@ -369,16 +369,22 @@ class MainActivity : Activity() {
         val dialog = android.app.AlertDialog.Builder(this).setView(Ui.scroll(this, box)).setCancelable(false).create()
         // Telefonun dili listedeyse en üstte dursun
         val phone = java.util.Locale.getDefault().language
-        for (l in L.LANGS.sortedByDescending { it.code == phone }) {
-            val color = if (l.code == L.code) Ui.GREEN else Ui.GRAY
-            val b = Ui.button(this, "${l.flag}   ${l.name}", color, 20f) {
-                dialog.dismiss()
-                consentShowing = false
-                L.choose(this, l.code)
-                recreate()
+        val m = Ui.dp(this, 4)
+        for (pair in L.LANGS.sortedByDescending { it.code == phone }.chunked(2)) {
+            val row = Ui.row(this)
+            for (l in pair) {
+                val color = if (l.code == L.code) Ui.GREEN else Ui.GRAY
+                val b = Ui.button(this, "${l.flag}  ${l.name}", color, 17f) {
+                    dialog.dismiss()
+                    consentShowing = false
+                    L.choose(this, l.code)
+                    recreate()
+                }
+                b.minHeight = Ui.dp(this, 60)
+                b.setPadding(m, m, m, m)
+                row.addView(b, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(m, m, m, m) })
             }
-            b.minHeight = Ui.dp(this, 58)
-            box.addView(b)
+            box.addView(row)
         }
         dialog.show()
         Ui.lightDialog(dialog)

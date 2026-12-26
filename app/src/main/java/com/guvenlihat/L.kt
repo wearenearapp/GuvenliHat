@@ -26,6 +26,8 @@ object L {
         Lang("pt", "🇵🇹", "Português", "PT"),
         Lang("ar", "🇸🇦", "العربية", "SA"),
         Lang("ur", "🇵🇰", "اردو", "PK"),
+        Lang("hi", "🇮🇳", "हिन्दी", "IN"),
+        Lang("bn", "🇧🇩", "বাংলা", "BD"),
         Lang("ja", "🇯🇵", "日本語", "JP"),
         Lang("ko", "🇰🇷", "한국어", "KR"),
         Lang("tr", "🇹🇷", "Türkçe", "TR"),
@@ -47,9 +49,9 @@ object L {
     val current: Lang get() = LANGS.firstOrNull { it.code == code } ?: LANGS.last()
     val rtl: Boolean get() = code == "ar" || code == "ur"
 
-    /** Tarih ve saatler: Arapça ve Urducada da 0-9 rakamları kullanılsın. */
+    /** Tarih ve saatler: Arapça, Urduca, Hintçe ve Bengalcede de 0-9 rakamları kullanılsın. */
     val locale: Locale
-        get() = if (rtl) Locale.forLanguageTag("$code-u-nu-latn") else Locale(code, current.country)
+        get() = if (rtl || code == "hi" || code == "bn") Locale.forLanguageTag("$code-${current.country}-u-nu-latn") else Locale(code, current.country)
 
     fun init(app: Application) {
         load(app, Prefs(app).language.ifEmpty { defaultFor(app) })
