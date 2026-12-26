@@ -113,8 +113,9 @@ object CheckIn {
             done()
             return
         }
-        if (CareMonitor.lastActivity(ctx, prefs, System.currentTimeMillis()) > prefs.checkInStartedAt + 5_000L) {
-            finishOk(ctx, pressed = false)
+        val use = CareMonitor.humanUseSince(ctx, prefs.checkInStartedAt + 5_000L)
+        if (use != null) {
+            finishOk(ctx, pressed = false, why = use)
             done()
             return
         }
@@ -132,6 +133,7 @@ object CheckIn {
         val call = canAutoCall(ctx, prefs)
         prefs.checkInAlertedAt = System.currentTimeMillis()
         prefs.checkInStage = if (call) STAGE_CALL else STAGE_ALERTED
+        CheckInActivity.closeAll()
         if (prefs.checkInReason == REASON_INACTIVITY) prefs.inactivityAlerted = true
         val started = SimpleDateFormat("HH:mm", Locale("tr")).format(Date(prefs.checkInStartedAt))
         val head = prefs.checkInAlertText ?: "⚠ \"İyi misiniz?\" sorusuna cevap vermedi."
@@ -176,7 +178,7 @@ object CheckIn {
     fun confirmOk(ctx: Context) = finishOk(ctx, pressed = true)
 
     @Synchronized
-    private fun finishOk(ctx: Context, pressed: Boolean) {
+    private fun finishOk(ctx: Context, pressed: Boolean, why: String = "") {
         val prefs = Prefs(ctx)
         val stage = prefs.checkInStage
         if (stage <= 0) return
@@ -184,7 +186,7 @@ object CheckIn {
         prefs.inactivityAlerted = false
         if (pressed) prefs.lastActivityAt = System.currentTimeMillis()
         cancelUi(ctx)
-        prefs.addEvent("\"İyi misiniz?\" kontrolü bitti: " + if (pressed) "İyiyim düğmesine basıldı." else "telefon kullanıldı.")
+        prefs.addEvent("\"İyi misiniz?\" kontrolü bitti: " + if (pressed) "İyiyim düğmesine basıldı." else "telefon kullanıldı ($why).")
         val told = stage >= STAGE_CALL
         when {
             told && pressed -> Notifier.send(ctx, "✓ Şimdi \"İYİYİM\" düğmesine bastı.")
@@ -199,9 +201,8 @@ object CheckIn {
     fun checkUsedAfterAlert(ctx: Context) {
         val prefs = Prefs(ctx)
         if (prefs.checkInStage != STAGE_ALERTED) return
-        if (CareMonitor.lastActivity(ctx, prefs, System.currentTimeMillis()) > prefs.checkInAlertedAt + 5_000L) {
-            finishOk(ctx, pressed = false)
-        }
+        val use = CareMonitor.humanUseSince(ctx, prefs.checkInAlertedAt + 5_000L) ?: return
+        finishOk(ctx, pressed = false, why = use)
     }
 
     // ---------------- Deneme ----------------
@@ -245,6 +246,15 @@ object CheckIn {
         val delay = if (n >= ATTEMPTS) RING_MS + 15_000L else RING_MS + gap(Prefs(ctx))
         scheduleStep(ctx, now + delay)
         Prefs(ctx).addOwnWindow(now - 2_000L, now + RING_MS + 15_000L)
+        Prefs(ctx).addEvent("\"İyi misiniz?\" $n. kez soruldu.")
+        // Önceki soru ekranı hâlâ duruyorsa kapansın; yenisi ekranı baştan uyandırsın
+        if (n > 1) {
+            CheckInActivity.closeAll()
+            try {
+                Thread.sleep(700L)
+            } catch (e: InterruptedException) {
+            }
+        }
         ask(
             ctx, "İyi misiniz?", "İyiyseniz \"İyiyim\" düğmesine basın.", RING_MS,
             Intent(ctx, CheckInActivity::class.java).putExtra(CheckInActivity.EXTRA_ATTEMPT, n),
@@ -303,11 +313,6 @@ object CheckIn {
     /** Soru ekranı açıldı: aynı anda bildirimin sesi de çalmasın. */
     fun onScreenShown(ctx: Context) {
         ctx.getSystemService(NotificationManager::class.java)?.cancel(NOTIF_ID)
-    }
-
-    /** Bir deneme cevapsız bitti: sonradan gören de "İyiyim" diyebilsin. */
-    fun onScreenTimeUp(ctx: Context) {
-        if (Prefs(ctx).checkInStage in 1..ATTEMPTS) showQuietNotice(ctx, "İyi misiniz?")
     }
 
     @Suppress("DEPRECATION")

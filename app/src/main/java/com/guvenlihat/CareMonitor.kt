@@ -302,6 +302,61 @@ object CareMonitor {
         return last
     }
 
+    /**
+     * "İyi misiniz?" sorulurken: [since] anından sonra telefonu gerçekten birinin kullandığının kanıtı (yoksa null).
+     * Burada yanılmak aileye haber gitmemesi demektir; bu yüzden ekranın yanması, ana ekranın öne gelmesi ve
+     * kendi ekranlarımız sayılmaz (26 Ara Xiaomi denemesi: soru ekranı kapanınca ana ekran açılıyordu).
+     */
+    fun humanUseSince(ctx: Context, since: Long): String? {
+        val prefs = Prefs(ctx)
+        val now = System.currentTimeMillis()
+        if (hasUsageAccess(ctx)) {
+            try {
+                val skip = homePackages(ctx) + setOf(ctx.packageName, "android", "com.android.systemui")
+                val events = ctx.getSystemService(UsageStatsManager::class.java)?.queryEvents(since, now)
+                val e = UsageEvents.Event()
+                while (events != null && events.hasNextEvent()) {
+                    events.getNextEvent(e)
+                    if (e.timeStamp <= since || prefs.inOwnWindow(e.timeStamp)) continue
+                    val time = SimpleDateFormat("HH:mm:ss", Locale("tr")).format(Date(e.timeStamp))
+                    if (Build.VERSION.SDK_INT >= 28 && e.eventType == UsageEvents.Event.KEYGUARD_HIDDEN) {
+                        return "ekran kilidi açıldı $time"
+                    }
+                    @Suppress("DEPRECATION")
+                    if (e.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND && e.packageName !in skip) {
+                        return "${e.packageName} açıldı $time"
+                    }
+                }
+            } catch (ex: Exception) {
+            }
+        }
+        if (PhoneUtils.has(ctx, Manifest.permission.READ_CALL_LOG)) {
+            try {
+                ctx.contentResolver.query(
+                    CallLog.Calls.CONTENT_URI, arrayOf(CallLog.Calls.DATE, CallLog.Calls.TYPE, CallLog.Calls.DURATION),
+                    CallLog.Calls.DATE + " > ?", arrayOf(since.toString()), CallLog.Calls.DATE + " DESC",
+                )?.use { c ->
+                    while (c.moveToNext()) {
+                        val type = c.getInt(1)
+                        val answered = type == CallLog.Calls.INCOMING_TYPE && c.getLong(2) > 0
+                        if ((answered || type == CallLog.Calls.OUTGOING_TYPE) && !prefs.inOwnWindow(c.getLong(0))) {
+                            return "telefon görüşmesi"
+                        }
+                    }
+                }
+            } catch (ex: Exception) {
+            }
+        }
+        return null
+    }
+
+    private fun homePackages(ctx: Context): Set<String> = try {
+        ctx.packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)
+            .map { it.activityInfo.packageName }.toSet()
+    } catch (e: Exception) {
+        emptySet()
+    } + setOf("com.miui.home", "com.sec.android.app.launcher", "com.mi.android.globallauncher")
+
     private fun isUserEvent(type: Int): Boolean {
         @Suppress("DEPRECATION")
         if (type == UsageEvents.Event.MOVE_TO_FOREGROUND) return true

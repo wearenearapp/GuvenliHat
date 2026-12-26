@@ -206,9 +206,28 @@ class CheckInActivity : Activity(), TextToSpeech.OnInitListener {
         handler.postDelayed({ speak() }, if (calling) 2_000L else TONE_MS)
     }
 
+    /** Kendi seslendirmemiz (res/raw/checkin_ask, checkin_call) varsa telefonun mekanik sesi yerine o çalar. */
+    private fun playRecording(): Boolean {
+        val id = resources.getIdentifier(if (calling) "checkin_call" else "checkin_ask", "raw", packageName)
+        if (id == 0) return false
+        return try {
+            val mp = MediaPlayer()
+            mp.setAudioAttributes(alarmAttrs(AudioAttributes.CONTENT_TYPE_SPEECH))
+            resources.openRawResourceFd(id).use { mp.setDataSource(it.fileDescriptor, it.startOffset, it.length) }
+            mp.setOnCompletionListener { handler.postDelayed({ playTone() }, 800L) }
+            mp.prepare()
+            mp.start()
+            player = mp
+            true
+        } catch (e: Exception) {
+            false
+        }
+    }
+
     private fun speak() {
         if (stopped) return
         releasePlayer()
+        if (playRecording()) return
         val engine = tts
         if (ttsReady && engine != null) {
             engine.speak(if (calling) CALL_WARNING else QUESTION, TextToSpeech.QUEUE_FLUSH, null, "checkin")
@@ -221,8 +240,14 @@ class CheckInActivity : Activity(), TextToSpeech.OnInitListener {
     private fun timeUp() {
         stopAll()
         val app = applicationContext
-        if (calling) CheckIn.callNow(app) else if (!test) CheckIn.onScreenTimeUp(app)
-        finish()
+        if (calling) CheckIn.callNow(app)
+        if (calling || test) {
+            finish()
+            return
+        }
+        // Ses susar ama ekran kapanmaz: alttaki ana ekran öne gelip "telefon kullanıldı" sanılmasın.
+        // Telefon kendi süresinde söner; sonradan gören de "İyiyim" diyebilir.
+        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
     @Suppress("DEPRECATION")
