@@ -1095,13 +1095,14 @@ class SettingsActivity : Activity() {
         note("Telefon bu süre boyunca hiç kullanılmazsa \"İyi misiniz?\" diye sorulur. Uyku saatleri sayılmaz, gece kimse uyandırılmaz.")
         choice(
             listOf(
-                0 to "Kapalı", QUICK to "5 dakika (kısa deneme, bir kez çalışır)", 1 to "1 saat (sadece deneme için)",
+                0 to "Kapalı", QUICK to "5 dakika (kısa deneme)", 1 to "1 saat (sadece deneme için)",
                 6 to "6 saat", 12 to "12 saat", 24 to "24 saat",
             ),
             if (prefs.inactivityQuick) QUICK else prefs.inactivityHours,
         ) {
             prefs.inactivityQuick = it == QUICK
             if (it == QUICK) {
+                prefs.quickUntil = System.currentTimeMillis() + 2 * 60 * 60_000L
                 prefs.lastActivityAt = System.currentTimeMillis()
                 careChanged()
                 return@choice
@@ -1114,7 +1115,7 @@ class SettingsActivity : Activity() {
             careChanged()
         }
         if (prefs.inactivityQuick) {
-            note("Telefonu kilitleyip bırakın. 5 dakika dokunulmazsa soru başlar, 1 dakika arayla 3 kez sorulur. Cevap vermezseniz güvenli kişilere gerçekten mesaj gider.")
+            note("Telefonu kilitleyip bırakın. 5 dakika dokunulmazsa soru başlar, 1 dakika arayla 3 kez sorulur. İYİYİM derseniz 5 dakika baştan sayılır. Cevap vermezseniz güvenli kişilere gerçekten mesaj gider. 2 saat sonra kendiliğinden kapanır.")
         }
         if (prefs.inactivityHours > 0 && !prefs.inactivityQuick) {
             smallButton("Uyku saatleri: ${hourRange(prefs.sleepStart, prefs.sleepEnd, "yok")}  (değiştir)", Ui.GRAY) {

@@ -189,7 +189,11 @@ class Prefs(context: Context) {
         get() = sp.getString("last_use_note", "") ?: ""
         set(value) = sp.edit().putString("last_use_note", value).apply()
 
-    /** Kısa deneme: 5 dakika hareketsizlik yeter. Bir kez çalışır, soru başlayınca kendiliğinden kapanır. */
+    /** Kısa deneme: 5 dakika hareketsizlik yeter. Unutulup kalmasın diye 2 saat sonra kendiliğinden kapanır. */
+    var quickUntil: Long
+        get() = sp.getLong("quick_until", 0L)
+        set(value) = sp.edit().putLong("quick_until", value).apply()
+
     var inactivityQuick: Boolean
         get() = sp.getBoolean("inactivity_quick", false)
         set(value) = sp.edit().putBoolean("inactivity_quick", value).commit().let { }

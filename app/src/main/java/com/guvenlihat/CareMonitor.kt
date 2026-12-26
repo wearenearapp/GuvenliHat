@@ -58,7 +58,9 @@ object CareMonitor {
         // 5 dakikalık deneme: süre dolar dolmaz bakılsın (telefon kullanıldıkça ileri kayar)
         if (Prefs(ctx).inactivityQuick) {
             val now = System.currentTimeMillis()
-            val at = maxOf(Prefs(ctx).lastActivityAt + QUICK_MS + 2_000L, now + 5_000L)
+            // Soru sürerken ya da aileye haber gittikten sonra: telefon yeniden kullanıldı mı diye dakikada bir bak
+            val at = if (Prefs(ctx).checkInStage > 0) now + 60_000L
+            else maxOf(Prefs(ctx).lastActivityAt + QUICK_MS + 2_000L, now + 5_000L)
             try {
                 // Çalar saat alarmı: Android ve Xiaomi pil için ertelemez
                 val show = PendingIntent.getActivity(ctx, 46, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
@@ -217,14 +219,20 @@ object CareMonitor {
 
     // ---------------- Hareketsizlik ----------------
 
-    /** Kısa deneme: 5 dakika kullanılmadıysa soruyu başlatır; uyku saatine bakmaz, bir kez çalışır. */
+    /** Kısa deneme: 5 dakika kullanılmadıysa soruyu başlatır; uyku saatine bakmaz. */
     private fun checkQuick(ctx: Context, prefs: Prefs, now: Long) {
+        if (now > prefs.quickUntil) {
+            prefs.inactivityQuick = false
+            prefs.addEvent("5 dakikalık hareketsizlik denemesi kapandı (2 saat doldu).")
+            schedule(ctx)
+            return
+        }
+        if (prefs.checkInStage > 0) return
         val last = lastActivity(ctx, prefs, now)
         if (now - last < QUICK_MS) {
             schedule(ctx) // telefon kullanılmış: süre baştan
             return
         }
-        prefs.inactivityQuick = false
         prefs.addEvent("Son kullanım ${SimpleDateFormat("HH:mm:ss", Locale("tr")).format(Date(last))}: ${prefs.lastUseNote}")
         CheckIn.start(ctx, CheckIn.REASON_INACTIVITY, "🧪 DENEME, HAREKETSİZLİK: Telefon 5 dakikadır kullanılmadı.", fast = true)
         schedule(ctx)
