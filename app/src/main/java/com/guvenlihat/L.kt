@@ -21,6 +21,7 @@ object L {
     val LANGS = listOf(
         Lang("en", "🇬🇧", "English", "GB"),
         Lang("de", "🇩🇪", "Deutsch", "DE"),
+        Lang("fr", "🇫🇷", "Français", "FR"),
         Lang("es", "🇪🇸", "Español", "ES"),
         Lang("it", "🇮🇹", "Italiano", "IT"),
         Lang("pt", "🇵🇹", "Português", "PT"),
