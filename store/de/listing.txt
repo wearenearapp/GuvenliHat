@@ -1,0 +1,41 @@
+TITLE
+WeAreNear: Schutz vor Betrug
+
+SHORT DESCRIPTION
+Schützt Ihre Eltern vor Telefonbetrug: Nur ihre Kontakte können anrufen
+
+FULL DESCRIPTION
+WeAreNear schützt das Telefon Ihrer Eltern vor Betrugsanrufen. Nummern, die nicht in ihren Kontakten gespeichert sind, kommen nicht durch, und Sie werden sofort benachrichtigt, auch wenn Sie ein iPhone nutzen.
+
+Betrüger geben sich am Telefon als Polizei, Staatsanwaltschaft oder Bank aus. Sie lassen keine Zeit zum Auflegen und halten Menschen stundenlang in der Leitung. Das kann jedem passieren, und die Opfer trifft keine Schuld.
+
+WeAreNear beruht auf einer wahren Geschichte: Eine Mutter hat genau das erlebt. Das Ziel ist einfach: die Menschen schützen, die wir lieben.
+
+SO SCHÜTZT DIE APP
+• Anrufe mit unterdrückter Nummer und von Nummern, die nicht in den Kontakten sind, werden blockiert. Das Telefon klingelt gar nicht.
+• Gegen den Trick „Speichern Sie meine Nummer“: Ruft eine neu gespeicherte Nummer an, erscheint ein deutlicher Hinweis auf dem Bildschirm.
+• Gespräche mit Nummern, die nicht oder erst seit Kurzem in den Kontakten sind, haben ein Zeitlimit. Danach wird das Gespräch beendet und eine Vertrauensperson angerufen.
+• Ist etwas verdächtig, erhalten die Vertrauenspersonen eine Nachricht per SMS oder Telegram.
+• Hilfe-Taste: 3 Sekunden gedrückt halten, dann werden die Vertrauenspersonen der Reihe nach angerufen.
+• „Ich erwarte einen Anruf“: Für einen Anruf vom Krankenhaus oder Paketdienst lässt sich der Schutz vorübergehend lockern.
+
+LEICHT ZU LESEN, LEICHT ZU BEDIENEN
+• Klare Schrift, große Tasten, einfache Bildschirme
+• Angehörige auf dem Hauptbildschirm, mit einem Tippen erreichbar
+• Kontakte, letzte Anrufe und Tasten immer griffbereit
+
+GEMEINSAM EINGERICHTET
+• Sie richten die App in etwa 5 Minuten auf dem Telefon Ihrer Eltern ein, mit deren Zustimmung.
+• Die Einstellungen sind mit einer Familien-PIN geschützt.
+
+ACHTET DIE PRIVATSPHÄRE
+• Ihre Daten bleiben zwischen Ihnen und Ihrer Familie.
+• Mikrofon, Kamera und Galerie werden nicht verwendet.
+• Keine Werbung, kein Konto.
+
+GUT ZU WISSEN
+• Damit der Schutz funktioniert, muss WeAreNear die Standard-Telefon-App sein. Deshalb nutzt die App Kontakte und Anrufliste.
+• Geschützt werden normale Telefonanrufe. Anrufe über Messenger-Apps sind nicht abgedeckt.
+• SMS-Nachrichten laufen über den SMS-Tarif des geschützten Telefons.
+
+Datenschutzerklärung: https://wearenear.app/privacy/#en

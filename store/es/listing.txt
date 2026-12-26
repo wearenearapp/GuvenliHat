@@ -1,0 +1,41 @@
+TITLE
+WeAreNear: contra las estafas
+
+SHORT DESCRIPTION
+Protege a sus padres de las estafas: solo sus contactos pueden llamarles
+
+FULL DESCRIPTION
+WeAreNear protege el teléfono de sus padres de las llamadas de estafadores. Los números que no están en sus contactos no pueden llamarles y usted recibe un aviso al momento, aunque use un iPhone.
+
+Los estafadores se hacen pasar por la policía, la fiscalía o el banco. No dan tiempo a colgar y retienen a las personas al teléfono durante horas. Le puede pasar a cualquiera y la víctima nunca tiene la culpa.
+
+WeAreNear nace de una historia real: una madre vivió exactamente esto. Su objetivo es sencillo: proteger a quienes queremos.
+
+CÓMO PROTEGE
+• Se bloquean las llamadas de números ocultos y de números que no están en los contactos. El teléfono ni siquiera suena.
+• Contra el truco de «guarde mi número»: cuando llama un número añadido hace poco, aparece un aviso claro en la pantalla.
+• Las llamadas con números que no están en los contactos o se acaban de añadir tienen un límite de tiempo. Al cumplirse, la llamada se corta y se llama a una persona de confianza.
+• Si algo es sospechoso, las personas de confianza reciben un mensaje por SMS o Telegram.
+• Botón de ayuda: al mantenerlo pulsado 3 segundos se llama por orden a las personas de confianza.
+• «Espero una llamada»: para una llamada del hospital o de un repartidor, la protección se puede suavizar un rato.
+
+FÁCIL DE LEER, FÁCIL DE USAR
+• Textos claros, botones grandes, pantallas sencillas
+• Los seres queridos en la pantalla principal, a un toque
+• Contactos, llamadas recientes y teclado siempre a mano
+
+SE CONFIGURA EN FAMILIA
+• Usted la configura en el teléfono de sus padres en unos 5 minutos, con su consentimiento.
+• Los ajustes se protegen con un PIN familiar.
+
+RESPETA SU PRIVACIDAD
+• Su información queda entre usted y su familia.
+• No se usan el micrófono, la cámara ni la galería.
+• Sin anuncios y sin cuenta.
+
+CONVIENE SABER
+• Para proteger el teléfono, WeAreNear debe ser la aplicación de teléfono predeterminada. Por eso usa los contactos y el registro de llamadas.
+• Protege las llamadas telefónicas normales. No cubre las llamadas hechas con aplicaciones de mensajería.
+• Los avisos por SMS usan la tarifa de SMS del teléfono protegido.
+
+Política de privacidad: https://wearenear.app/privacy/#en

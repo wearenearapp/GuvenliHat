@@ -1,0 +1,41 @@
+TITLE
+WeAreNear : stop aux arnaques
+
+SHORT DESCRIPTION
+Protège vos parents des arnaques : seuls leurs contacts peuvent les appeler
+
+FULL DESCRIPTION
+WeAreNear protège le téléphone de vos parents des appels d'escrocs. Les numéros qui ne sont pas dans leurs contacts ne passent pas, et vous êtes prévenu aussitôt, même si vous utilisez un iPhone.
+
+Au téléphone, les escrocs se font passer pour la police, un procureur ou la banque. Ils ne laissent pas le temps de raccrocher et gardent les gens en ligne pendant des heures. Cela peut arriver à tout le monde, et ce n'est jamais la faute de la victime.
+
+WeAreNear est née d'une histoire vraie : une mère a vécu exactement cela. Son but est simple : protéger ceux que nous aimons.
+
+COMMENT ELLE PROTÈGE
+• Les appels masqués et ceux des numéros qui ne sont pas dans les contacts sont bloqués. Le téléphone ne sonne pas du tout.
+• Contre le piège « enregistrez mon numéro » : quand un numéro ajouté récemment appelle, un avertissement clair s'affiche à l'écran.
+• Les appels avec des numéros absents des contacts ou ajoutés récemment ont une durée limitée. Ensuite, l'appel est coupé et une personne de confiance est appelée.
+• Si quelque chose est suspect, les personnes de confiance reçoivent un message par SMS ou Telegram.
+• Bouton d'aide : en appuyant 3 secondes, les personnes de confiance sont appelées l'une après l'autre.
+• « J'attends un appel » : pour un appel de l'hôpital ou d'un livreur, la protection peut être assouplie un moment.
+
+FACILE À LIRE, FACILE À UTILISER
+• Textes clairs, grands boutons, écrans simples
+• Les proches sur l'écran principal, à portée d'un doigt
+• Contacts, appels récents et clavier toujours accessibles
+
+À CONFIGURER ENSEMBLE
+• Vous la configurez sur le téléphone de vos parents en 5 minutes environ, avec leur accord.
+• Les réglages sont protégés par un code PIN familial.
+
+RESPECTUEUSE DE LA VIE PRIVÉE
+• Vos informations restent entre vous et votre famille.
+• Le micro, l'appareil photo et la galerie ne sont pas utilisés.
+• Pas de publicité, pas de compte.
+
+BON À SAVOIR
+• Pour protéger le téléphone, WeAreNear doit être l'application Téléphone par défaut. C'est pourquoi elle utilise les contacts et l'historique des appels.
+• Elle protège les appels téléphoniques classiques. Les appels passés par les messageries ne sont pas couverts.
+• Les alertes par SMS utilisent le forfait SMS du téléphone protégé.
+
+Politique de confidentialité : https://wearenear.app/privacy/#en

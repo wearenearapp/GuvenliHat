@@ -217,8 +217,8 @@ class InCallActivity : Activity() {
             Call.STATE_RINGING -> {
                 keypadBox.visibility = View.GONE
                 val row = Ui.row(this)
-                row.addView(Ui.weighted(Ui.button(this, tr("Aç"), Ui.GREEN, 32f) { CallManager.answer() }))
-                row.addView(Ui.weighted(Ui.button(this, tr("Reddet"), Ui.RED, 32f) { CallManager.hangup() }))
+                row.addView(Ui.weighted(Ui.compact(Ui.button(this, tr("Aç"), Ui.GREEN, 32f) { CallManager.answer() }, 32f)))
+                row.addView(Ui.weighted(Ui.compact(Ui.button(this, tr("Reddet"), Ui.RED, 32f) { CallManager.hangup() }, 32f)))
                 controls.addView(row)
             }
             Call.STATE_SELECT_PHONE_ACCOUNT -> {

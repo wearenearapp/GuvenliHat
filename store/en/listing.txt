@@ -1,0 +1,41 @@
+TITLE
+WeAreNear: Scam Call Shield
+
+SHORT DESCRIPTION
+Protects your parents from phone scams: only their contacts can call them
+
+FULL DESCRIPTION
+WeAreNear protects your parents' phone from scam calls. Numbers that aren't saved in their contacts can't get through, and you're told right away, even if you use an iPhone.
+
+Phone scammers pretend to be police officers, prosecutors or bank staff. They give people no chance to hang up and keep them on the line for hours. It can happen to anyone, and it is never the victim's fault.
+
+WeAreNear comes from a true story: a mother went through exactly this. Its aim is simple: to keep the people we love safe.
+
+HOW IT PROTECTS
+• Calls from hidden numbers and from numbers that aren't in the contacts are blocked. The phone doesn't ring at all.
+• Against the "save my number" trick: when a newly added number calls, a clear warning appears on the screen.
+• Calls with numbers that aren't in the contacts or were just added have a time limit. When time is up, the call ends and a trusted contact is called.
+• If something looks suspicious, trusted contacts get a message by SMS or Telegram.
+• Help button: hold it for 3 seconds and trusted contacts are called one after another.
+• "Expecting a call": for a call from a hospital or a delivery service, protection can be relaxed for a while.
+
+EASY TO READ, EASY TO USE
+• Clear text, large buttons, simple screens
+• Loved ones on the main screen, one tap away
+• Contacts, recent calls and keypad always at hand
+
+SET UP TOGETHER
+• You set it up on your parent's phone in about 5 minutes, with their agreement.
+• The settings are protected with a family PIN.
+
+RESPECTS YOUR PRIVACY
+• Your information stays between you and your family.
+• Microphone, camera and gallery are not used.
+• No ads, no account.
+
+GOOD TO KNOW
+• To protect the phone, WeAreNear must be set as the default phone app. That is why it uses contacts and call history.
+• It protects regular phone calls. Calls made through messaging apps are not covered.
+• Alerts by SMS use the SMS plan of the protected phone.
+
+Privacy policy: https://wearenear.app/privacy/#en

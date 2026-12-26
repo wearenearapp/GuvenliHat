@@ -1,0 +1,41 @@
+TITLE
+WeAreNear: Scudo antitruffa
+
+SHORT DESCRIPTION
+Protegge i Suoi genitori dalle truffe: possono chiamare solo i loro contatti
+
+FULL DESCRIPTION
+WeAreNear protegge il telefono dei Suoi genitori dalle chiamate dei truffatori. I numeri che non sono nei loro contatti non possono chiamare e Lei viene avvisato subito, anche se usa un iPhone.
+
+Al telefono i truffatori si fingono polizia, magistrati o banca. Non lasciano il tempo di riagganciare e tengono le persone in linea per ore. Può succedere a chiunque e la colpa non è mai della vittima.
+
+WeAreNear nasce da una storia vera: una madre ha vissuto proprio questo. Lo scopo è semplice: proteggere le persone che amiamo.
+
+COME PROTEGGE
+• Le chiamate da numeri nascosti e da numeri che non sono nei contatti vengono bloccate. Il telefono non squilla affatto.
+• Contro il trucco «salvi il mio numero»: quando chiama un numero aggiunto da poco, sullo schermo appare un avviso chiaro.
+• Le chiamate con numeri che non sono nei contatti o aggiunti da poco hanno un limite di tempo. Poi la chiamata si interrompe e viene chiamata una persona di fiducia.
+• Se qualcosa è sospetto, le persone di fiducia ricevono un messaggio via SMS o Telegram.
+• Pulsante Aiuto: tenendolo premuto per 3 secondi si chiamano in ordine le persone di fiducia.
+• «Aspetto una chiamata»: per una chiamata dall'ospedale o da un corriere, la protezione si può allentare per un po'.
+
+FACILE DA LEGGERE, FACILE DA USARE
+• Testi chiari, pulsanti grandi, schermate semplici
+• I propri cari nella schermata principale, a un tocco
+• Contatti, chiamate recenti e tastiera sempre a portata di mano
+
+SI CONFIGURA INSIEME
+• Lei la configura sul telefono dei Suoi genitori in circa 5 minuti, con il loro consenso.
+• Le impostazioni sono protette da un PIN di famiglia.
+
+RISPETTA LA PRIVACY
+• Le Sue informazioni restano tra Lei e la Sua famiglia.
+• Microfono, fotocamera e galleria non vengono usati.
+• Senza pubblicità e senza account.
+
+DA SAPERE
+• Per proteggere il telefono, WeAreNear deve essere l'app telefono predefinita. Per questo usa i contatti e il registro chiamate.
+• Protegge le normali telefonate. Le chiamate fatte con le app di messaggistica non sono coperte.
+• Gli avvisi via SMS usano il piano SMS del telefono protetto.
+
+Informativa sulla privacy: https://wearenear.app/privacy/#en
