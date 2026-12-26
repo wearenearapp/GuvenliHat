@@ -1136,7 +1136,6 @@ class SettingsActivity : Activity() {
 
         section("Cevap gelmezse")
         note("Telefon 5 dakika arayla 3 kez sorar (yaklaşık 12 dakika), her seferinde 60 saniye çalar. Sessizdeyken de duyulur. Hâlâ cevap yoksa güvenli kişilere konum ve pil bilgisiyle mesaj gider.")
-        choice(listOf(0 to "Alarm sesiyle çalsın", 1 to "Zil sesiyle çalsın"), prefs.checkInSound) { prefs.checkInSound = it }
         @Suppress("DEPRECATION")
         val call = Switch(this)
         call.text = "Mesajdan sonra güvenli kişileri hoparlör açık ara"

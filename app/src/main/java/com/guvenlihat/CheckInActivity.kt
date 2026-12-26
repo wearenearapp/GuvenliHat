@@ -57,6 +57,7 @@ class CheckInActivity : Activity(), TextToSpeech.OnInitListener {
     private var stopped = false
     private var test = false
     private var calling = false
+    private var callSpoken = false
     private var oldAlarmVolume = -1
 
     @Suppress("DEPRECATION")
@@ -192,6 +193,11 @@ class CheckInActivity : Activity(), TextToSpeech.OnInitListener {
         val uri = RingtoneManager.getActualDefaultRingtoneUri(this, type)
             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+        // Geri sayımda önce söz: 20 saniye içinde ne olduğu hemen anlaşılsın
+        if (calling && !callSpoken) {
+            callSpoken = true
+            if (playRecording()) return
+        }
         val own = resources.getIdentifier("checkin_tone", "raw", packageName)
         if (own != 0) {
             try {
