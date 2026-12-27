@@ -1,0 +1,78 @@
+ar-EG
+  ar: OK   ilk ekran telefonun dilinde, dil sorusu yok
+  ar: OK   dil telefonu izliyor
+  ar: OK   ana ekran, koruma açık
+  ar: OK   ayarlarda dil menüsü yok
+  ar: OK   rehberde kayıtlı olmayan numara çalmadı
+  ar: OK   engelleme SMS yakına gitti
+    SMS: Row: 0 body=WeAreNear (الشخص المحمي): اتصل الرقم 5550177042 غير المحفوظ في جهات الاتصال، وتم حظر المكالمة. [12:57]
+  ar: OK   rehberdeki kişi (+1 yazımıyla) çaldı
+  ar: OK   adı göründü
+  ar: OK   açıldı
+  ar: OK   yeni eklenen uyarısı
+  ar: OK   süre dolunca kesildi
+  ar: HATA yakın kendiliğinden aranıyor
+    SMS: Row: 0 body=WeAreNear (الشخص المحمي): استمرت المكالمة مع Police (5550188099، أُضيف حديثاً إلى جهات الاتصال) مدة 1 دقيقة ثم أُنهيت تلقائياً. قد تكون عملية احتيال، يرجى الاتصال فوراً! [12:59]
+    Row: 1 body=WeAreNear (الشخص المحمي): مكالمة مع Police (5550188099)، أُضيف إلى جهات الاتصال خلال آخر 24 ساعة: مكالمة واردة. [12:58]
+    Row: 2 body=WeAreNear (الشخص المحمي): أُضيفت جهة اتصال جديدة: Police (550188099). سيُعامل هذا الرقم كجهة اتصال جديدة لمدة 24 ساعة. [12:58]
+    Row: 3 body=WeAreNear (الشخص المحمي): اتصل الرقم 5550177042 غير المحفوظ في جهات الاتصال، وتم حظر المكالمة. [12:57]
+en-US
+  en: HATA ilk ekran telefonun dilinde, dil sorusu yok
+  en: BULUNAMADI "This phone"
+  en: OK   dil telefonu izliyor
+  en: OK   ana ekran, koruma açık
+  en: OK   ayarlarda dil menüsü yok
+  en: OK   rehberde kayıtlı olmayan numara çalmadı
+  en: OK   engelleme SMS yakına gitti
+    SMS: Row: 0 body=WeAreNear (Protected person): The number 5550177042, which is not in the contacts, called and was blocked. [13:01]
+    Row: 1 body=WeAreNear (Protected person): Contact deleted: Police (550188099). [13:00]
+    Row: 2 body=WeAreNear (Protected person): Contact deleted: Emma (550100101). [13:00]
+  en: HATA rehberdeki kişi (+1 yazımıyla) çaldı
+  en: HATA adı göründü
+  en: BULUNAMADI "Answer"
+  en: HATA açıldı
+  en: BULUNAMADI "Keypad"
+  en: BULUNAMADI "Hang up"
+  en: HATA yeni eklenen uyarısı
+  en: BULUNAMADI "Answer"
+  en: HATA süre dolunca kesildi
+  en: HATA yakın kendiliğinden aranıyor
+    SMS: Row: 0 body=WeAreNear (Protected person): New contact added: Police (550188099). For 24 hours this number will be treated like a new contact. [13:03]
+    Row: 1 body=WeAreNear (Protected person): The number 5550177042, which is not in the contacts, called and was blocked. [13:01]
+    Row: 2 body=WeAreNear (Protected person): Contact deleted: Police (550188099). [13:00]
+    Row: 3 body=WeAreNear (Protected person): Contact deleted: Emma (550100101). [13:00]
+    Row: 4 body=WeAreNear (Protected person):  The phone was restarted. Battery: 100%. [13:00]
+tr-TR
+  tr: HATA ilk ekran telefonun dilinde, dil sorusu yok
+  tr: BULUNAMADI "Bu telefonu"
+  tr: OK   dil telefonu izliyor
+  tr: OK   ana ekran, koruma açık
+  tr: OK   ayarlarda dil menüsü yok
+  tr: HATA rehberde kayıtlı olmayan numara çalmadı
+  tr: OK   engelleme SMS yakına gitti
+    SMS: Row: 0 body=WeAreNear (Korunan kisi):  Telefon yeniden acildi. Pil: %100. [13:05]
+    Row: 1 body=WeAreNear (Protected person): New contact added: Police (550188099). For 24 hours this number will be treated like a new contact. [13:03]
+    Row: 2 body=WeAreNear (Protected person): The number 5550177042, which is not in the contacts, called and was blocked. [13:01]
+  tr: HATA rehberdeki kişi (+1 yazımıyla) çaldı
+  tr: HATA adı göründü
+  tr: BULUNAMADI "Aç"
+  tr: HATA açıldı
+  tr: BULUNAMADI "Tuşlar"
+  tr: BULUNAMADI "Kapat"
+  tr: HATA yeni eklenen uyarısı
+  tr: BULUNAMADI "Aç"
+  tr: HATA süre dolunca kesildi
+  tr: HATA yakın kendiliğinden aranıyor
+    SMS: Row: 0 body=WeAreNear (Korunan kisi): Rehbere yeni kisi eklendi: Police (550188099). Bu numara 24 saat boyunca yeni kisi gibi takip edilecek. [13:08]
+    Row: 1 body=WeAreNear (Korunan kisi):  Telefon yeniden acildi. Pil: %100. [13:05]
+    Row: 2 body=WeAreNear (Protected person): New contact added: Police (550188099). For 24 hours this number will be treated like a new contact. [13:03]
+    Row: 3 body=WeAreNear (Protected person): The number 5550177042, which is not in the contacts, called and was blocked. [13:01]
+    Row: 4 body=WeAreNear (Protected person): Contact deleted: Police (550188099). [13:00]
+Güncelleme: önceden Türkçe kurulmuş, telefon İngilizce
+  tr: OK   Türkçe kaldı
+Almanca telefon (ABD hattı)
+  en: HATA İngilizce açıldı
+Uygulama dili telefon ayarından Arapça yapılır
+  ar: HATA Arapça açıldı
+
+ÇÖKME KAYDI:
