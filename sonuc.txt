@@ -1,0 +1,40 @@
+API 33
+Performing Streamed Install
+Success
+00 [app.wearenear] Hangi telefonu koruyalım? | WeAreNear, korunacak telefona kurulur. | Bu telefonu | Yakınımın telefonunu
+   → Bu telefonu
+01 [app.wearenear] Sizi yalnızca rehberinizdekiler arayabilir | • Rehberde kayıtlı olmayan numaralar sizi arayamaz, telefon hiç çalmaz | Kabul ediyorum | Şimdi değil
+   → Kabul ediyorum
+02 [app.wearenear] Adım 1 / 6 | Koruma için birkaç izin | Kişiler | Rehberinizdekiler sizi arayabilsin diye | Telefon ve arama kaydı | Arama yapabilin ve son aramalarınızı görün diye | Bildirimler | Önemli bir durumda haberiniz olsun diye | ✓ Bilgileriniz sizinle aileniz arasında kalır | ✓ Mikrofon, kamera ve galeri kullanılmaz | Devam et | Takıldınız mı? Bize yazın
+   → Devam et
+03 [app.wearenear] Adım 2 / 6 | Korumayı başlatın | WeAreNear aramaları süzebilmek için telefon uygulamanız olur. Rehberin | Başlat | Diğer ayarlara geç | Takıldınız mı? Bize yazın
+   → Başlat
+04 [com.google.android.permissioncontroller] WeAreNear, varsayılan telefon uygulamanız olarak ayarlansın mı? | Telefon | Mevcut varsayılan | WeAreNear | İptal | Varsayılan olarak ayarla
+   → Diğer ayarlara geç
+05 [app.wearenear] Adım 3 / 6 | Kime haber verelim? | Oğlunuz, kızınız ya da güvendiğiniz bir yakınınız olabilir. Telefonu y | Bu telefonu kim kullanıyor? | Annem | Rehberden seç | Numarayı yaz | Diğer ayarlara geç | Takıldınız mı? Bize yazın
+   → Numarayı yaz
+06 [app.wearenear] Güvenli kişi ekle | Ad (ör. Ayşe) | Numara (05xx...) | VAZGEÇ | EKLE
+   → EKLE
+07 [app.wearenear] Adım 4 / 6 | Aileye haber gitsin | Önemli bir durumda seçtiğiniz kişiye SMS gider. Bu izin yalnızca mesaj | İzin ver | Diğer ayarlara geç | Takıldınız mı? Bize yazın
+   → İzin ver
+08 [com.google.android.permissioncontroller] WeAreNear uygulamasının SMS mesajları göndermesine ve görüntülemesine  | İzin ver | İzin verme
+   → İzin ver
+09 [app.wearenear] Adım 4 / 6 | ✓ Aileye haber açık | Önemli bir durumda Kizim mesaj alır. Bu izin yalnızca mesaj göndermek  | Diğer ayarlara geç | Deneme SMS'i gönder | "Erişim reddedildi" çıkarsa: Uygulama bilgisi sayfasında sağ üstteki ⋮ | Uygulama bilgisini aç | Takıldınız mı? Bize yazın
+   → Diğer ayarlara geç
+10 [app.wearenear] Adım 5 / 6 | Ayarları kilitleyelim | Ayarlar yanlışlıkla değişmesin diye en az 4 rakamlı bir PIN belirleyin | PIN | PIN tekrar | Kaydet | Takıldınız mı? Bize yazın
+   → Kaydet
+11 [app.wearenear] Adım 6 / 6 | Son adım: simgeyi yerine koyun | El alışkanlığıyla hep aynı yere dokunulur. Ana ekranda eski Telefon si | ✓ Yaptım | Diğer ayarlara geç | Takıldınız mı? Bize yazın
+   → Diğer ayarlara geç
+12 [app.wearenear] Koruma henüz açık değil | Eksik kalanlar: | – Önce bir düğmeyi açın | – simgeyi yerine koyun | Şimdi tamamla | Ayarları kontrol et
+BİTİŞ EKRANI
+Telefon uygulaması: name=android.app.role.DIALER
+        holders=com.google.android.dialer
+      }
+      {
+Arama süzme: name=android.app.role.CALL_SCREENING
+      }
+      {
+        name=android.app.role.SYSTEM_NOTIFICATION_INTELLIGENCE
+Yabancı arama çalıyor mu: True
+
+ÇÖKME:
