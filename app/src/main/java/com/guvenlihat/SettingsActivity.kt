@@ -122,8 +122,9 @@ class SettingsActivity : BaseActivity() {
         // Şifre alanı sabit genişlikli yazı ve soldan sağa düzen kullanır; Arapçada ipucu ters sırada çıkıyordu
         e.typeface = android.graphics.Typeface.DEFAULT
         if (L.rtl) {
-            e.textDirection = View.TEXT_DIRECTION_RTL
-            e.gravity = Gravity.START or Gravity.CENTER_VERTICAL
+            // Şifre alanında textDirection dinlenmez; sıra işaretle, hizalama sağa sabitlenerek verilir
+            e.hint = "\u2067$hint\u2069"
+            e.gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
         }
         return e
     }

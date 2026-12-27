@@ -7,9 +7,6 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.CallLog
-import android.animation.Animator
-import android.animation.AnimatorListenerAdapter
-import android.animation.ValueAnimator
 import android.graphics.Color
 import android.os.Build
 import android.view.MotionEvent
@@ -641,46 +638,53 @@ class MainActivity : BaseActivity() {
         row.addView(texts, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         frame.addView(row, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
 
-        var animator: ValueAnimator? = null
-        frame.setOnTouchListener { v, ev ->
-            when (ev.actionMasked) {
-                MotionEvent.ACTION_DOWN -> {
-                    animator?.cancel()
-                    animator = ValueAnimator.ofFloat(0f, 1f).apply {
-                        duration = 3000
-                        addUpdateListener { a ->
-                            val f = a.animatedValue as Float
-                            fill.layoutParams = fill.layoutParams.apply { width = (v.width * f).toInt() }
-                            fill.requestLayout()
-                            val left = 3 - (f * 3).toInt()
-                            hint.text = if (left > 0) tr("Bırakmayın... {0}", left) else tr("Gönderiliyor")
-                        }
-                        addListener(object : AnimatorListenerAdapter() {
-                            private var cancelled = false
-                            override fun onAnimationCancel(animation: Animator) {
-                                cancelled = true
-                            }
-                            override fun onAnimationEnd(animation: Animator) {
-                                if (!cancelled) triggerHelp()
-                            }
-                        })
-                        start()
-                    }
-                    true
+        // Süre saatle ölçülür, animasyonla değil: telefonda "animasyonları kaldır" açıksa animasyon anında biter
+        // ve tek dokunuş yardım çağırırdı (28 Ara 2026, sanal telefonda görüldü).
+        val holdMs = 3000L
+        var startedAt = 0L
+        val tick = object : Runnable {
+            override fun run() {
+                if (startedAt == 0L) return
+                val passed = android.os.SystemClock.elapsedRealtime() - startedAt
+                fill.layoutParams = fill.layoutParams.apply { width = (frame.width * minOf(passed, holdMs) / holdMs).toInt() }
+                if (passed >= holdMs) {
+                    startedAt = 0L
+                    hint.text = tr("Gönderiliyor")
+                    triggerHelp()
+                    return
                 }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    val done = animator?.isRunning == false
-                    animator?.cancel()
-                    if (!done) {
-                        fill.layoutParams = fill.layoutParams.apply { width = 0 }
-                        fill.requestLayout()
-                        hint.text = tr("3 saniye basılı tutun")
-                    }
-                    true
-                }
-                else -> true
+                val left = 3 - (passed / 1000).toInt()
+                val text = tr("Bırakmayın... {0}", left)
+                if (hint.text.toString() != text) hint.text = text
+                frame.postDelayed(this, 33)
             }
         }
+        val reset = {
+            if (startedAt != 0L) {
+                startedAt = 0L
+                frame.removeCallbacks(tick)
+                fill.layoutParams = fill.layoutParams.apply { width = 0 }
+                hint.text = tr("3 saniye basılı tutun")
+            }
+        }
+        frame.setOnTouchListener { _, ev ->
+            when (ev.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    startedAt = android.os.SystemClock.elapsedRealtime()
+                    frame.removeCallbacks(tick)
+                    frame.post(tick)
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> reset()
+            }
+            true
+        }
+        // Ekran değişirse yarım kalan basış yardım çağırmasın
+        frame.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) {}
+            override fun onViewDetachedFromWindow(v: View) {
+                startedAt = 0L
+            }
+        })
         frame.contentDescription = tr("Yardım düğmesi. Yardım çağırmak için 3 saniye basılı tutun.")
         return frame
     }

@@ -79,7 +79,8 @@ def full():
     start(); screen_has('✓ Koruma Açık', 'ana ekran, koruma açık')
     n = find(tr('Yardım'))  # 3 saniye dolmadan bırakılır, çağrı gitmez
     if n:
-        b = n[2]; x, y = (b[0]+b[2])//2, (b[1]+b[3])//2; h = subprocess.Popen(['adb', 'shell', f'input swipe {x} {y} {x} {y} 2300']); time.sleep(1.4); snap(); h.wait(); time.sleep(1)
+        b = n[2]; x, y = (b[0]+b[2])//2, (b[1]+b[3])//2; h = subprocess.Popen(['adb', 'shell', f'input swipe {x} {y} {x} {y} 2300']); time.sleep(1.4); snap(); h.wait(); time.sleep(1); sh(f'input tap {x} {y}'); time.sleep(4)
+        check('body=' not in sms() and find(tr('Yardım')) is not None, 'Yardım: kısa dokunuş ve 2,3 sn basış çağrı göndermedi')
     tap(tr('Tuşlar')); sh('input tap 540 900'); snap(); sh('input keyevent 4'); time.sleep(1)
     tap(tr('⚙ Aile')); snap(); check(find('Language / Dil', True) is None, 'ayarlarda dil menüsü yok'); sh('input keyevent 4'); sh('input keyevent 3'); time.sleep(1)
     # 1) rehberde kayıtlı olmayan
@@ -97,13 +98,19 @@ def full():
     contact('Police', NEW); time.sleep(6)
     gsm('call', NEW); time.sleep(7); sh(f'am start -n {PKG}/com.guvenlihat.InCallActivity'); time.sleep(2)
     screen_has('⚠ Rehbere Yeni Eklendi', 'yeni eklenen uyarısı'); tap(tr('Aç')); time.sleep(58)
-    for _ in range(8):
-        if find(tr('Bu konuşma güvenliğiniz için sonlandırıldı.'), True): break
-        time.sleep(1.5)
-    screen_has('Bu konuşma güvenliğiniz için sonlandırıldı.', 'süre dolunca kesildi'); time.sleep(5); snap()
+    cut = False  # uyarı, yakın açınca kaybolur; bir kez görülmesi yeter
+    for _ in range(25):
+        if find(tr('Bu konuşma güvenliğiniz için sonlandırıldı.'), True): cut = True; break
+        time.sleep(0.6)
+    snap(); check(cut, 'süre dolunca kesildi'); time.sleep(5); snap()
     check(find('Emma', True) is not None, 'yakın kendiliğinden arandı'); gsm('cancel', SAFE); time.sleep(3)
     s = sms(); log.append('    SMS: ' + '\n    '.join(l[:300] for l in s.splitlines()[:5]))
     sh('input keyevent 3')
+    # 4) Yardım: 3 saniye dolunca çağrı gider
+    time.sleep(3); sh('content delete --uri content://sms'); start(); n = find(tr('Yardım'))
+    if n:
+        b = n[2]; x, y = (b[0]+b[2])//2, (b[1]+b[3])//2; sh(f'input swipe {x} {y} {x} {y} 4000'); time.sleep(5); snap()
+        check('body=' in sms(), 'Yardım: 3 saniye basınca çağrı gitti'); gsm('cancel', SAFE)
 def save(name):
     global shots
     W = 8; H = max(s.height for s in shots); im = Image.new('RGB', (W*276, -(-len(shots)//W)*(H+6)), 'white')
