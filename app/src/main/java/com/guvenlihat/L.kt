@@ -47,6 +47,12 @@ object L {
     private val PLACEHOLDER = Regex("\\{(\\d)\\}")
     private val NUMBER_LIKE = Regex("[+\\d][\\d ()./-]{4,}")
 
+    /** Yayındaki diller. Öbürleri çevirileri bilen biri okuyunca eklenir (yalnız gösterim sürümünde görünürler). */
+    private val RELEASED = setOf("tr", "en", "ar")
+
+    /** Kayıtlı değer: uygulama telefonun dilini izler. */
+    private const val AUTO = "auto"
+
     val current: Lang get() = LANGS.firstOrNull { it.code == code } ?: LANGS.last()
     val rtl: Boolean get() = code == "ar" || code == "ur"
 
@@ -55,7 +61,21 @@ object L {
         get() = if (rtl || code == "hi" || code == "bn") Locale.forLanguageTag("$code-${current.country}-u-nu-latn") else Locale(code, current.country)
 
     fun init(app: Application) {
-        load(app, Prefs(app).language.ifEmpty { defaultFor(app) })
+        load(app, startLanguage(app))
+        app.registerComponentCallbacks(object : android.content.ComponentCallbacks {
+            // Telefonun dili uygulama açıkken değişirse koruma mesajları da yeni dilde gitsin
+            override fun onConfigurationChanged(c: android.content.res.Configuration) {
+                if (Demo.on || Prefs(app).language != AUTO) return
+                val next = forPhone(app, c.locales[0])
+                if (next == code) return
+                load(app, next)
+                CallNotification.createChannels(app)
+                if (Prefs(app).announceCaller) CallerAnnouncer.reload(app)
+            }
+
+            @Deprecated("Deprecated in Java")
+            override fun onLowMemory() {}
+        })
         app.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
             override fun onActivityCreated(a: Activity, state: Bundle?) = apply(a)
             override fun onActivityStarted(a: Activity) {}
@@ -67,13 +87,24 @@ object L {
         })
     }
 
-    /** Seçim yapılmadıysa: deneme sürümünde İngilizce; güncelleyen kullanıcıda Türkçe; yoksa telefonun dili. */
-    private fun defaultFor(ctx: Context): String {
+    /**
+     * Yeni kurulan uygulama telefonun dilini izler. Uygulamayı önceden Türkçe kurmuş olan
+     * güncellemeden sonra da Türkçe kalır.
+     */
+    private fun startLanguage(ctx: Context): String {
         if (BuildConfig.LEGACY) return "tr"
-        if (BuildConfig.LANG_TEST) return "en"
-        if (Prefs(ctx).consentAt > 0L) return "tr"
-        val phone = Locale.getDefault().language
-        return if (LANGS.any { it.code == phone }) phone else "en"
+        val prefs = Prefs(ctx)
+        if (Demo.on) return prefs.language.ifEmpty { "en" }
+        if (prefs.language.isEmpty()) prefs.language = if (prefs.consentAt > 0L) "tr" else AUTO
+        return if (prefs.language == AUTO) forPhone(ctx, Locale.getDefault()) else prefs.language
+    }
+
+    /** Türkçe, İngilizce ve Arapça telefonda o dil; başka dillerde Türkiye hattı varsa (ya da hat yoksa) Türkçe, yoksa İngilizce. */
+    private fun forPhone(ctx: Context, locale: Locale): String {
+        val phone = locale.language
+        if (phone in RELEASED) return phone
+        val sim = PhoneUtils.simCountry(ctx)
+        return if (sim.isEmpty() || sim == "tr") "tr" else "en"
     }
 
     fun choose(ctx: Context, newCode: String) {

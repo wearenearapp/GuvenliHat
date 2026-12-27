@@ -1,0 +1,121 @@
+"""Gerçek uygulamayı (play) telefonun diline göre açar; engelleme, gelen arama, süre sınırı ve SMS'i gerçek aramalarla dener."""
+import io, json, os, re, subprocess, sys, time
+import xml.etree.ElementTree as ET
+from PIL import Image
+PKG = 'app.wearenear'; APK = 'app/build/outputs/apk/play/debug/app-play-debug.apk'; OUT = 'ekranlar'; os.makedirs(OUT, exist_ok=True)
+SAFE, SAFE_INT, STRANGER, NEW = '5550100101', '+15550100101', '5550177042', '5550188099'
+T = {'tr': {}}
+for c in ('en', 'ar'): T[c] = json.load(open(f'app/src/main/assets/lang/{c}.json', encoding='utf8'))
+cur = 'tr'; shots = []; log = []
+def tr(k): return T[cur].get(k) or (T['en'].get(k) if cur != 'tr' else None) or k.split('§')[0]
+def adb(*a, b=False, t=120):
+    r = subprocess.run(['adb', *a], capture_output=True, timeout=t)
+    return r.stdout if b else (r.stdout + r.stderr).decode('utf8', 'replace')
+def sh(c): return adb('shell', c)
+def dump():
+    for _ in range(6):
+        sh('uiautomator dump /sdcard/u.xml'); x = adb('exec-out', 'cat', '/sdcard/u.xml')
+        try:
+            return [(n.get('text') or '', n.get('class'), list(map(int, re.findall(r'-?\d+', n.get('bounds'))))) for n in ET.fromstring(x).iter('node')]
+        except Exception: time.sleep(1)
+    return []
+def snap():
+    im = Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p', b=True))).convert('RGB'); shots.append(im.resize((270, int(im.height*270/im.width))))
+def norm(s): return re.sub(r'[\u2066-\u2069]', '', s).strip().casefold()
+def find(t, part=False, ns=None):
+    for n in ns if ns is not None else dump():
+        if norm(n[0]) == norm(t) or (part and norm(t) in norm(n[0])): return n
+def tap(t, part=False, tries=4):
+    for _ in range(tries):
+        n = find(t, part)
+        if n: b = n[2]; sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); time.sleep(1.2); return True
+        time.sleep(1)
+    log.append(f'  {cur}: BULUNAMADI "{t}"'); snap(); return False
+def check(ok, what): log.append(f'  {cur}: {"OK  " if ok else "HATA"} {what}'); print(log[-1], flush=True); return ok
+def screen_has(k, what): snap(); return check(find(tr(k), True) is not None, what)
+def boot():
+    adb('wait-for-device')
+    for _ in range(90):
+        if sh('getprop sys.boot_completed').strip() == '1' and 'package:' in sh('pm path android'): break
+        time.sleep(2)
+    time.sleep(12)
+def locale(tag):
+    adb('root'); time.sleep(3); adb('wait-for-device')
+    sh(f'setprop persist.sys.locale {tag}'); sh('setprop sys.boot_completed 0'); sh('stop'); time.sleep(3); sh('start'); boot()
+    sh('input keyevent 82'); sh('wm dismiss-keyguard'); time.sleep(2)
+def contact(name, num):
+    sh("content insert --uri content://com.android.contacts/raw_contacts --bind account_type:n: --bind account_name:n:")
+    i = re.findall(r'_id=(\d+)', sh('content query --uri content://com.android.contacts/raw_contacts --projection _id'))[-1]
+    sh(f"content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:{i} --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:'{name}'")
+    sh(f"content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:{i} --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:{num} --bind data2:i:2")
+PREF = f'/data/data/{PKG}/shared_prefs/guvenli_hat.xml'
+def prefs(): return sh(f'cat {PREF}')
+def setprefs(d):
+    sh(f'am force-stop {PKG}'); time.sleep(1); root = ET.fromstring(prefs())
+    for k, (kind, v) in d.items():
+        for e in [e for e in root if e.get('name') == k]: root.remove(e)
+        e = ET.SubElement(root, kind, name=k)
+        if kind == 'string': e.text = v
+        else: e.set('value', str(v))
+    open('/tmp/p.xml', 'wb').write(ET.tostring(root, encoding='utf-8', xml_declaration=True))
+    own = sh(f'stat -c %u:%g {PREF}').strip(); adb('push', '/tmp/p.xml', '/data/local/tmp/p.xml'); sh(f'cat /data/local/tmp/p.xml > {PREF}; chown {own} {PREF}')
+def install():
+    adb('uninstall', PKG); print(adb('install', '-g', APK).strip()[-40:])
+def roles():
+    for r in ('DIALER', 'CALL_SCREENING'): sh(f'cmd role add-role-holder android.app.role.{r} {PKG}')
+    time.sleep(3)
+def start(): sh(f'am start -n {PKG}/com.guvenlihat.MainActivity'); time.sleep(5)
+def sms(): return sh('content query --uri content://sms --projection body --sort "_id DESC"')
+def gsm(op, n): adb('emu', 'gsm', op, n)
+def full():
+    sh('content delete --uri content://com.android.contacts/raw_contacts'); sh('content delete --uri content://sms')
+    contact('Emma', SAFE); install(); start()
+    snap(); ns = dump()
+    check(find(tr('Hangi telefonu koruyalım?'), ns=ns) is not None, 'ilk ekran telefonun dilinde, dil sorusu yok')
+    tap(tr('Bu telefonu')); snap(); tap(tr('Kabul ediyorum')); time.sleep(2); snap()
+    roles(); start()
+    check('>auto<' in prefs(), 'dil telefonu izliyor')
+    setprefs({'setup_done': ('boolean', 'true'), 'notify_method': ('string', 'SMS'), 'limit_minutes': ('int', 1), 'safe_contacts': ('string', json.dumps([{'name': 'Emma', 'number': SAFE}]))})
+    start(); screen_has('✓ Koruma Açık', 'ana ekran, koruma açık')
+    tap(tr('Tuşlar')); sh('input tap 540 900'); snap(); sh('input keyevent 4'); time.sleep(1)
+    tap(tr('⚙ Aile')); snap(); check(find('Language / Dil', True) is None, 'ayarlarda dil menüsü yok'); sh('input keyevent 4'); sh('input keyevent 3'); time.sleep(1)
+    # 1) rehberde kayıtlı olmayan
+    gsm('call', STRANGER); time.sleep(7); snap()
+    check(find(tr('Sizi Arıyor')) is None and 'mCallState=1' not in sh('dumpsys telephony.registry'), 'rehberde kayıtlı olmayan numara çalmadı')
+    gsm('cancel', STRANGER); time.sleep(4)
+    want = norm(tr('Rehberde kayıtlı olmayan {0} numarası aradı, arama engellendi.').split('{0}')[0 if cur != 'tr' else 0])[:14]
+    s = sms(); check(STRANGER in s, 'engelleme SMS yakına gitti'); log.append('    SMS: ' + '\n    '.join(l[:260] for l in s.splitlines()[:3]))
+    # 2) rehberdeki (uluslararası yazımla)
+    gsm('call', SAFE_INT); time.sleep(7); snap()
+    sh(f'am start -n {PKG}/com.guvenlihat.InCallActivity'); time.sleep(2)
+    screen_has('Sizi Arıyor', 'rehberdeki kişi (+1 yazımıyla) çaldı'); check(find('Emma', True) is not None, 'adı göründü')
+    tap(tr('Aç')); time.sleep(3); screen_has('Görüşme Sürüyor', 'açıldı'); tap(tr('Tuşlar')); snap(); tap(tr('Kapat')); time.sleep(4)
+    # 3) yeni eklenen numara, 1 dakikada kesilir, yakın aranır
+    contact('Police', NEW); time.sleep(6)
+    gsm('call', NEW); time.sleep(7); sh(f'am start -n {PKG}/com.guvenlihat.InCallActivity'); time.sleep(2)
+    screen_has('⚠ Rehbere Yeni Eklendi', 'yeni eklenen uyarısı'); tap(tr('Aç')); time.sleep(58)
+    for _ in range(8):
+        if find(tr('Bu konuşma güvenliğiniz için sonlandırıldı.'), True): break
+        time.sleep(1.5)
+    screen_has('Bu konuşma güvenliğiniz için sonlandırıldı.', 'süre dolunca kesildi'); time.sleep(5); snap()
+    d = adb('emu', 'gsm', 'list'); check(SAFE in d, 'yakın kendiliğinden aranıyor'); gsm('cancel', SAFE); time.sleep(3)
+    s = sms(); log.append('    SMS: ' + '\n    '.join(l[:300] for l in s.splitlines()[:5]))
+    sh('input keyevent 3')
+def save(name):
+    global shots
+    W = 8; H = max(s.height for s in shots); im = Image.new('RGB', (W*276, -(-len(shots)//W)*(H+6)), 'white')
+    for j, s in enumerate(shots): im.paste(s, (j % W*276, j//W*(H+6)))
+    im.save(f'{OUT}/{name}.jpg', quality=82); shots = []
+try:
+    boot(); sh('settings put global heads_up_notifications_enabled 1')
+    for tag, c in (('ar-EG', 'ar'), ('en-US', 'en'), ('tr-TR', 'tr')):
+        cur = c; log.append(tag); locale(tag); full(); save(tag)
+    log.append('Güncelleme: önceden Türkçe kurulmuş, telefon İngilizce'); locale('en-US'); cur = 'tr'
+    x = ET.fromstring(prefs()); setprefs({'language': ('string', '')}); start(); screen_has('✓ Koruma Açık', 'Türkçe kaldı')
+    log.append('Almanca telefon (ABD hattı)'); cur = 'en'; locale('de-DE'); install(); start(); screen_has('Hangi telefonu koruyalım?', 'İngilizce açıldı')
+    log.append('Uygulama dili telefon ayarından Arapça yapılır'); cur = 'ar'; sh(f'cmd locale set-app-locales {PKG} --user 0 --locales ar'); time.sleep(2); sh(f'am force-stop {PKG}'); start(); screen_has('Hangi telefonu koruyalım?', 'Arapça açıldı')
+    save('diger')
+except Exception as e:
+    import traceback; log.append(traceback.format_exc()[-1500:]); shots and save('hata')
+crash = adb('logcat', '-d', '-b', 'crash')
+open(f'{OUT}/sonuc.txt', 'w', encoding='utf8').write('\n'.join(log) + '\n\nÇÖKME KAYDI:\n' + crash[-5000:])

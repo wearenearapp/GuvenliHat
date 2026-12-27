@@ -1135,7 +1135,6 @@ class SettingsActivity : BaseActivity() {
         smallButton(tr("Bildirim ayarlarını aç"), Ui.GRAY) { Setup.openNotificationSettings(this) }
 
         // Dil: başlık iki dilde, yanlış dil seçen de bulabilsin
-        if (!BuildConfig.LEGACY && !Demo.on) languageSection()
 
         // Destek (deneme sürecinde testçiler için)
         section(tr("Destek"))

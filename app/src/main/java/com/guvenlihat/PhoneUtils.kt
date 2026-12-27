@@ -27,18 +27,29 @@ object PhoneUtils {
 
     /**
      * Türkiye'de alan kodlu numara hep 10 hanedir. Başka ülkelerde ülke kodlu ve 0'lı yazım
-     * (+33 6..., 06...) 10. hanede ayrıştığı için son 9 hane karşılaştırılır.
+     * (+33 6..., 06...) 10. hanede ayrıştığı için son 9 hane, numarası daha kısa olan
+     * ülkelerde son 8 ya da 7 hane karşılaştırılır.
      */
     @Volatile
     private var keyDigits = 10
 
+    /** Numarası 8 haneli ülkeler: ülke kodlu yazımda son 9 hane yerel yazımla tutmaz. */
+    private val EIGHT_DIGITS = setOf("qa", "kw", "bh", "om", "tn", "no", "dk", "sg", "hk", "mt", "cy", "lv", "lt", "ee")
+
+    /** SIM'in ülkesi, küçük harfle; hat yoksa boş. */
+    fun simCountry(ctx: Context): String = try {
+        ctx.getSystemService(android.telephony.TelephonyManager::class.java)?.simCountryIso?.lowercase(java.util.Locale.US) ?: ""
+    } catch (e: Exception) {
+        ""
+    }
+
     fun initRegion(ctx: Context) {
-        val sim = try {
-            ctx.getSystemService(android.telephony.TelephonyManager::class.java)?.simCountryIso?.lowercase(java.util.Locale.US)
-        } catch (e: Exception) {
-            null
+        keyDigits = when (simCountry(ctx)) {
+            "", "tr" -> 10
+            in EIGHT_DIGITS -> 8
+            "lb", "is" -> 7
+            else -> 9
         }
-        keyDigits = if (sim.isNullOrEmpty() || sim == "tr") 10 else 9
     }
 
     /** Anahtarı mesajda gösterilecek hâle getirir (baştaki haneler anahtarda yok). */

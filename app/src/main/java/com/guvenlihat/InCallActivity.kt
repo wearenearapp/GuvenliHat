@@ -172,7 +172,7 @@ class InCallActivity : BaseActivity() {
         val number = PhoneUtils.numberOf(call)
         val info = CallManager.info(call)
         val name = PhoneUtils.contactName(this, number) ?: PhoneUtils.safeName(Prefs(this), number)
-        nameView.text = name ?: (number ?: tr("Gizli Numara"))
+        nameView.text = L.isolateNumbers(name ?: (number ?: tr("Gizli Numara")))
         val suspicious = name == null && info?.unknown == true
         val key = (number ?: "gizli") + suspicious
         if (key != avatarKey) {
@@ -191,7 +191,7 @@ class InCallActivity : BaseActivity() {
                 numberView.setTextColor(Ui.WARN_ON_DARK)
             }
             name != null -> {
-                numberView.text = number ?: ""
+                numberView.text = L.isolateNumbers(number ?: "")
                 numberView.setTextColor(Ui.LIGHT)
             }
             info?.unknown == true -> {
@@ -269,6 +269,7 @@ class InCallActivity : BaseActivity() {
         val keys = listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"), listOf("*", "0", "#"))
         for (rowKeys in keys) {
             val row = Ui.row(this)
+            row.layoutDirection = View.LAYOUT_DIRECTION_LTR
             for (k in rowKeys) {
                 row.addView(Ui.weighted(Ui.button(this, k, Ui.KEY, 28f) {
                     val c = CallManager.primaryCall() ?: return@button

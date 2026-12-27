@@ -3,6 +3,7 @@ package com.guvenlihat
 import android.app.Activity
 import android.os.Bundle
 import android.view.Gravity
+import android.view.View
 import android.widget.TextView
 
 /** Büyük tuşlu numara çevirme ekranı. Sistem "Ara/Çevir" istekleri de buraya gelir. */
@@ -28,6 +29,8 @@ class DialpadActivity : BaseActivity() {
         val keys = listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"), listOf("*", "0", "#"))
         for (rowKeys in keys) {
             val row = Ui.row(this)
+            // Tuş takımı sağdan sola dillerde de 1 2 3 dizilir
+            row.layoutDirection = View.LAYOUT_DIRECTION_LTR
             for (k in rowKeys) {
                 row.addView(Ui.weighted(Ui.button(this, k, Ui.KEY, 34f) {
                     if (number.length < 20) number.append(k)
@@ -57,6 +60,7 @@ class DialpadActivity : BaseActivity() {
 
     private fun refresh() {
         display.text = if (number.isEmpty()) tr("Numara Girin") else number.toString()
+        display.textDirection = if (number.isEmpty()) View.TEXT_DIRECTION_FIRST_STRONG else View.TEXT_DIRECTION_LTR
         display.setTextColor(if (number.isEmpty()) Ui.GRAY else Ui.TEXT)
     }
 }

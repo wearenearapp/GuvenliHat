@@ -77,7 +77,7 @@ class MainActivity : BaseActivity() {
         val first = Prefs(this)
         first.initSetupState()
         if (first.consentAt == 0L) {
-            if (!BuildConfig.LEGACY && first.language.isEmpty()) {
+            if (Demo.on && first.language.isEmpty()) {
                 askLanguage()
             } else if (!BuildConfig.LEGACY && !first.ownerConfirmed && !Setup.isDefaultDialer(this)) {
                 if (!relativeChosen) askWhosePhone()
