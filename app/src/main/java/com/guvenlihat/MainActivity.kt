@@ -148,7 +148,6 @@ class MainActivity : BaseActivity() {
 
         migrationNotice()
         notifyQuestion(prefs)
-        iconReminder(prefs)
 
         // Yardım düğmesi ve "yanlışlıkla bastım" seçeneği
         if (prefs.helpButtonEnabled) {
@@ -199,6 +198,9 @@ class MainActivity : BaseActivity() {
         if (blocked > 0) {
             content.addView(Ui.label(this, tr("🛡 Şimdiye kadar {0} arama engellendi", blocked), 19f, Ui.GREEN_DARK, bold = true))
         }
+
+        // Yardım ve Arama Bekliyorum'un altında: küçük telefonda onları ekranın dışına itmesin
+        iconReminder(prefs)
 
         content.addView(Ui.label(this, tr("Yakınlarım"), 20f, Ui.SECONDARY, bold = true).apply {
             setPadding(0, Ui.dp(this@MainActivity, 10), 0, Ui.dp(this@MainActivity, 4))
