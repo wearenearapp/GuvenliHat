@@ -1,0 +1,58 @@
+"""Kurulumu gerçek kullanıcı gibi (izinler verilmeden) baştan sona gezer; eski Android sürümlerinde takılma arar."""
+import io, os, re, subprocess, time
+import xml.etree.ElementTree as ET
+from PIL import Image
+PKG='app.wearenear'; APK='app/build/outputs/apk/play/debug/app-play-debug.apk'; API=os.environ['API']; OUT='ekranlar'; os.makedirs(OUT,exist_ok=True)
+shots=[]; log=[f'API {API}']
+def adb(*a,b=False):
+    r=subprocess.run(['adb',*a],capture_output=True,timeout=120); return r.stdout if b else (r.stdout+r.stderr).decode('utf8','replace')
+def sh(c): return adb('shell',c)
+def nodes():
+    for _ in range(5):
+        sh('uiautomator dump /sdcard/u.xml')
+        try: return [(n.get('text') or '',n.get('class'),n.get('package'),list(map(int,re.findall(r'-?\d+',n.get('bounds')))),n.get('checked')) for n in ET.fromstring(adb('exec-out','cat','/sdcard/u.xml')).iter('node')]
+        except Exception: time.sleep(1)
+    return []
+def low(s): return s.replace('İ','i').replace('I','ı').lower().strip()
+def snap():
+    im=Image.open(io.BytesIO(adb('exec-out','screencap','-p',b=True))).convert('RGB'); shots.append(im.resize((270,int(im.height*270/im.width))))
+def hit(n): b=n[3]; sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); time.sleep(2.2)
+def boot():
+    adb('wait-for-device')
+    for _ in range(90):
+        if sh('getprop sys.boot_completed').strip()=='1' and 'package:' in sh('pm path android'): break
+        time.sleep(2)
+    time.sleep(12)
+try:
+    boot(); adb('root'); time.sleep(3); adb('wait-for-device'); sh('setprop persist.sys.locale tr-TR'); sh('setprop sys.boot_completed 0'); sh('stop'); time.sleep(3); sh('start'); boot(); sh('input keyevent 82'); sh('wm dismiss-keyguard')
+    log.append(adb('install',APK).strip()[-60:]); sh(f'am start -n {PKG}/com.guvenlihat.MainActivity'); time.sleep(6)
+    ORDER=['bu telefonu','kabul ediyorum','tamam, anladım','varsayılan olarak ayarla','varsayılan yap','izin ver','uygulamayı kullanırken','numarayı yaz','ekle','devam et','diğer ayarlara geç','✓ yaptım','kaydet','tamam']
+    last=''; same=0
+    for i in range(45):
+        ns=nodes(); snap(); txt=' | '.join(n[0].replace('\n',' ')[:70] for n in ns if n[0])[:420]; log.append(f'{i:02d} [{(ns[0][2] if ns else "?")}] {txt}')
+        same=same+1 if txt==last else 0; last=txt
+        if same>=3: log.append('TAKILDI'); break
+        edits=[n for n in ns if n[1]=='android.widget.EditText']
+        if edits and any(low(n[0])=='ekle' for n in ns):
+            hit(edits[0]); sh('input text Kizim'); hit(edits[1]); sh('input text 05990000000'); sh('input keyevent 4'); time.sleep(1); ns=nodes()
+        elif edits and any(low(n[0])=='kaydet' for n in ns):
+            for e in edits[-2:]: hit(e); sh('input text 1234')
+            sh('input keyevent 4'); time.sleep(1); ns=nodes()
+        radio=[n for n in ns if n[0]=='WeAreNear' and n[2] and n[2]!=PKG]
+        if radio and any('varsayılan' in low(n[0]) for n in ns): hit(radio[-1]); ns=nodes()
+        for o in ORDER:
+            c=[n for n in ns if low(n[0])==o]
+            if c: log.append('   → '+c[-1][0]); hit(c[-1]); break
+        else:
+            sh('input swipe 500 1300 500 500'); time.sleep(1)
+        if any(k in txt for k in ('Koruma açık','henüz açık değil')): log.append('BİTİŞ EKRANI'); snap(); break
+    log.append('Telefon uygulaması: '+(sh('cmd role get-role-holders android.app.role.DIALER') if int(API)>=29 else sh('settings get secure dialer_default_application')).strip())
+    if int(API)>=29: log.append('Arama süzme: '+sh('cmd role get-role-holders android.app.role.CALL_SCREENING').strip())
+    adb('emu','gsm','call','5550177042'); time.sleep(8); snap(); st=sh('dumpsys telephony.registry'); log.append('Yabancı arama çalıyor mu: '+str('mCallState=1' in st)); adb('emu','gsm','cancel','5550177042')
+except Exception:
+    import traceback; log.append(traceback.format_exc()[-1500:])
+if shots:
+    W=9; H=max(s.height for s in shots); im=Image.new('RGB',(W*276,-(-len(shots)//W)*(H+6)),'white')
+    for j,s in enumerate(shots): im.paste(s,(j%W*276,j//W*(H+6)))
+    im.save(f'{OUT}/ekranlar.jpg',quality=80)
+open(f'{OUT}/sonuc.txt','w',encoding='utf8').write('\n'.join(log)+'\n\nÇÖKME:\n'+adb('logcat','-d','-b','crash')[-4000:])
