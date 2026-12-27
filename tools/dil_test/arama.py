@@ -98,7 +98,7 @@ def full():
         if find(tr('Bu konuşma güvenliğiniz için sonlandırıldı.'), True): break
         time.sleep(1.5)
     screen_has('Bu konuşma güvenliğiniz için sonlandırıldı.', 'süre dolunca kesildi'); time.sleep(5); snap()
-    d = adb('emu', 'gsm', 'list'); check(SAFE in d, 'yakın kendiliğinden aranıyor'); gsm('cancel', SAFE); time.sleep(3)
+    check(find('Emma', True) is not None, 'yakın kendiliğinden arandı'); gsm('cancel', SAFE); time.sleep(3)
     s = sms(); log.append('    SMS: ' + '\n    '.join(l[:300] for l in s.splitlines()[:5]))
     sh('input keyevent 3')
 def save(name):
@@ -108,13 +108,16 @@ def save(name):
     im.save(f'{OUT}/{name}.jpg', quality=82); shots = []
 try:
     boot(); sh('settings put global heads_up_notifications_enabled 1')
-    for tag, c in (('ar-EG', 'ar'), ('en-US', 'en'), ('tr-TR', 'tr')):
-        cur = c; log.append(tag); locale(tag); full(); save(tag)
-    log.append('Güncelleme: önceden Türkçe kurulmuş, telefon İngilizce'); locale('en-US'); cur = 'tr'
-    x = ET.fromstring(prefs()); setprefs({'language': ('string', '')}); start(); screen_has('✓ Koruma Açık', 'Türkçe kaldı')
-    log.append('Almanca telefon (ABD hattı)'); cur = 'en'; locale('de-DE'); install(); start(); screen_has('Hangi telefonu koruyalım?', 'İngilizce açıldı')
-    log.append('Uygulama dili telefon ayarından Arapça yapılır'); cur = 'ar'; sh(f'cmd locale set-app-locales {PKG} --user 0 --locales ar'); time.sleep(2); sh(f'am force-stop {PKG}'); start(); screen_has('Hangi telefonu koruyalım?', 'Arapça açıldı')
-    save('diger')
+    AD = os.environ['TUR']
+    if AD != 'diger':
+        cur = AD[:2]; log.append(AD); locale(AD); full(); save(AD)
+    else:
+        cur = 'tr'; log.append('Güncelleme: önceden Türkçe kurulmuş, telefon İngilizce'); locale('tr-TR'); install(); start(); tap(tr('Bu telefonu')); tap(tr('Kabul ediyorum')); roles()
+        setprefs({'language': ('string', ''), 'setup_done': ('boolean', 'true')}); locale('en-US'); start(); screen_has('✓ Koruma Açık', 'Türkçe kaldı')
+        for r in ('DIALER', 'CALL_SCREENING'): sh(f'cmd role remove-role-holder android.app.role.{r} {PKG}')
+        log.append('Almanca telefon (ABD hattı)'); cur = 'en'; locale('de-DE'); install(); start(); screen_has('Hangi telefonu koruyalım?', 'İngilizce açıldı')
+        log.append('Uygulama dili telefon ayarından Arapça yapılır'); cur = 'ar'; sh(f'cmd locale set-app-locales {PKG} --user 0 --locales ar'); time.sleep(2); sh(f'am force-stop {PKG}'); start(); screen_has('Hangi telefonu koruyalım?', 'Arapça açıldı')
+        save('diger')
 except Exception as e:
     import traceback; log.append(traceback.format_exc()[-1500:]); shots and save('hata')
 crash = adb('logcat', '-d', '-b', 'crash')

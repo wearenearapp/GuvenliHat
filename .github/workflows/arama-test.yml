@@ -11,6 +11,12 @@ jobs:
   gez:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        tur: [ar-EG, en-US, tr-TR, diger]
+    env:
+      TUR: ${{ matrix.tur }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -48,7 +54,7 @@ jobs:
         if: always()
         run: |
           cd ekranlar
-          git init -q -b deneme/ekranlar
+          git init -q -b deneme/ekranlar-$TUR
           git add -A
           git -c user.name=WeAreNear -c user.email=destek@wearenear.app commit -qm "Dil gösterimi ekranları (otomatik)"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" deneme/ekranlar
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" deneme/ekranlar-$TUR
