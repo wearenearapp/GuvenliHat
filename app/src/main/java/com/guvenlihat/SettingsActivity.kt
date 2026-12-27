@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.text.InputType
+import android.view.Gravity
 import android.view.View
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -118,6 +119,12 @@ class SettingsActivity : BaseActivity() {
         e.hint = hint
         e.textSize = 26f
         e.inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+        // Şifre alanı sabit genişlikli yazı ve soldan sağa düzen kullanır; Arapçada ipucu ters sırada çıkıyordu
+        e.typeface = android.graphics.Typeface.DEFAULT
+        if (L.rtl) {
+            e.textDirection = View.TEXT_DIRECTION_RTL
+            e.gravity = Gravity.START or Gravity.CENTER_VERTICAL
+        }
         return e
     }
 

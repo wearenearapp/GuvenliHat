@@ -77,6 +77,9 @@ def full():
     check('>auto<' in prefs(), 'dil telefonu izliyor')
     setprefs({'setup_done': ('boolean', 'true'), 'notify_method': ('string', 'SMS'), 'limit_minutes': ('int', 1), 'safe_contacts': ('string', json.dumps([{'name': 'Emma', 'number': SAFE}]))})
     start(); screen_has('✓ Koruma Açık', 'ana ekran, koruma açık')
+    n = find(tr('Yardım'))  # 3 saniye dolmadan bırakılır, çağrı gitmez
+    if n:
+        b = n[2]; x, y = (b[0]+b[2])//2, (b[1]+b[3])//2; h = subprocess.Popen(['adb', 'shell', f'input swipe {x} {y} {x} {y} 2300']); time.sleep(1.4); snap(); h.wait(); time.sleep(1)
     tap(tr('Tuşlar')); sh('input tap 540 900'); snap(); sh('input keyevent 4'); time.sleep(1)
     tap(tr('⚙ Aile')); snap(); check(find('Language / Dil', True) is None, 'ayarlarda dil menüsü yok'); sh('input keyevent 4'); sh('input keyevent 3'); time.sleep(1)
     # 1) rehberde kayıtlı olmayan

@@ -536,7 +536,7 @@ class MainActivity : BaseActivity() {
             "✓" to tr("Kayıtlı olmayan numaralar arayamaz"),
             "📦" to tr("Kargo beklerken tek düğmeyle açarsınız"),
             "❤️" to tr("Bir sorun olursa yakınınızın haberi olur"),
-            "↩" to tr("İstediğiniz an kapatabilirsiniz"),
+            "✓" to tr("İstediğiniz an kapatabilirsiniz"),
         )
         val box = Ui.column(this, 16)
         box.addView(Ui.label(this, tr("Sizi yalnızca rehberinizdekiler arayabilir"), 22f, Ui.GREEN_DARK, bold = true))
@@ -546,7 +546,7 @@ class MainActivity : BaseActivity() {
             row.orientation = LinearLayout.HORIZONTAL
             row.gravity = Gravity.CENTER_VERTICAL
             row.setPadding(0, Ui.dp(this, 5), 0, Ui.dp(this, 5))
-            // ✓ ve ↩ düz yazı: renkli simge halleri Android 8-9'da gri çıkıyor
+            // ✓ düz yazı: renkli simge hali Android 8-9'da gri çıkıyor
             val mark = Ui.label(this, icon, 23f, Ui.GREEN, bold = true)
             mark.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             row.addView(mark, LinearLayout.LayoutParams(Ui.dp(this, 44), LinearLayout.LayoutParams.WRAP_CONTENT))
@@ -637,7 +637,8 @@ class MainActivity : BaseActivity() {
         hint.setPadding(0, 0, 0, 0)
         texts.addView(title)
         texts.addView(hint)
-        row.addView(texts)
+        // Yazı alanı sabit kalsın: basılı tutarken yazı değişince satır oynamasın (sağdan sola dillerde de)
+        row.addView(texts, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         frame.addView(row, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
 
         var animator: ValueAnimator? = null
