@@ -796,7 +796,7 @@ class MainActivity : BaseActivity() {
             prefs.wasDefaultDialer = true
         } else if (prefs.wasDefaultDialer) {
             Notifier.send(
-                this, tr("DİKKAT: {0} artık varsayılan telefon uygulaması değil, koruma kapalı!", BuildConfig.APP_NAME),
+                this, tr("Koruma şu an kapalı: aramaları artık {0} karşılamıyor. Lütfen telefona bir bakın.", BuildConfig.APP_NAME),
                 throttleKey = "role_lost", throttleMs = 6 * 60 * 60_000L,
             )
         }

@@ -62,7 +62,7 @@ object WeeklyReport {
         if (out > 0) sb.append(tr(" Rehberde kayıtlı olmayan numaraları {0} kez aradı.", out))
         if (help > 0) sb.append(tr(" Yardım düğmesine {0} kez basıldı.", help))
         val problems = mutableListOf<String>()
-        if (!Setup.isDefaultDialer(ctx)) problems.add(tr("varsayılan telefon uygulaması değil"))
+        if (!Setup.isDefaultDialer(ctx)) problems.add(tr("aramaları WeAreNear karşılamıyor"))
         if (Setup.missingPermissions(ctx, prefs).isNotEmpty()) problems.add(tr("bazı izinler kapalı"))
         if (!Setup.batteryOk(ctx)) problems.add(tr("pil kısıtlaması açık"))
         if (problems.isEmpty()) sb.append(tr(" ✓ Koruma açık, her şey yolunda."))

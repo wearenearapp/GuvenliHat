@@ -349,7 +349,7 @@ class SettingsActivity : BaseActivity() {
                 Setup.openAppDetails(this)
             }
             !Setup.isDefaultDialer(this) -> Step(
-                "dialer", tr("Korumayı başlatın"), tr("Çıkan iki pencerede de {0}'ı seçin, \"Varsayılan olarak ayarla\"ya dokunun.", app), tr("Başlat"), false,
+                "dialer", tr("Korumayı başlatın"), tr("{0} aramaları süzebilmek için telefon uygulamanız olur. Rehberiniz ve aramalarınız yerinde kalır.\n\nÇıkan iki pencerede de {0}'ı seçin, \"Varsayılan olarak ayarla\"ya dokunun.", app), tr("Başlat"), false,
                 fallback = tr("Pencere çıkmadı") to { Setup.openDefaultApps(this) },
             ) { Setup.requestDefaultDialer(this, RC_DIALER) }
             !Setup.hasScreeningRole(this) -> Step(
@@ -797,7 +797,7 @@ class SettingsActivity : BaseActivity() {
         val allOk = isDialer && missing.isEmpty() && prefs.consentAt > 0L && Setup.hasScreeningRole(this) &&
             Setup.batteryOk(this) && prefs.safeContacts.isNotEmpty() && prefs.notifyMethod != NotifyMethod.NONE
         if (!isDialer) {
-            statusRow(tr("Varsayılan telefon uygulaması"), false, tr("{0}'ı seç", BuildConfig.APP_NAME)) {
+            statusRow(tr("Aramaları {0} karşılasın", BuildConfig.APP_NAME), false, tr("{0}'ı seç", BuildConfig.APP_NAME)) {
                 Setup.requestDefaultDialer(this, RC_DIALER)
             }
             smallButton(tr("Pencere çıkmadı, ayarı aç"), Ui.GRAY) { Setup.openDefaultApps(this) }

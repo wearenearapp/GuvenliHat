@@ -13,8 +13,8 @@ android {
         minSdk = 24
         // Google Play: yeni uygulamalar ve güncellemeler Android 16'yı (API 36) hedeflemeli
         targetSdk = 36
-        versionCode = 29
-        versionName = "0.10.11"
+        versionCode = 30
+        versionName = "0.10.12"
         buildConfigField("boolean", "LANG_TEST", "false")
     }
 
