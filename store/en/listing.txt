@@ -11,6 +11,8 @@ Phone scammers pretend to be police officers, prosecutors or bank staff. They gi
 
 WeAreNear comes from a true story: a mother went through exactly this. Its aim is simple: to keep the people we love safe.
 
+WeAreNear becomes the phone app so it can filter calls. Your contacts stay exactly as they are.
+
 HOW IT PROTECTS
 • Calls from hidden numbers and from numbers that aren't in the contacts are blocked. The phone doesn't ring at all.
 • Against the "save my number" trick: when a newly added number calls, a clear warning appears on the screen.

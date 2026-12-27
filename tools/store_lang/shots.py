@@ -34,6 +34,10 @@ FJS="""()=>{
  if(tg.scrollWidth>580)bad.push('tags');
  document.querySelectorAll('.screen .ui').forEach(u=>{if(u.scrollHeight>760)bad.push('ui '+u.scrollHeight)});
  return bad}"""
+# "Arama Bekliyorum" görseli: başlık, alt satır (yalnız yayındaki diller; öbürlerinde görsel üretilmez)
+S6={'en':["Expecting a delivery or a hospital call?","With one tap, numbers that aren't in the contacts can call too, for as long as you choose."],
+'ar':["تنتظر طرداً أو مكالمة من المستشفى؟","بلمسة واحدة يمكن للأرقام غير المحفوظة الاتصال أيضاً طوال المدة التي تختارها."]}
+SIRA={'s4':1,'s6':2,'s2':3,'s3':4,'s5':5,'s1':6}
 def build(l):
     J=json.load(open(R+f'app/src/main/assets/lang/{l}.json',encoding='utf8'))
     c=C[l]; e=html.escape; nl=lambda s:e(s).replace('\n','<br>')
@@ -68,6 +72,11 @@ def build(l):
     r('>Yakınlarım<',f">{e(g('Yakınlarım'))}<")
     r('>Aç<',f">{e(g('Aç'))}<");r('>Reddet<',f">{e(g('Reddet'))}<");r('>Tamam<',f">{e(g('Tamam'))}<")
     for k in ['Rehber','Aramalar','Tuşlar']: r(f'</div>{k}</div>',f'</div>{e(g(k))}</div>')
+    if l in S6:
+        r('Kargo mu, hastane mi bekliyorsunuz?',e(S6[l][0])); r('Tek dokunuşla, seçtiğiniz süre boyunca<br>rehberde kayıtlı olmayanlar da arayabilir.',e(S6[l][1]))
+        for k in ['Hastane ya da kargo gibi bir arama mı bekliyorsunuz?','Seçtiğiniz süre boyunca rehberde kayıtlı olmayanlar da arayabilir. Ailenize haber verilir.','Vazgeç']: r(k,e(g(k)))
+        for n in (15,30,45,60): r(f'>{n} Dakika<',f">{e(g('{0} Dakika').replace('{0}',str(n)))}<")
+    else: h=h[:h.index('<!-- ===== 6:')]+h[h.index('<!-- ===== 2:'):]
     fam=g('⚙ Aile') if '⚙ Aile' in J else None
     if fam: r('⚙ Aile',e(fam))
     else: miss.append('AİLE')
@@ -93,7 +102,7 @@ if __name__=='__main__':
             f=f'/home/claude/magaza/{l}.html'; open(f,'w',encoding='utf8').write(h)
             pg=b.new_page(viewport={'width':1200,'height':800},device_scale_factor=3); pg.goto('file://'+f); pg.evaluate('document.fonts.ready'); pg.wait_for_timeout(300)
             bad=pg.evaluate(FJS); print(l,'eksik',miss,'kalan',left,'taşan',bad)
-            for s,n in {'s4':1,'s2':2,'s3':3,'s5':4,'s1':5}.items(): pg.locator('#'+s).screenshot(path=f'{d}/{n}.png')
+            for s,n in (SIRA if l in S6 else {'s4':1,'s2':2,'s3':3,'s5':4,'s1':5}).items(): pg.locator('#'+s).screenshot(path=f'{d}/{n}.jpg',type='jpeg',quality=93)
             pg.close()
-            pg=b.new_page(viewport={'width':1200,'height':800}); pg.goto('file://'+f); pg.wait_for_timeout(300); pg.evaluate(FJS); pg.locator('#fg').screenshot(path=f'{d}/tanitim-1024x500.png'); pg.close()
+            pg=b.new_page(viewport={'width':1200,'height':800}); pg.goto('file://'+f); pg.wait_for_timeout(300); pg.evaluate(FJS); pg.locator('#fg').screenshot(path=f'{d}/tanitim-1024x500.jpg',type='jpeg',quality=93); pg.close()
             t,k,u=M[l]; open(d+'/listing.txt','w',encoding='utf8').write(f'TITLE\n{t}\n\nSHORT DESCRIPTION\n{k}\n\nFULL DESCRIPTION\n{u}\n')
