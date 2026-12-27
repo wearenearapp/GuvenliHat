@@ -34,15 +34,15 @@ try:
         if same>=3: log.append('TAKILDI'); break
         edits=[n for n in ns if n[1]=='android.widget.EditText']
         if edits and any(low(n[0])=='ekle' for n in ns):
-            hit(edits[0]); sh('input text Kizim'); hit(edits[1]); sh('input text 05990000000'); time.sleep(1); ns=nodes()
+            hit(edits[0]); sh('input text Kizim'); edits=[n for n in nodes() if n[1]=='android.widget.EditText']; hit(edits[1]); sh('input text 05990000000'); time.sleep(1); ns=nodes()
         elif edits and any(low(n[0])=='kaydet' for n in ns):
-            for e in edits[-2:]: hit(e); sh('input text 1234')
+            for k in (-2,-1): hit([n for n in nodes() if n[1]=='android.widget.EditText'][k]); sh('input text 1234')
             time.sleep(1); ns=nodes()
         radio=[n for n in ns if n[0]=='WeAreNear' and n[2] and n[2]!=PKG]
         if radio and any('varsayılan' in low(n[0]) for n in ns): hit(radio[-1]); ns=nodes()
         if i and log[-2].startswith('   → Başlat') and any(low(n[0])=='başlat' for n in ns): log.append('   !! Başlat sonrası pencere gelmedi')
         for o in ORDER:
-            c=[n for n in ns if low(n[0])==o]
+            c=[n for n in ns if low(n[0])==o or (o=='varsayılan olarak ayarla' and low(n[0])=='varsayılan uygulama olarak ayarla')]
             if c: log.append('   → '+c[-1][0]); hit(c[-1]); break
         else:
             sh('input swipe 500 1300 500 500'); time.sleep(1)
