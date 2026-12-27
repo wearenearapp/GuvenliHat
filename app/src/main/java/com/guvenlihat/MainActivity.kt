@@ -533,23 +533,24 @@ class MainActivity : BaseActivity() {
         if (consentShowing) return
         consentShowing = true
         val lines = listOf(
-            "✅" to tr("Kayıtlı olmayan numaralar arayamaz"),
+            "✓" to tr("Kayıtlı olmayan numaralar arayamaz"),
             "📦" to tr("Kargo beklerken tek düğmeyle açarsınız"),
             "❤️" to tr("Bir sorun olursa yakınınızın haberi olur"),
-            "↩️" to tr("İstediğiniz an kapatabilirsiniz"),
+            "↩" to tr("İstediğiniz an kapatabilirsiniz"),
         )
         val box = Ui.column(this, 16)
-        box.addView(Ui.label(this, tr("Sizi yalnızca rehberinizdekiler arayabilir"), 24f, Ui.GREEN_DARK, bold = true))
+        box.addView(Ui.label(this, tr("Sizi yalnızca rehberinizdekiler arayabilir"), 22f, Ui.GREEN_DARK, bold = true))
         val body = Ui.column(this, 0)
         for ((icon, text) in lines) {
             val row = LinearLayout(this)
             row.orientation = LinearLayout.HORIZONTAL
             row.gravity = Gravity.CENTER_VERTICAL
-            row.setPadding(0, Ui.dp(this, 9), 0, Ui.dp(this, 9))
-            val mark = Ui.label(this, icon, 24f)
+            row.setPadding(0, Ui.dp(this, 5), 0, Ui.dp(this, 5))
+            // ✓ ve ↩ düz yazı: renkli simge halleri Android 8-9'da gri çıkıyor
+            val mark = Ui.label(this, icon, 23f, Ui.GREEN, bold = true)
             mark.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             row.addView(mark, LinearLayout.LayoutParams(Ui.dp(this, 44), LinearLayout.LayoutParams.WRAP_CONTENT))
-            row.addView(Ui.label(this, text, 20f), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            row.addView(Ui.label(this, text, 19f), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
             body.addView(row)
         }
         // Yazı büyütülmüş telefonda satırlar kayar; düğmeler hep ekranda kalır
