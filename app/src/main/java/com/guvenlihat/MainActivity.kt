@@ -525,30 +525,43 @@ class MainActivity : BaseActivity() {
     }
 
     /**
-     * Korunan kişinin kendi telefonunda, neyin yapıldığını ve kimle neyin paylaşıldığını
-     * sade bir dille anlatır ve onayını alır (Google Play "belirgin açıklama" şartı da budur).
+     * Korunan kişinin telefonunda kısa karşılama: 5 saniyede okunsun, korkutmasın (kullanıcı kararı, 27 Ara).
+     * Google Play'in "belirgin açıklama" şartı (rehber, arama kaydı, kime ne gittiği) burada değil, ilk izin
+     * penceresinden hemen önceki "why" adımındadır (SettingsActivity.addPermissionReasons); oradan silinmemeli.
      */
     private fun showConsent() {
         if (consentShowing) return
         consentShowing = true
-        // Rehber ve arama kayıtlarının kullanıldığı burada yazmalı (Google Play belirgin açıklama şartı); silinmemeli.
-        // Önce fayda, sonra sakin bir dille izinler (kullanıcı kararı, 26 Ara): ilk ekran korkutmasın.
-        val text = tr("• Rehberde kayıtlı olmayan numaralar sizi arayamaz, telefon hiç çalmaz.\n\n• Kargo ya da hastane araması beklerken Arama Bekliyorum'a dokunursunuz, o sürede herkes arayabilir.\n\n• Rehberde kayıtlı olmayan bir numarayı siz ararsanız ve görüşme uzarsa kapanır, seçtiğiniz yakınınız aranır.\n\n• Yakınınıza SMS ya da Telegram ile haber gider: rehberde kayıtlı olmayan numaralarla aramalar, rehbere yeni eklenen kişiler ve Yardım çağrıları.\n\n• İstediğiniz an eski telefon uygulamanıza dönebilirsiniz.\n\nBunun için rehber ve arama kayıtları kullanılır. Bilgileriniz sizinle aileniz arasında kalır.")
+        val lines = listOf(
+            "✅" to tr("Kayıtlı olmayan numaralar arayamaz"),
+            "📦" to tr("Kargo beklerken tek düğmeyle açarsınız"),
+            "❤️" to tr("Bir sorun olursa yakınınızın haberi olur"),
+            "↩️" to tr("İstediğiniz an kapatabilirsiniz"),
+        )
         val box = Ui.column(this, 16)
-        box.addView(Ui.label(this, tr("Sizi yalnızca rehberinizdekiler arayabilir"), 22f, Ui.GREEN_DARK, bold = true))
-        val body = Ui.label(this, text, 17f)
-        body.setLineSpacing(0f, 1.1f)
-        // Yazı uzun kalırsa yazı kayar; düğmeler her telefonda ekranda kalır
+        box.addView(Ui.label(this, tr("Sizi yalnızca rehberinizdekiler arayabilir"), 24f, Ui.GREEN_DARK, bold = true))
+        val body = Ui.column(this, 0)
+        for ((icon, text) in lines) {
+            val row = LinearLayout(this)
+            row.orientation = LinearLayout.HORIZONTAL
+            row.gravity = Gravity.CENTER_VERTICAL
+            row.setPadding(0, Ui.dp(this, 9), 0, Ui.dp(this, 9))
+            val mark = Ui.label(this, icon, 24f)
+            mark.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            row.addView(mark, LinearLayout.LayoutParams(Ui.dp(this, 44), LinearLayout.LayoutParams.WRAP_CONTENT))
+            row.addView(Ui.label(this, text, 20f), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            body.addView(row)
+        }
+        // Yazı büyütülmüş telefonda satırlar kayar; düğmeler hep ekranda kalır
         box.addView(
             Ui.scroll(this, body),
             LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT, 1f),
         )
         val dialog = android.app.AlertDialog.Builder(this).setView(box).setCancelable(false).create()
-        box.addView(Ui.button(this, tr("Kabul ediyorum"), Ui.GREEN, 22f) {
+        box.addView(Ui.button(this, tr("Başlayalım"), Ui.GREEN, 22f) {
             dialog.dismiss()
             consentShowing = false
             Prefs(this).consentAt = System.currentTimeMillis()
-            Prefs(this).addEvent(tr("Korunan kişi bilgilendirme ekranını kabul etti."))
             build()
             // Kurulum yarım kalmasın: kabul edilince doğrudan adım adım kuruluma geç
             if (!BuildConfig.LEGACY && !Prefs(this).setupDone) {
@@ -564,7 +577,7 @@ class MainActivity : BaseActivity() {
             if (Demo.on) showConsent()
             Ui.info(
                 this, tr("Dilediğiniz zaman başlayabilirsiniz"),
-                tr("Koruma, siz kabul edince başlar. Uygulamayı yeniden açtığınızda buradan devam edersiniz."),
+                tr("Uygulamayı yeniden açtığınızda buradan devam edersiniz."),
             )
         }
         box.addView(no)

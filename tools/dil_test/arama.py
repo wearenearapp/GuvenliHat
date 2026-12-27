@@ -72,7 +72,7 @@ def full():
     contact('Emma', SAFE); install(); start()
     snap(); ns = dump()
     check(find(tr('Hangi telefonu koruyalım?'), ns=ns) is not None, 'ilk ekran telefonun dilinde, dil sorusu yok')
-    tap(tr('Bu telefonu')); snap(); tap(tr('Kabul ediyorum')); time.sleep(2); snap()
+    tap(tr('Bu telefonu')); snap(); tap(tr('Başlayalım')); time.sleep(2); snap()
     roles(); start()
     check('>auto<' in prefs(), 'dil telefonu izliyor')
     setprefs({'setup_done': ('boolean', 'true'), 'notify_method': ('string', 'SMS'), 'limit_minutes': ('int', 1), 'safe_contacts': ('string', json.dumps([{'name': 'Emma', 'number': SAFE}]))})
@@ -112,7 +112,7 @@ try:
     if AD != 'diger':
         cur = AD[:2]; log.append(AD); locale(AD); full(); save(AD)
     else:
-        cur = 'tr'; log.append('Güncelleme: önceden Türkçe kurulmuş, telefon İngilizce'); locale('tr-TR'); install(); start(); tap(tr('Bu telefonu')); tap(tr('Kabul ediyorum')); roles()
+        cur = 'tr'; log.append('Güncelleme: önceden Türkçe kurulmuş, telefon İngilizce'); locale('tr-TR'); install(); start(); tap(tr('Bu telefonu')); tap(tr('Başlayalım')); roles()
         setprefs({'language': ('string', ''), 'setup_done': ('boolean', 'true')}); locale('en-US'); start(); screen_has('✓ Koruma Açık', 'Türkçe kaldı')
         for r in ('DIALER', 'CALL_SCREENING'): sh(f'cmd role remove-role-holder android.app.role.{r} {PKG}')
         log.append('Almanca telefon (ABD hattı)'); cur = 'en'; locale('de-DE'); install(); start(); screen_has('Hangi telefonu koruyalım?', 'İngilizce açıldı')

@@ -336,9 +336,12 @@ class SettingsActivity : BaseActivity() {
         val missing = missingBasics()
         // İlk sistem penceresinden önce: Android orada kamera ve mikrofonu da sayabiliyor, neden istendiği önceden bilinsin
         steps += Step(
-            "why", tr("Koruma için birkaç izin"), "", tr("Devam et"),
+            "why", tr("Koruma için birkaç izin"), "", tr("Kabul ediyorum"),
             Setup.isDefaultDialer(this) && missing.isEmpty(),
-        ) { closeStep("why", STEP_DONE) }
+        ) {
+            prefs.addEvent(tr("Korunan kişi bilgilendirme ekranını kabul etti."))
+            closeStep("why", STEP_DONE)
+        }
         steps += when {
             !Setup.isDefaultDialer(this) && dialerDenied -> Step(
                 "dialer", tr("Önce bir düğmeyi açın"),
@@ -362,7 +365,7 @@ class SettingsActivity : BaseActivity() {
             ) { askPermissions(missing.toTypedArray(), RC_PERMS) }
         }
         steps += Step(
-            "contact", tr("Kime haber verelim?"), tr("Oğlunuz, kızınız ya da güvendiğiniz bir yakınınız olabilir. Telefonu yakınınız için kuruyorsanız kendinizi seçin."),
+            "contact", tr("Kime haber verelim?"), tr("Oğlunuz, kızınız ya da güvendiğiniz bir yakınınız olabilir. Telefonu yakınınız için kuruyorsanız kendinizi seçin.\n\nRehberde kayıtlı olmayan bir numarayla uzun süren görüşme kapanır, telefonunuz bu kişiyi arar."),
             tr("Rehberden seç"), prefs.safeContacts.isNotEmpty(),
         ) {
             if (!PhoneUtils.hasContactsPermission(this)) {
@@ -548,6 +551,10 @@ class SettingsActivity : BaseActivity() {
             card.addView(title)
             card.addView(Ui.label(this, why, 18f))
         }
+        // Google Play belirgin açıklama şartı: neyin kime gittiği izinden ÖNCE burada yazar, "Kabul ediyorum" ile onaylanır. SİLİNMEZ.
+        val share = Ui.label(this, tr("Rehberde kayıtlı olmayan numaralarla aramalar, rehbere eklenen kişiler ve Yardım çağrıları, seçtiğiniz yakınınıza SMS ya da Telegram ile bildirilir."), 18f)
+        share.setPadding(0, Ui.dp(this, 14), 0, 0)
+        card.addView(share)
         val promises = listOf(tr("Bilgileriniz sizinle aileniz arasında kalır"), tr("Mikrofon, kamera ve galeri kullanılmaz"))
         promises.forEachIndexed { i, text ->
             val t = Ui.label(this, "✓ $text", 18f, Ui.GREEN_DARK, bold = true)
