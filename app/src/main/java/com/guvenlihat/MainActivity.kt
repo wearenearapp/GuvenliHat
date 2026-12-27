@@ -148,6 +148,7 @@ class MainActivity : BaseActivity() {
 
         migrationNotice()
         notifyQuestion(prefs)
+        iconReminder(prefs)
 
         // Yardım düğmesi ve "yanlışlıkla bastım" seçeneği
         if (prefs.helpButtonEnabled) {
@@ -193,6 +194,12 @@ class MainActivity : BaseActivity() {
             }
         }
 
+        // Koruma sessiz çalışır; işe yaradığı burada görünsün
+        val blocked = WeeklyReport.totalBlocked(this)
+        if (blocked > 0) {
+            content.addView(Ui.label(this, tr("🛡 Şimdiye kadar {0} arama engellendi", blocked), 19f, Ui.GREEN_DARK, bold = true))
+        }
+
         content.addView(Ui.label(this, tr("Yakınlarım"), 20f, Ui.SECONDARY, bold = true).apply {
             setPadding(0, Ui.dp(this@MainActivity, 10), 0, Ui.dp(this@MainActivity, 4))
         })
@@ -235,6 +242,27 @@ class MainActivity : BaseActivity() {
             build()
         }
         box.addView(later)
+        content.addView(box)
+    }
+
+    /** Simgeyi yerine koyma, kurulumu uzatmasın diye buradadır; yalnız adım adım kurulumdan geçenlerde bir kez çıkar. */
+    private fun iconReminder(prefs: Prefs) {
+        if (BuildConfig.LEGACY || !prefs.setupDone || !Setup.isDefaultDialer(this)) return
+        if (prefs.stepState("icon").isNotEmpty() || prefs.stepState("why").isEmpty()) return
+        val box = Ui.column(this, 14)
+        box.background = Ui.cardBackground(this, Ui.GREEN_TINT, Ui.GREEN_TINT)
+        box.addView(Ui.label(this, tr("Simgeyi yerine koyun"), 20f, Ui.TEXT, bold = true))
+        box.addView(
+            Ui.label(
+                this,
+                tr("El alışkanlığıyla hep aynı yere dokunulur. Ana ekranda eski Telefon simgesini kaldırın, yerine {0}'ı koyun.\n\nEski uygulama \"varsayılan yapılsın mı?\" derse \"Hayır\" deyin.", BuildConfig.APP_NAME),
+                18f,
+            ),
+        )
+        box.addView(Ui.button(this, tr("✓ Yaptım"), Ui.GREEN, 22f) {
+            prefs.setStepState("icon", "done")
+            build()
+        })
         content.addView(box)
     }
 
@@ -503,7 +531,7 @@ class MainActivity : BaseActivity() {
         consentShowing = true
         // Rehber ve arama kayıtlarının kullanıldığı burada yazmalı (Google Play belirgin açıklama şartı); silinmemeli.
         // Önce fayda, sonra sakin bir dille izinler (kullanıcı kararı, 26 Ara): ilk ekran korkutmasın.
-        val text = tr("• Rehberde kayıtlı olmayan numaralar sizi arayamaz, telefon hiç çalmaz.\n\n• Rehberde kayıtlı olmayan bir numarayı siz ararsanız ve görüşme uzarsa kapanır, seçtiğiniz yakınınız aranır.\n\n• Yakınınıza SMS ya da Telegram ile haber gider: rehberde kayıtlı olmayan numaralarla aramalar, rehbere yeni eklenen kişiler ve Yardım çağrıları.\n\nBunun için rehber ve arama kayıtları kullanılır. Bilgileriniz sizinle aileniz arasında kalır.")
+        val text = tr("• Rehberde kayıtlı olmayan numaralar sizi arayamaz, telefon hiç çalmaz.\n\n• Kargo ya da hastane araması beklerken Arama Bekliyorum'a dokunursunuz, o sürede herkes arayabilir.\n\n• Rehberde kayıtlı olmayan bir numarayı siz ararsanız ve görüşme uzarsa kapanır, seçtiğiniz yakınınız aranır.\n\n• Yakınınıza SMS ya da Telegram ile haber gider: rehberde kayıtlı olmayan numaralarla aramalar, rehbere yeni eklenen kişiler ve Yardım çağrıları.\n\n• İstediğiniz an eski telefon uygulamanıza dönebilirsiniz.\n\nBunun için rehber ve arama kayıtları kullanılır. Bilgileriniz sizinle aileniz arasında kalır.")
         val box = Ui.column(this, 16)
         box.addView(Ui.label(this, tr("Sizi yalnızca rehberinizdekiler arayabilir"), 22f, Ui.GREEN_DARK, bold = true))
         val body = Ui.label(this, text, 17f)

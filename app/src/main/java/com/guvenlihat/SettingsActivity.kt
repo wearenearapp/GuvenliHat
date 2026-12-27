@@ -349,7 +349,7 @@ class SettingsActivity : BaseActivity() {
                 Setup.openAppDetails(this)
             }
             !Setup.isDefaultDialer(this) -> Step(
-                "dialer", tr("Korumayı başlatın"), tr("{0} aramaları süzebilmek için telefon uygulamanız olur. Rehberiniz ve aramalarınız yerinde kalır.\n\nÇıkan iki pencerede de {0}'ı seçin, \"Varsayılan olarak ayarla\"ya dokunun.", app), tr("Başlat"), false,
+                "dialer", tr("Korumayı başlatın"), dialerText(app), tr("Başlat"), false,
                 fallback = tr("Pencere çıkmadı") to { Setup.openDefaultApps(this) },
             ) { Setup.requestDefaultDialer(this, RC_DIALER) }
             !Setup.hasScreeningRole(this) -> Step(
@@ -420,18 +420,20 @@ class SettingsActivity : BaseActivity() {
                 Setup.openXiaomiPermissions(this)
             }
         }
-        // Simge adımından önce: o adımda ana ekrana çıkılır, dönülmezse PIN'siz kalmasın
+        // Simgeyi yerine koyma artık ana ekranda hatırlatılır (MainActivity.iconReminder)
         steps += Step(
             "pin", tr("Ayarları kilitleyelim"),
             tr("Ayarlar yanlışlıkla değişmesin diye en az 4 rakamlı bir PIN belirleyin. Yalnızca siz bilin."),
             tr("Kaydet"), prefs.hasPin,
         ) { savePinFromStep() }
-        steps += Step(
-            "icon", tr("Son adım: simgeyi yerine koyun"),
-            tr("El alışkanlığıyla hep aynı yere dokunulur. Ana ekranda eski Telefon simgesini kaldırın, yerine {0}'ı koyun.\n\nEski uygulama \"varsayılan yapılsın mı?\" derse \"Hayır\" deyin.", app),
-            tr("✓ Yaptım"), false,
-        ) { closeStep("icon", STEP_DONE) }
         return steps
+    }
+
+    /** Android 10'dan önce tek pencere çıkar, seçilecek satır yoktur ve düğmenin adı farklıdır. */
+    private fun dialerText(app: String): String = if (Build.VERSION.SDK_INT >= 29) {
+        tr("{0} aramaları süzebilmek için telefon uygulamanız olur. Rehberiniz ve aramalarınız yerinde kalır.\n\nÇıkan iki pencerede de {0}'ı seçin, \"Varsayılan olarak ayarla\"ya dokunun.", app)
+    } else {
+        tr("{0} aramaları süzebilmek için telefon uygulamanız olur. Rehberiniz ve aramalarınız yerinde kalır.\n\nÇıkan pencerede \"Varsayılan\" yazan düğmeye dokunun.", app)
     }
 
     private fun isStepClosed(s: Step): Boolean = s.done || prefs.stepState(s.id).isNotEmpty()

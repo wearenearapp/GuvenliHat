@@ -17,6 +17,7 @@ object WeeklyReport {
 
     const val ACTION = "com.guvenlihat.WEEKLY_REPORT"
     private const val KEY = "weekly_stats"
+    private const val TOTAL = "blocked_total"
 
     const val BLOCKED = "blocked"          // bilinmeyen/gizli arama engellendi
     const val CUT = "cut"                  // uzun görüşme otomatik kesildi
@@ -26,6 +27,7 @@ object WeeklyReport {
     @Synchronized
     fun count(ctx: Context, what: String, number: String? = null) {
         val prefs = Prefs(ctx)
+        if (what == BLOCKED) prefs.putRaw(TOTAL, (totalBlocked(ctx) + 1).toString())
         val o = load(prefs)
         o.put(what, o.optInt(what, 0) + 1)
         if (what == BLOCKED) {
@@ -42,6 +44,12 @@ object WeeklyReport {
         JSONObject(prefs.getRaw(KEY) ?: "{}")
     } catch (e: Exception) {
         JSONObject()
+    }
+
+    /** Baştan beri engellenen arama sayısı; eski sürümden gelende bu haftanın sayısından başlar. */
+    fun totalBlocked(ctx: Context): Int {
+        val prefs = Prefs(ctx)
+        return prefs.getRaw(TOTAL)?.toIntOrNull() ?: load(prefs).optInt(BLOCKED, 0)
     }
 
     /** Özet metni (SMS'te en fazla 2 parça olacak kadar kısa). */
