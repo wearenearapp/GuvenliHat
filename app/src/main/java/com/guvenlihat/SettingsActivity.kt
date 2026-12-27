@@ -365,7 +365,7 @@ class SettingsActivity : BaseActivity() {
             ) { askPermissions(missing.toTypedArray(), RC_PERMS) }
         }
         steps += Step(
-            "contact", tr("Kime haber verelim?"), tr("Oğlunuz, kızınız ya da güvendiğiniz bir yakınınız olabilir. Telefonu yakınınız için kuruyorsanız kendinizi seçin.\n\nRehberde kayıtlı olmayan bir numarayla uzun süren görüşme kapanır, telefonunuz bu kişiyi arar."),
+            "contact", tr("Kime haber verelim?"), tr("Oğlunuz, kızınız ya da güvendiğiniz bir yakınınız olabilir. Telefonu yakınınız için kuruyorsanız kendinizi seçin."),
             tr("Rehberden seç"), prefs.safeContacts.isNotEmpty(),
         ) {
             if (!PhoneUtils.hasContactsPermission(this)) {
