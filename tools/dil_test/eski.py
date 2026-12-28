@@ -26,7 +26,7 @@ def boot():
 try:
     boot(); adb('root'); time.sleep(3); adb('wait-for-device'); sh('setprop persist.sys.locale tr-TR'); sh('setprop sys.boot_completed 0'); sh('stop'); time.sleep(3); sh('start'); boot(); sh('input keyevent 82'); sh('wm dismiss-keyguard')
     log.append(adb('install',APK).strip()[-60:]); sh(f'am start -n {PKG}/com.guvenlihat.MainActivity'); time.sleep(6)
-    ORDER=['başlayalım','kabul ediyorum','tamam, anladım','varsayılan olarak ayarla','varsayılan yap','izin ver','uygulamayı kullanırken','başlat','ekle','numarayı yaz','devam et','diğer ayarlara geç','✓ yaptım','kaydet','tamam']
+    ORDER=['bu telefonu','başlayalım','kabul ediyorum','tamam, anladım','varsayılan olarak ayarla','varsayılan yap','izin ver','uygulamayı kullanırken','başlat','ekle','numarayı yaz','devam et','diğer ayarlara geç','✓ yaptım','kaydet','tamam']
     last=''; same=0
     for i in range(45):
         ns=nodes(); snap(); txt=' | '.join(n[0].replace('\n',' ')[:70] for n in ns if n[0])[:420]; log.append(f'{i:02d} [{(ns[0][2] if ns else "?")}] {txt}')
