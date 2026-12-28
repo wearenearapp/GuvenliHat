@@ -192,7 +192,7 @@ class SettingsActivity : BaseActivity() {
 
     /** Kurulumu yapan kişi, uygulamayı aile grubuna tek dokunuşla önerebilsin (veri toplanmaz, Android paylaş menüsü). */
     private fun shareInvite() {
-        val text = tr("Ailemizin büyüğünün telefonuna WeAreNear'ı kurdum. Rehberde kayıtlı olmayan numaralar artık onu arayamıyor, şüpheli bir arama olursa bize anında haber geliyor. Ücretsiz ve reklamsız, kurulumu yaklaşık 5 dakika. Siz de kendi büyüklerinize kurun: ") + SHARE_URL
+        val text = tr("Telefonuma WeAreNear'ı kurdum. Artık beni yalnızca rehberimdekiler arayabiliyor. Ücretsiz ve reklamsız, kurulumu yaklaşık 5 dakika. Siz de kurun: ") + SHARE_URL
         val send = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_TEXT, text)
@@ -480,10 +480,9 @@ class SettingsActivity : BaseActivity() {
         }
         val picking = step.id == "contact" && prefs.safeContacts.isEmpty()
         if (picking) {
-            card.addView(Ui.label(this, tr("Bu telefonu kim kullanıyor?"), 17f, Ui.SECONDARY))
+            card.addView(Ui.label(this, tr("Adınız"), 17f, Ui.SECONDARY))
             val nf = EditText(this)
             nf.setText(prefs.protectedName)
-            nf.hint = tr("Annem")
             nf.textSize = 22f
             nf.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
             nameField = nf
