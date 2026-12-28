@@ -51,6 +51,15 @@ try:
     if int(API)>=29: log.append('Arama süzme: '+sh('dumpsys role | grep -A3 role.CALL_SCREENING').strip())
     adb('emu','gsm','call','5550177042'); time.sleep(8); snap(); st=sh('dumpsys telephony.registry'); log.append('Yabancı arama çalıyor mu: '+str('mCallState=1' in st)); adb('emu','gsm','cancel','5550177042')
     time.sleep(3); sh(f'am start -n {PKG}/com.guvenlihat.MainActivity'); time.sleep(5); snap(); log.append('ANA EKRAN: '+' | '.join(n[0].replace('\n',' ')[:60] for n in nodes() if n[0]))
+    # Koruma kapanırsa: kurulum gerçek kullanıcı gibi yapıldı (izin, role ile birlikte geldiyse geri alınır mı?)
+    G=lambda: ' '.join(re.findall(r'permission\.(SEND_SMS|POST_NOTIFICATIONS|READ_CONTACTS|READ_CALL_LOG|CALL_PHONE): granted=(\w+), flags=\[([^\]]*)', sh(f'dumpsys package {PKG}')).__str__().split())
+    if int(API)>=29:
+        log.append('ÖNCE '+G()); sh('content delete --uri content://sms')
+        for p in ('com.google.android.dialer','com.android.dialer'): sh(f'cmd role add-role-holder android.app.role.DIALER {p}')
+        time.sleep(5); log.append('SONRA '+G()+' | '+sh('cmd role get-role-holders android.app.role.DIALER').strip())
+        sh(f'am broadcast -a com.guvenlihat.DAILY_CHECK -n {PKG}/com.guvenlihat.CareReceiver'); time.sleep(8)
+        log.append('SMS (günlük kontrol): '+sh('content query --uri content://sms --projection body')[:200]); log.append('Bildirim: '+str('Koruma şu an kapalı' in sh('dumpsys notification --noredact')))
+        sh(f'am start -n {PKG}/com.guvenlihat.MainActivity'); time.sleep(6); snap(); log.append('SMS (açılınca): '+sh('content query --uri content://sms --projection body')[:200])
 except Exception:
     import traceback; log.append(traceback.format_exc()[-1500:])
 if shots:
