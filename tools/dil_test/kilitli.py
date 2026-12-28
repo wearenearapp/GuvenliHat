@@ -27,8 +27,12 @@ def call(num, want, what):
         if ('SCREENING_BOUND' in l or 'SCREENING_COMPLETED' in l or 'FATAL' in l) : say('      ' + l[-200:])
     adb('emu', 'gsm', 'cancel', num); time.sleep(5)
 def contact(name, num):
-    sh("content insert --uri content://com.android.contacts/raw_contacts --bind account_type:n: --bind account_name:n:")
-    i = re.findall(r'_id=(\d+)', sh('content query --uri content://com.android.contacts/raw_contacts --projection _id'))[-1]
+    ids = []
+    for acc in ('--bind account_type:n: --bind account_name:n:', '--bind account_type:s:deneme --bind account_name:s:deneme'):
+        sh('content insert --uri content://com.android.contacts/raw_contacts ' + acc)
+        ids = re.findall(r'_id=(\d+)', sh('content query --uri content://com.android.contacts/raw_contacts --projection _id'))
+        if ids: break
+    i = ids[-1]
     sh(f"content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:{i} --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:'{name}'")
     sh(f"content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:{i} --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:{num} --bind data2:i:2")
 try:
