@@ -26,6 +26,13 @@ def call(num, want, what):
     for l in adb('logcat', '-d').splitlines():
         if ('SCREENING_BOUND' in l or 'SCREENING_COMPLETED' in l or 'FATAL' in l) : say('      ' + l[-200:])
     adb('emu', 'gsm', 'cancel', num); time.sleep(5)
+def crashes():
+    out = adb('logcat', '-d', '-b', 'crash').splitlines()
+    names = [l.split('Process: ')[1][:60] for l in out if 'Process: ' in l]
+    say(f"      çöken süreçler: { {n: names.count(n) for n in set(names)} }")
+    k = [i for i, l in enumerate(out) if 'FATAL' in l]
+    if k: say('\n'.join('        ' + l[31:230] for l in out[k[-1]:k[-1] + 14]))
+    say('      telefon süreci: ' + (sh('pidof com.android.phone').strip() or 'yok') + ' | dosya kilidi: ' + sh('getprop ro.crypto.type').strip() + ' ' + sh('getprop ro.crypto.state').strip())
 def contact(name, num):
     ids = []
     for acc in ('--bind account_type:n: --bind account_name:n:', '--bind account_type:s:deneme --bind account_name:s:deneme'):
@@ -36,7 +43,12 @@ def contact(name, num):
     sh(f"content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:{i} --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:'{name}'")
     sh(f"content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:{i} --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:{num} --bind data2:i:2")
 try:
-    boot(); contact('Emma', SAFE); say(adb('install', '-g', APK).strip()[-10:])
+    boot(); contact('Emma', SAFE)
+    if int(os.environ['API']) < 29:
+        say('KARŞILAŞTIRMA, WeAreNear KURULU DEĞİL'); sh('locksettings set-pin 1234'); adb('reboot'); time.sleep(15); boot()
+        call(SAFE, True, 'uygulama yokken, kilit açılmadan'); crashes(); bad = 0
+        say('kilit kaldırıldı: ' + sh('locksettings clear --old 1234').strip()); adb('reboot'); time.sleep(15); boot(); sh('input keyevent 82')
+    say(adb('install', '-g', APK).strip()[-10:])
     start = f'am start -n {PKG}/com.guvenlihat.MainActivity'
     sh(start); time.sleep(6); sh(f'cmd role add-role-holder android.app.role.DIALER {PKG}' if int(os.environ['API']) >= 29 else f'telecom set-default-dialer {PKG}'); time.sleep(3)
     sh(f'am force-stop {PKG}'); time.sleep(1)
@@ -57,6 +69,7 @@ try:
     before = sms().count('body=')
     say(f'YENİDEN AÇILDI, kilit açılmadı. Kullanıcı kilitli: {locked()}')
     call(STRANGER2, False, 'KİLİTLİYKEN yabancı'); call(SAFE, True, 'KİLİTLİYKEN kayıtlı'); call(STRANGER2, False, 'KİLİTLİYKEN yabancı, ikinci kez')
+    crashes()
     sh('input keyevent 224'); time.sleep(1); sh('wm dismiss-keyguard'); time.sleep(2); sh('input text 1234'); sh('input keyevent 66'); time.sleep(12)
     say(f'Kilit açıldı: {not locked()}'); s = sms(); ok = STRANGER2 in s; bad += not ok
     say(f"  {'OK  ' if ok else 'HATA'} kilit açılınca aileye SMS gitti ({s.count('body=') - before} yeni)")
