@@ -1,0 +1,246 @@
+API 28
+KARŞILAŞTIRMA, WeAreNear KURULU DEĞİL
+  HATA uygulama yokken, kilit açılmadan: engellendi | kilitli: False | süreç: yok
+      12-28 21:02:23.391  5780  5780 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:02:23.751  5825  5825 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:02:24.066  5866  5866 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:02:24.445  5905  5905 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:02:24.963  5947  5975 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:02:25.226  5985  6013 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:02:25.562  6023  6051 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:02:25.884  6060  6089 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:02:26.162  6097  6125 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:02:27.017  6137  6137 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:02:27.341  6176  6176 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:02:27.663  6216  6216 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:02:28.023  6256  6256 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:02:28.386  6296  6296 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:02:28.993  6339  6367 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:02:29.271  6375  6403 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:02:29.557  6411  6439 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:02:29.871  6448  6476 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:02:30.140  6485  6513 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:02:31.106  6523  6523 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:02:31.425  6567  6567 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:02:31.682  6607  6607 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:02:32.015  6648  6648 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:02:32.341  6688  6688 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:02:33.041  6730  6758 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:02:33.353  6766  6794 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:02:33.656  6802  6830 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:02:33.952  6838  6867 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:02:34.226  6875  6903 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:02:35.092  6913  6913 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:02:35.483  6953  6953 E AndroidRuntime: FATAL EXCEPTION: main
+      çöken süreçler: {'com.android.phone, PID: 6730': 1, 'com.android.systemui, PID: 7445': 1, 'com.android.systemui, PID: 6296': 1, 'com.android.phone, PID: 7180': 1, 'com.android.phone, PID: 7216': 1, 'com.android.phone, PID: 6339': 1, 'com.android.systemui, PID: 6648': 1, 'com.android.systemui, PID: 7099': 1, 'com.android.phone, PID: 6448': 1, 'com.android.systemui, PID: 6953': 1, 'com.android.systemui, PID: 7366': 1, 'com.android.phone, PID: 6802': 1, 'com.android.systemui, PID: 5780': 1, 'com.android.phone, PID: 6023': 1, 'com.android.phone, PID: 6097': 1, 'com.android.phone, PID: 5985': 1, 'com.android.systemui, PID: 6688': 1, 'com.android.systemui, PID: 5825': 1, 'com.android.phone, PID: 6411': 1, 'com.android.phone, PID: 5947': 1, 'com.android.systemui, PID: 5866': 1, 'com.android.systemui, PID: 6567': 1, 'com.android.systemui, PID: 6256': 1, 'com.android.phone, PID: 7289': 1, 'com.android.systemui, PID: 6176': 1, 'com.android.systemui, PID: 7009': 1, 'com.android.phone, PID: 7252': 1, 'com.android.phone, PID: 6060': 1, 'com.android.phone, PID: 6485': 1, 'com.android.phone, PID: 6838': 1, 'com.android.systemui, PID: 6913': 1, 'com.android.systemui, PID: 5905': 1, 'com.android.phone, PID: 7144': 1, 'com.android.systemui, PID: 7485': 1, 'com.android.systemui, PID: 7405': 1, 'com.android.systemui, PID: 6523': 1, 'com.android.phone, PID: 6766': 1, 'com.android.phone, PID: 6875': 1, 'com.android.phone, PID: 6375': 1, 'com.android.systemui, PID: 7327': 1, 'com.android.systemui, PID: 6137': 1, 'com.android.systemui, PID: 6216': 1, 'com.android.systemui, PID: 7055': 1, 'com.android.systemui, PID: 6607': 1}
+        E AndroidRuntime: FATAL EXCEPTION: main
+        E AndroidRuntime: Process: com.android.systemui, PID: 7485
+        E AndroidRuntime: java.lang.RuntimeException: Unable to create service com.android.systemui.SystemUIService: java.lang.NullPointerException: Attempt to invoke virtual method 'int android.net.wifi.Wif
+        E AndroidRuntime: 	at android.app.ActivityThread.handleCreateService(ActivityThread.java:3544)
+        E AndroidRuntime: 	at android.app.ActivityThread.access$1300(ActivityThread.java:199)
+        E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1666)
+        E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+        E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:193)
+        E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:6669)
+        E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+        E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+        E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:858)
+        E AndroidRuntime: Caused by: java.lang.NullPointerException: Attempt to invoke virtual method 'int android.net.wifi.WifiManager.getVerboseLoggingLevel()' on a null object reference
+        E AndroidRuntime: 	at com.android.settingslib.wifi.WifiTracker.<init>(WifiTracker.java:210)
+      telefon süreci: 7528 | dosya kilidi: block encrypted
+kilit kaldırıldı: Lock credential cleared
+ll
+Success
+  OK   kilit yokken yabancı: engellendi | kilitli: False | süreç: 8031
+      12-28 21:03:41.607  8574  8602 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:03:41.886  8610  8638 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:03:42.180  8646  8674 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:03:42.478  8683  8711 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:03:43.364  8721  8721 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:03:43.681  8761  8761 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:03:44.012  8802  8802 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:03:44.379  8847  8847 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:03:44.701  8889  8889 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:03:45.371  8942  8970 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:03:45.642  8978  9006 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:03:45.915  9014  9042 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:03:46.209  9050  9078 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:03:46.508  9087  9115 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:03:47.395  9125  9125 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:03:47.674  9168  9168 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:03:47.957  9207  9207 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:03:48.231  9246  9246 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:03:48.577  9290  9290 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:03:49.383  9344  9372 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:03:49.664  9379  9407 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:03:49.963  9415  9443 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:03:50.249  9451  9479 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:03:50.529  9488  9517 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:03:51.445  9526  9526 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:03:51.746  9566  9566 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:03:52.069  9606  9606 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:03:52.394  9647  9647 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:03:52.720  9689  9689 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:03:53.432  9732  9760 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:03:53.793  9770  9798 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+  HATA kilit yokken kayıtlı: engellendi | kilitli: False | süreç: 8031
+      12-28 21:03:55.839  9975  9975 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:03:56.106 10015 10015 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:03:56.434 10055 10055 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:03:56.756 10099 10099 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:03:57.491 10142 10170 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:03:57.781 10178 10206 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:03:58.056 10214 10242 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:03:58.374 10250 10278 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:03:58.641 10287 10315 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:03:59.509 10327 10327 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:03:59.811 10366 10366 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:04:00.131 10406 10406 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:04:00.439 10445 10445 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:04:00.776 10486 10486 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:04:01.539 10529 10557 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:04:01.828 10565 10593 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:04:02.107 10601 10629 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:04:02.380 10637 10665 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:04:02.670 10674 10702 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:04:03.557 10712 10712 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:04:03.874 10756 10756 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:04:04.180 10797 10797 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:04:04.536 10837 10837 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:04:04.855 10883 10883 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:04:05.581 10926 10954 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:04:05.864 10961 10989 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:04:06.163 10997 11025 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:04:06.457 11033 11062 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:04:06.743 11070 11098 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:04:07.558 11108 11108 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:04:07.872 11148 11148 E AndroidRuntime: FATAL EXCEPTION: main
+Özet dosyası: cat: /data/user_de/0/app.wearenear/shared_prefs/kilit_oncesi.xml: No such file or directory
+Pin set to '1234'
+YENİDEN AÇILDI, kilit açılmadı. Kullanıcı kilitli: False
+  OK   KİLİTLİYKEN yabancı: engellendi | kilitli: False | süreç: yok
+      12-28 21:04:56.478  6450  6478 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:04:57.407  6488  6488 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:04:57.730  6529  6529 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:04:58.079  6574  6574 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:04:58.432  6618  6618 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:04:58.749  6662  6662 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:04:59.416  6707  6735 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:04:59.713  6758  6786 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:00.009  6794  6822 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:00.307  6830  6859 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:00.611  6867  6895 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:01.419  6905  6905 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:01.750  6945  6945 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:02.089  6985  6985 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:02.433  7025  7025 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:02.788  7064  7064 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:03.446  7107  7135 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:03.750  7144  7172 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:04.067  7180  7209 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:04.388  7216  7246 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:04.656  7253  7281 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:05.427  7291  7291 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:05.758  7331  7331 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:06.157  7370  7370 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:06.473  7411  7411 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:06.832  7451  7451 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:07.467  7493  7521 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:07.740  7531  7559 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:08.033  7569  7597 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:08.321  7606  7635 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+  HATA KİLİTLİYKEN kayıtlı: engellendi | kilitli: False | süreç: yok
+      12-28 21:05:11.503  7896  7924 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:11.782  7932  7961 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:12.105  7968  7996 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:12.396  8004  8033 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:12.664  8041  8069 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:13.491  8080  8080 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:13.819  8119  8119 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:14.083  8161  8161 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:14.527  8200  8200 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:14.653  8218  8258 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:14.900  8276  8276 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:15.051  8292  8338 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:15.332  8355  8383 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:15.633  8391  8419 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:15.920  8427  8455 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:16.267  8465  8465 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:16.615  8509  8509 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:17.008  8548  8548 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:17.356  8592  8592 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:17.636  8635  8635 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:18.292  8678  8706 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:18.591  8716  8744 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:18.898  8754  8782 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:19.211  8790  8819 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:19.532  8827  8855 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:20.294  8865  8865 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:20.614  8907  8907 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:20.993  8946  8946 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:21.304  8989  8989 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:21.504  9003  9047 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:21.679  9065  9065 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:21.948  9094  9134 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:22.238  9145  9173 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:22.544  9181  9212 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:23.021  9221  9249 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+  OK   KİLİTLİYKEN yabancı, ikinci kez: engellendi | kilitli: False | süreç: yok
+      12-28 21:05:25.452  9563  9591 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:25.752  9599  9627 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:26.072  9635  9663 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:26.412  9673  9673 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:26.834  9713  9713 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:27.189  9756  9756 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:27.505  9797  9797 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:27.880  9838  9838 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:28.469  9881  9911 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:28.746  9921  9949 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:29.042  9959  9987 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:29.379  9995 10024 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:29.678 10032 10060 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:30.493 10070 10070 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:30.860 10109 10109 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:31.237 10151 10151 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:31.541 10191 10191 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:31.856 10232 10232 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:32.516 10274 10302 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:32.799 10310 10338 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:33.108 10346 10374 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:33.401 10382 10411 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:33.702 10419 10448 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:34.558 10457 10457 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:34.890 10499 10499 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:35.158 10539 10539 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:35.513 10582 10582 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:35.859 10622 10622 E AndroidRuntime: FATAL EXCEPTION: main
+      12-28 21:05:36.554 10664 10692 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:36.842 10701 10729 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:37.181 10737 10765 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      12-28 21:05:37.512 10773 10809 E AndroidRuntime: FATAL EXCEPTION: LocaleTracker
+      çöken süreçler: {'com.android.phone, PID: 10773': 1, 'com.android.systemui, PID: 11024': 1, 'com.android.phone, PID: 10274': 1, 'com.android.systemui, PID: 9713': 1, 'com.android.phone, PID: 10737': 1, 'com.android.systemui, PID: 10499': 1, 'com.android.systemui, PID: 9756': 1, 'com.android.systemui, PID: 10941': 1, 'com.android.systemui, PID: 9838': 1, 'com.android.phone, PID: 11213': 1, 'com.android.systemui, PID: 9673': 1, 'com.android.systemui, PID: 10151': 1, 'com.android.systemui, PID: 10901': 1, 'com.android.phone, PID: 10664': 1, 'com.android.systemui, PID: 11251': 1, 'com.android.phone, PID: 10032': 1, 'com.android.phone, PID: 10823': 1, 'com.android.phone, PID: 9995': 1, 'com.android.phone, PID: 9563': 1, 'com.android.phone, PID: 10382': 1, 'com.android.phone, PID: 11140': 1, 'com.android.phone, PID: 9881': 1, 'com.android.phone, PID: 9599': 1, 'com.android.systemui, PID: 10457': 1, 'com.android.phone, PID: 11104': 1, 'com.android.systemui, PID: 10191': 1, 'com.android.systemui, PID: 9797': 1, 'com.android.systemui, PID: 10981': 1, 'com.android.systemui, PID: 10232': 1, 'com.android.phone, PID: 10310': 1, 'com.android.systemui, PID: 10070': 1, 'com.android.systemui, PID: 10539': 1, 'com.android.systemui, PID: 10622': 1, 'com.android.phone, PID: 11176': 1, 'com.android.phone, PID: 10346': 1, 'com.android.systemui, PID: 10861': 1, 'com.android.phone, PID: 9635': 1, 'com.android.systemui, PID: 10109': 1, 'com.android.phone, PID: 11068': 1, 'com.android.phone, PID: 9921': 1, 'com.android.systemui, PID: 10582': 1, 'com.android.phone, PID: 10701': 1, 'com.android.phone, PID: 9959': 1, 'com.android.phone, PID: 10419': 1}
+        E AndroidRuntime: FATAL EXCEPTION: main
+        E AndroidRuntime: Process: com.android.systemui, PID: 11251
+        E AndroidRuntime: java.lang.RuntimeException: Unable to create service com.android.systemui.SystemUIService: java.lang.NullPointerException: Attempt to invoke virtual method 'int android.net.wifi.Wif
+        E AndroidRuntime: 	at android.app.ActivityThread.handleCreateService(ActivityThread.java:3544)
+        E AndroidRuntime: 	at android.app.ActivityThread.access$1300(ActivityThread.java:199)
+        E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1666)
+        E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+        E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:193)
+        E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:6669)
+        E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+        E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:493)
+        E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:858)
+        E AndroidRuntime: Caused by: java.lang.NullPointerException: Attempt to invoke virtual method 'int android.net.wifi.WifiManager.getVerboseLoggingLevel()' on a null object reference
+        E AndroidRuntime: 	at com.android.settingslib.wifi.WifiTracker.<init>(WifiTracker.java:210)
+      telefon süreci: 11213 | dosya kilidi: block encrypted
+Kilit açıldı: True
+  HATA kilit açılınca aileye SMS gitti (0 yeni)
+  HATA kilit açıldıktan sonra yabancı: çaldı | kilitli: False | süreç: yok
+  OK   kilit açıldıktan sonra kayıtlı: çaldı | kilitli: False | süreç: yok
+      21:06:13.526 12153 12153 I Telecom : Event: RecordEntry TC@1: SCREENING_BOUND, ComponentInfo{com.google.android.dialer/com.google.android.apps.dialer.spam.inapp.CallScreeningServiceImpl}: CSCR.oSC@AFU
+      12-28 21:06:13.578 12153 12868 I Telecom : Event: RecordEntry TC@1: SCREENING_COMPLETED, [Allow, logged, notified]: CSCR.aC@AFY
+Uygulama açılıyor: False
+SONUÇ: 4 hata
+
+ÇÖKME:
