@@ -1,0 +1,42 @@
+API 29
+ll
+Success
+  OK   kilit yokken yabancı: engellendi | kilitli: False | süreç: 5224
+      12-28 21:01:30.350  1898  1898 I Telecom : Event: RecordEntry TC@1: SCREENING_BOUND, ComponentInfo{app.wearenear/com.guvenlihat.GuardScreeningService}: CSCR.oSC@AHw
+      ntry TC@1: SCREENING_COMPLETED, [Reject, logged, mCallBlockReason = 1, mCallScreeningAppName = WeAreNear, mCallScreeningComponentName = app.wearenear/com.guvenlihat.GuardScreeningService]: CSCR.dC@AH0
+      CONTROLLER_SCREENING_COMPLETED, [Reject, logged, mCallBlockReason = 1, mCallScreeningAppName = WeAreNear, mCallScreeningComponentName = app.wearenear/com.guvenlihat.GuardScreeningService]: CSCR.dC@AH0
+  OK   kilit yokken kayıtlı: çaldı | kilitli: False | süreç: 5224
+      12-28 21:01:42.911  1898  1898 I Telecom : Event: RecordEntry TC@2: SCREENING_BOUND, ComponentInfo{app.wearenear/com.guvenlihat.GuardScreeningService}: CSCR.oSC@AIw
+      12-28 21:01:42.931  1898  1967 I Telecom : Event: RecordEntry TC@2: SCREENING_COMPLETED, [Allow, logged, notified]: CSCR.aC@AI0
+      12-28 21:01:42.936  1898  1967 I Telecom : Event: RecordEntry TC@2: CONTROLLER_SCREENING_COMPLETED, [Allow, logged, notified]: CSCR.aC@AI0
+Özet dosyası: <?xml version='1.0' encoding='utf-8' standalone='yes' ?> <map> <long name="emergency" value="0" /> <int name="digits" value="9" /> <string name="salt">396b450e-e743-4818-bcb3-21d234e2aafb</string> <set name="known"> <özet/> </set> <long name="relax" value="0" /> <boolean name="on" value="true" /> </map>
+Pin set to '1234'
+YENİDEN AÇILDI, kilit açılmadı. Kullanıcı kilitli: False
+  OK   KİLİTLİYKEN yabancı: engellendi | kilitli: False | süreç: 2696
+      12-28 21:02:52.479  1896  1896 I Telecom : Event: RecordEntry TC@1: SCREENING_BOUND, ComponentInfo{app.wearenear/com.guvenlihat.GuardScreeningService}: CSCR.oSC@AEE
+      ntry TC@1: SCREENING_COMPLETED, [Reject, logged, mCallBlockReason = 1, mCallScreeningAppName = WeAreNear, mCallScreeningComponentName = app.wearenear/com.guvenlihat.GuardScreeningService]: CSCR.dC@AEI
+      CONTROLLER_SCREENING_COMPLETED, [Reject, logged, mCallBlockReason = 1, mCallScreeningAppName = WeAreNear, mCallScreeningComponentName = app.wearenear/com.guvenlihat.GuardScreeningService]: CSCR.dC@AEI
+  OK   KİLİTLİYKEN kayıtlı: çaldı | kilitli: False | süreç: 2696
+      12-28 21:03:06.505  1896  1896 I Telecom : Event: RecordEntry TC@2: SCREENING_BOUND, ComponentInfo{app.wearenear/com.guvenlihat.GuardScreeningService}: CSCR.oSC@AE0
+      12-28 21:03:06.507  1896  2205 I Telecom : Event: RecordEntry TC@2: SCREENING_COMPLETED, [Allow, logged, notified]: CSCR.aC@AE4
+      12-28 21:03:06.509  1896  2205 I Telecom : Event: RecordEntry TC@2: CONTROLLER_SCREENING_COMPLETED, [Allow, logged, notified]: CSCR.aC@AE4
+  OK   KİLİTLİYKEN yabancı, ikinci kez: engellendi | kilitli: False | süreç: 2696
+      12-28 21:03:20.614  1896  1896 I Telecom : Event: RecordEntry TC@3: SCREENING_BOUND, ComponentInfo{app.wearenear/com.guvenlihat.GuardScreeningService}: CSCR.oSC@AH8
+      ntry TC@3: SCREENING_COMPLETED, [Reject, logged, mCallBlockReason = 1, mCallScreeningAppName = WeAreNear, mCallScreeningComponentName = app.wearenear/com.guvenlihat.GuardScreeningService]: CSCR.dC@AIA
+      CONTROLLER_SCREENING_COMPLETED, [Reject, logged, mCallBlockReason = 1, mCallScreeningAppName = WeAreNear, mCallScreeningComponentName = app.wearenear/com.guvenlihat.GuardScreeningService]: CSCR.dC@AIA
+      çöken süreçler: {}
+      telefon süreci: 2150 | dosya kilidi: file encrypted
+Kilit açıldı: True
+  OK   kilit açılınca aileye SMS gitti (2 yeni)
+  OK   kilit açıldıktan sonra yabancı: engellendi | kilitli: False | süreç: 4766
+      12-28 21:03:51.076  1896  1896 I Telecom : Event: RecordEntry TC@4: SCREENING_BOUND, ComponentInfo{app.wearenear/com.guvenlihat.GuardScreeningService}: CSCR.oSC@AKQ
+      ntry TC@4: SCREENING_COMPLETED, [Reject, logged, mCallBlockReason = 1, mCallScreeningAppName = WeAreNear, mCallScreeningComponentName = app.wearenear/com.guvenlihat.GuardScreeningService]: CSCR.dC@AKU
+      CONTROLLER_SCREENING_COMPLETED, [Reject, logged, mCallBlockReason = 1, mCallScreeningAppName = WeAreNear, mCallScreeningComponentName = app.wearenear/com.guvenlihat.GuardScreeningService]: CSCR.dC@AKU
+  OK   kilit açıldıktan sonra kayıtlı: çaldı | kilitli: False | süreç: 4766
+      12-28 21:04:05.342  1896  1896 I Telecom : Event: RecordEntry TC@5: SCREENING_BOUND, ComponentInfo{app.wearenear/com.guvenlihat.GuardScreeningService}: CSCR.oSC@AME
+      12-28 21:04:05.354  1896  3211 I Telecom : Event: RecordEntry TC@5: SCREENING_COMPLETED, [Allow, logged, notified]: CSCR.aC@AMI
+      12-28 21:04:05.356  1896  3211 I Telecom : Event: RecordEntry TC@5: CONTROLLER_SCREENING_COMPLETED, [Allow, logged, notified]: CSCR.aC@AMI
+Uygulama açılıyor: True
+SONUÇ: 0 hata
+
+ÇÖKME:
