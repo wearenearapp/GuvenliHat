@@ -59,8 +59,8 @@ def build(l):
     g=lambda k:J[k]
     pre=f'WeAreNear ({mom}): '
     r('WeAreNear (Annem): Rehberde kayıtlı olmayan 0599 000 12 34 numarası aradı, arama engellendi. [10:12]',e(pre+g('Rehberde kayıtlı olmayan {0} numarası aradı, arama engellendi.').replace('{0}',n1)+' [10:12]'))
-    r('WeAreNear (Annem): Polis Merkezi (0599 000 56 78, rehbere yeni eklendi) ile 10 dakika konuştu, görüşme otomatik KESİLDİ. Dolandırıcılık olabilir, lütfen hemen arayın! [14:15]',
-      e(pre+g('{0} ile {1} dakika konuştu, görüşme otomatik KESİLDİ. Dolandırıcılık olabilir, lütfen hemen arayın!').replace('{0}',f"{pol} ({n2}{g(', rehbere yeni eklendi')})").replace('{1}','10')+' [14:15]'))
+    r('WeAreNear (Annem): Polis Merkezi (0599 000 56 78, rehbere yeni eklendi) ile 10 dakika konuştu, görüşme kapandı. Bir arayıp sorun. [14:15]',
+      e(pre+g('{0} ile {1} dakika konuştu, görüşme kapandı. Bir arayıp sorun.').replace('{0}',f"{pol} ({n2}{g(', rehbere yeni eklendi')})").replace('{1}','10')+' [14:15]'))
     r('WeAreNear (Annem): Az önce görüşmesi kesilen 0599 000 56 78 numarası tekrar aradı, engellendi. [14:16]',e(pre+g('Az önce görüşmesi kesilen {0} numarası tekrar aradı, engellendi.').replace('{0}',n2)+' [14:16]'))
     r('>A</div><div><b>Annem</b><small>Mesajlar</small>',f'>{mom[0]}</div><div><b>{mom}</b><small>{c[12]}</small>'); r('>Bugün<',f'>{c[13]}<')
     r('Bu konuşma güvenliğiniz için sonlandırıldı.',e(g('Bu konuşma güvenliğiniz için sonlandırıldı.')))
