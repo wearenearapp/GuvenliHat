@@ -38,7 +38,7 @@ def contact(name, num):
 try:
     boot(); contact('Emma', SAFE); say(adb('install', '-g', APK).strip()[-10:])
     start = f'am start -n {PKG}/com.guvenlihat.MainActivity'
-    sh(start); time.sleep(6); sh(f'cmd role add-role-holder android.app.role.DIALER {PKG}'); time.sleep(3)
+    sh(start); time.sleep(6); sh(f'cmd role add-role-holder android.app.role.DIALER {PKG}' if int(os.environ['API']) >= 29 else f'telecom set-default-dialer {PKG}'); time.sleep(3)
     sh(f'am force-stop {PKG}'); time.sleep(1)
     try: r = ET.fromstring(sh(f'cat {PREF}'))
     except Exception: r = ET.Element('map')
