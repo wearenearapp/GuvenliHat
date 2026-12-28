@@ -90,6 +90,32 @@ object Support {
 
     private fun yesNo(b: Boolean) = if (b) "Evet" else "HAYIR"
 
+    /** Sistem uygulamayı ne zaman, neden başlattı ve kapattı? Yeniden başlatma sonrası uyanmama sorununu anlamak için. */
+    private fun processHistory(ctx: android.content.Context): String {
+        val am = ctx.getSystemService(android.app.ActivityManager::class.java) ?: return ""
+        val f = java.text.SimpleDateFormat("dd.MM HH:mm:ss", java.util.Locale.US)
+        val sb = StringBuilder("\n--- Başlama kaydı ---\n")
+        val now = System.currentTimeMillis()
+        sb.append("Telefon açıldı: ${f.format(java.util.Date(now - android.os.SystemClock.elapsedRealtime()))}\n")
+        try {
+            if (Build.VERSION.SDK_INT >= 30) {
+                am.getHistoricalProcessExitReasons(null, 0, 12).forEach {
+                    sb.append("Kapandı ${f.format(java.util.Date(it.timestamp))}: neden ${it.reason}, ${it.description ?: ""}\n")
+                }
+            }
+            if (Build.VERSION.SDK_INT >= 35) {
+                am.getHistoricalProcessStartReasons(12).forEach {
+                    val at = it.startupTimestamps[android.app.ApplicationStartInfo.START_TIMESTAMP_LAUNCH]
+                    val ago = at?.let { t -> f.format(java.util.Date(now - (System.nanoTime() - t) / 1_000_000)) } ?: "?"
+                    sb.append("Başladı $ago: neden ${it.reason}, durdurulmuştu ${yesNo(it.wasForceStopped())}\n")
+                }
+            }
+        } catch (e: Exception) {
+            sb.append("okunamadı: ${e.javaClass.simpleName}\n")
+        }
+        return sb.toString()
+    }
+
     /** Telefon, kurulum durumu, ayarlar ve maskelenmiş son olaylar. */
     fun diagnostics(act: Activity): String {
         if (Demo.on) return ""
@@ -117,12 +143,13 @@ object Support {
         val locMode = if (prefs.locationAtTimes) "saatler: ${prefs.locationTimes.joinToString(",")}" else "${prefs.locationIntervalHours} saatte bir, ${prefs.locationStart}-${prefs.locationEnd}"
         sb.append("Konum paylaşımı: ${if (prefs.locationEnabled) locMode else "kapalı"}\n")
         sb.append("Konum izni: ${yesNo(CareMonitor.hasLocationPermission(act))}, arka plan: ${yesNo(CareMonitor.hasBackgroundLocation(act))}\n")
+        sb.append(processHistory(act))
         sb.append("\n--- Son olaylar (numaralar gizlendi) ---\n")
         prefs.events().take(40).forEach { sb.append(mask(it)).append('\n') }
         return sb.toString()
     }
 
-    /** 0546 439 40 48 → 0546***48 (kişisel veriyi korumak için). */
+    /** 0599 000 00 00 → 0599***00 (kişisel veriyi korumak için). */
     fun mask(text: String): String =
         // Önünde rakam, iki nokta ya da nokta olan eşleşmez (saat "10:39" numaraya karışmasın)
         Regex("(?<![\\d:.])\\+?\\d[\\d ]{6,}\\d").replace(text) { m ->
