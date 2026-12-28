@@ -51,6 +51,7 @@ object ContactsWatcher {
     fun check(ctx: Context) {
         if (Demo.on || !PhoneUtils.hasContactsPermission(ctx)) return
         val current = loadPhones(ctx) ?: return
+        LockedGuard.saveNumbers(ctx, current.keys)
         val prefs = Prefs(ctx)
         val now = System.currentTimeMillis()
         val old = readSnapshot(prefs)

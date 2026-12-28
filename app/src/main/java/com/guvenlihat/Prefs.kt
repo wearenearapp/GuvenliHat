@@ -24,6 +24,8 @@ enum class LimitMode { UNKNOWN_ONLY, ALL_EXCEPT_SAFE }
 /** Tüm ayarlar ve küçük kalıcı veriler. */
 class Prefs(context: Context) {
 
+    private val app: Context = context.applicationContext
+
     private val sp: SharedPreferences =
         context.applicationContext.getSharedPreferences("guvenli_hat", Context.MODE_PRIVATE)
 
@@ -56,7 +58,10 @@ class Prefs(context: Context) {
 
     var filterUnknown: Boolean
         get() = sp.getBoolean("filter_unknown", true)
-        set(value) = sp.edit().putBoolean("filter_unknown", value).apply()
+        set(value) {
+            sp.edit().putBoolean("filter_unknown", value).apply()
+            LockedGuard.saveSettings(app)
+        }
 
     var notifyMethod: NotifyMethod
         get() = enumOr(sp.getString("notify_method", null), NotifyMethod.NONE)
@@ -76,7 +81,10 @@ class Prefs(context: Context) {
 
     var lastEmergencyCallAt: Long
         get() = sp.getLong("last_emergency", 0L)
-        set(value) = sp.edit().putLong("last_emergency", value).apply()
+        set(value) {
+            sp.edit().putLong("last_emergency", value).apply()
+            LockedGuard.saveSettings(app)
+        }
 
     /** İlk açılışta bilgilendirme ve onay ekranı kabul edildi mi (zaman damgası, 0 = hayır) */
     var consentAt: Long
@@ -222,7 +230,10 @@ class Prefs(context: Context) {
     /** "Arama bekliyorum": bu zamana kadar bilinmeyen aramalar engellenmez. */
     var relaxUntil: Long
         get() = sp.getLong("relax_until", 0L)
-        set(value) = sp.edit().putLong("relax_until", value).apply()
+        set(value) {
+            sp.edit().putLong("relax_until", value).apply()
+            LockedGuard.saveSettings(app)
+        }
 
     val relaxActive: Boolean get() = relaxUntil > System.currentTimeMillis()
 

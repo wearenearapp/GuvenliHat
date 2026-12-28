@@ -33,6 +33,8 @@ object PhoneUtils {
     @Volatile
     private var keyDigits = 10
 
+    val keyLength: Int get() = keyDigits
+
     /** Numarası 8 haneli ülkeler: ülke kodlu yazımda son 9 hane yerel yazımla tutmaz. */
     private val EIGHT_DIGITS = setOf("qa", "kw", "bh", "om", "tn", "no", "dk", "sg", "hk", "mt", "cy", "lv", "lt", "ee")
 

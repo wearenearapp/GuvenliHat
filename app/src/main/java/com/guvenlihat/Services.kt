@@ -18,6 +18,29 @@ class App : Application() {
             L.init(this)
             return
         }
+        if (LockedGuard.unlocked(this)) {
+            ready()
+            return
+        }
+        // Telefon yeni açıldı, ekran kilidi henüz açılmadı: ayarlar ve rehber okunamaz, yalnızca LockedGuard çalışır
+        registerReceiver(
+            object : BroadcastReceiver() {
+                override fun onReceive(context: Context, intent: Intent) {
+                    unregisterReceiver(this)
+                    ready()
+                }
+            },
+            android.content.IntentFilter(Intent.ACTION_USER_UNLOCKED),
+        )
+    }
+
+    private var started = false
+
+    /** Ayarlar okunabilir olunca bir kez çalışır. */
+    @Synchronized
+    fun ready() {
+        if (started) return
+        started = true
         L.init(this)
         PhoneUtils.initRegion(this)
         CallNotification.createChannels(this)
@@ -26,6 +49,7 @@ class App : Application() {
         // Sesli okuma açıksa metin okuma motorunu önceden hazırla (ilk aramada gecikmesin)
         if (Prefs(this).announceCaller) CallerAnnouncer.init(this)
         CareMonitor.schedule(this)
+        LockedGuard.reportPending(this)
     }
 }
 
@@ -68,6 +92,16 @@ class GuardScreeningService : CallScreeningService() {
             return
         }
         val number = PhoneUtils.numberOf(details)
+        if (!LockedGuard.unlocked(this)) {
+            if (LockedGuard.shouldBlock(this, number)) {
+                block(details)
+                LockedGuard.remember(this, number)
+            } else {
+                respondToCall(details, CallResponse.Builder().build())
+            }
+            return
+        }
+        (application as App).ready()
         ContactsWatcher.checkInBackground(this)
         val reason = try {
             CallManager.blockReason(this, number)
@@ -78,16 +112,18 @@ class GuardScreeningService : CallScreeningService() {
             respondToCall(details, CallResponse.Builder().build())
             return
         }
-        respondToCall(
-            details,
-            CallResponse.Builder()
-                .setDisallowCall(true)
-                .setRejectCall(true)
-                .setSkipNotification(true)
-                .build(),
-        )
+        block(details)
         CallManager.reportBlocked(this, number, reason)
     }
+
+    private fun block(details: Call.Details) = respondToCall(
+        details,
+        CallResponse.Builder()
+            .setDisallowCall(true)
+            .setRejectCall(true)
+            .setSkipNotification(true)
+            .build(),
+    )
 }
 
 /**
