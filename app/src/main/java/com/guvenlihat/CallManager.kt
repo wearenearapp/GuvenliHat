@@ -22,7 +22,7 @@ object CallManager {
     const val REASON_REDIAL = "redial"
 
     /** 112 vb. aradıktan sonra bu süre boyunca gelen aramalar engellenmez (geri arama için). */
-    private const val EMERGENCY_GRACE_MS = 60 * 60_000L
+    const val EMERGENCY_GRACE_MS = 60 * 60_000L
 
     /** Güvenli kişi bu sürede açmazsa sıradakine geçilir. */
     private const val CHAIN_RING_TIMEOUT_MS = 45_000L
