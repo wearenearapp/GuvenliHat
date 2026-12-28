@@ -454,5 +454,15 @@
 "Uygulamayı yeniden açtığınızda buradan devam edersiniz.": "عند فتح التطبيق مرة أخرى ستتابع من هنا.",
 "Rehberde kayıtlı olmayan numaralarla aramalar, rehbere eklenen kişiler ve Yardım çağrıları, seçtiğiniz yakınınıza SMS ya da Telegram ile bildirilir.": "يتم إبلاغ القريب الذي تختاره عبر SMS أو Telegram بالمكالمات مع الأرقام غير المحفوظة، وجهات الاتصال الجديدة، وطلبات المساعدة.",
 "Oğlunuz, kızınız ya da güvendiğiniz bir yakınınız olabilir.\n\nRehberde kayıtlı olmayan numaralarla aramalar, rehbere eklenen kişiler ve Yardım çağrıları bu kişiye SMS ile bildirilir.": "يمكن أن يكون ابنك أو ابنتك أو شخصاً تثق به.\n\nيتم إبلاغ هذا الشخص عبر رسالة SMS بالمكالمات مع الأرقام غير المحفوظة، وجهات الاتصال الجديدة، وطلبات المساعدة.",
-"Kabul ediyorum, rehberden seç": "أوافق، اختر من جهات الاتصال"
+"Kabul ediyorum, rehberden seç": "أوافق، اختر من جهات الاتصال",
+"Rehbere yeni kişi eklendi: {0} ({1}).": "أُضيفت جهة اتصال جديدة: {0} ({1}).",
+"Rehberde {0} kişisinin numarası değişti: {1} → {2}.": "تغيّر رقم {0} في جهات الاتصال: {1} ← {2}.",
+"{0} ile {1} dakika konuştu, görüşme kapandı. Bir arayıp sorun.": "استمرت المكالمة مع {0} مدة {1} دقيقة ثم أُنهيت. يرجى الاتصال للاطمئنان.",
+"Koruma şu an kapalı": "الحماية متوقفة الآن",
+"Yeniden açmak için dokunun.": "اضغط لتشغيلها من جديد.",
+"Koruma durumu": "حالة الحماية",
+"Yakınlarınızı ekleyin": "أضف أحبّاءك",
+"2. Adınız": "2. اسمك",
+"Rehberinizi burada görmek için izin verin.": "امنح الإذن لعرض جهات اتصالك هنا.",
+"Aramalarınızı burada görmek için izin verin.": "امنح الإذن لعرض مكالماتك هنا."
 }

@@ -319,7 +319,7 @@ object CallManager {
         WeeklyReport.count(app, WeeklyReport.CUT)
         Notifier.send(
             app,
-            tr("{0} ile {1} dakika konuştu, görüşme otomatik KESİLDİ. Dolandırıcılık olabilir, lütfen hemen arayın!", who(info), minutes),
+            tr("{0} ile {1} dakika konuştu, görüşme kapandı. Bir arayıp sorun.", who(info), minutes),
         )
         call.disconnect()
         showUi(app)

@@ -18,6 +18,7 @@ object CallNotification {
     private const val CH_ONGOING = "ongoing_v2"
     const val CH_MISSED = "missed_v1"
     const val CH_CARE = "care_v1"
+    const val CH_PROTECTION = "protection_v1"
     private const val ID = 1001
     private const val FLAGS = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 
@@ -41,7 +42,8 @@ object CallNotification {
             setSound(null, null)
             enableVibration(false)
         }
-        nm.createNotificationChannels(listOf(incoming, ongoing, missed, care))
+        val protection = NotificationChannel(CH_PROTECTION, tr("Koruma durumu"), NotificationManager.IMPORTANCE_DEFAULT)
+        nm.createNotificationChannels(listOf(incoming, ongoing, missed, care, protection))
         for (old in listOf("incoming_v1", "ongoing_v1")) {
             try {
                 nm.deleteNotificationChannel(old)

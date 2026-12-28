@@ -48,7 +48,8 @@ class RecentsActivity : BaseActivity() {
         MissedCalls.clear(this)
         if (!PhoneUtils.has(this, Manifest.permission.READ_CALL_LOG)) {
             list.removeAllViews()
-            list.addView(Ui.label(this, tr("Arama geçmişi izni yok. Ailenizden ayarları yapmasını isteyin."), 22f, Ui.RED))
+            list.addView(Ui.label(this, tr("Aramalarınızı burada görmek için izin verin."), 22f, Ui.SECONDARY))
+            list.addView(Ui.button(this, tr("İzin ver"), Ui.GREEN) { Setup.askOrOpen(this, Manifest.permission.READ_CALL_LOG) })
             return
         }
         // Arama kaydı ve rehber sorguları yavaş telefonlarda birkaç saniye sürebiliyor.

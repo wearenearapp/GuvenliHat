@@ -82,7 +82,7 @@ class MainActivity : BaseActivity() {
                 showConsent()
             }
         }
-        checkProtectionLost()
+        DailyCheck.check(this, note = false)
         CareMonitor.markActive(this)
         ContactsWatcher.checkInBackground(this)
         build()
@@ -132,7 +132,11 @@ class MainActivity : BaseActivity() {
                 startActivity(Intent(this, SettingsActivity::class.java))
             })
         } else if (!ok && !fresh) {
-            header.addView(Ui.label(this, tr("Ailenizden yardım isteyin."), 17f, Ui.RED))
+            header.addView(Ui.button(this, tr("Kuruluma devam et"), Ui.GREEN, 22f) {
+                // Koruma yeniden açılırken PIN gerekmez; kapatmak için gerekir
+                if (!Setup.isDefaultDialer(this)) Setup.requestDefaultDialer(this, 31)
+                else Setup.askOrOpen(this, android.Manifest.permission.READ_CONTACTS)
+            })
         }
 
     }
@@ -205,9 +209,9 @@ class MainActivity : BaseActivity() {
 
         val people = people(prefs)
         if (people.isEmpty()) {
-            content.addView(
-                Ui.label(this, tr("Aileniz ayarlardan yakınlarınızı ekleyebilir."), 19f, Ui.SECONDARY),
-            )
+            val add = Ui.button(this, tr("Yakınlarınızı ekleyin"), Ui.GREEN, 19f) { startActivity(Intent(this, SettingsActivity::class.java)) }
+            Ui.soften(add, Ui.GREEN_TINT, Ui.GREEN_DARK)
+            content.addView(add)
             return
         }
         // İkişerli kartlar
@@ -835,19 +839,5 @@ class MainActivity : BaseActivity() {
             note = tr("Seçtiğiniz süre boyunca rehberde kayıtlı olmayanlar da arayabilir. Ailenize haber verilir."),
             twoColumns = true,
         )
-    }
-
-    /** Uygulama varsayılan telefon uygulaması olmaktan çıkarılırsa aileye haber ver. */
-    private fun checkProtectionLost() {
-        val prefs = Prefs(this)
-        val isDefault = Setup.isDefaultDialer(this)
-        if (isDefault) {
-            prefs.wasDefaultDialer = true
-        } else if (prefs.wasDefaultDialer) {
-            Notifier.send(
-                this, tr("Koruma şu an kapalı: aramaları artık {0} karşılamıyor. Lütfen telefona bir bakın.", BuildConfig.APP_NAME),
-                throttleKey = "role_lost", throttleMs = 6 * 60 * 60_000L,
-            )
-        }
     }
 }

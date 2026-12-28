@@ -47,6 +47,7 @@ object CareMonitor {
     fun schedule(ctx: Context) {
         if (Demo.on) return
         WeeklyReport.schedule(ctx)
+        DailyCheck.schedule(ctx)
         val am = ctx.getSystemService(AlarmManager::class.java) ?: return
         val pi = tickIntent(ctx)
         if (!isActive(Prefs(ctx)) || Migration.retired(ctx)) {
@@ -496,6 +497,20 @@ class CareReceiver : BroadcastReceiver() {
                 Thread {
                     try {
                         WeeklyReport.sendNow(app)
+                    } catch (e: Exception) {
+                    } finally {
+                        try {
+                            pending.finish()
+                        } catch (ignored: Exception) {
+                        }
+                    }
+                }.start()
+            }
+            DailyCheck.ACTION -> {
+                val pending = goAsync()
+                Thread {
+                    try {
+                        DailyCheck.run(app)
                     } catch (e: Exception) {
                     } finally {
                         try {

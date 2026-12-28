@@ -151,7 +151,8 @@ class ContactsActivity : BaseActivity() {
     private fun render(query: String) {
         list.removeAllViews()
         if (!PhoneUtils.hasContactsPermission(this)) {
-            list.addView(Ui.label(this, tr("Rehbere erişim izni yok. Ailenizden ayarları yapmasını isteyin."), 22f, Ui.RED))
+            list.addView(Ui.label(this, tr("Rehberinizi burada görmek için izin verin."), 22f, Ui.SECONDARY))
+            list.addView(Ui.button(this, tr("İzin ver"), Ui.GREEN) { Setup.askOrOpen(this, Manifest.permission.READ_CONTACTS) })
             return
         }
         val shown = search(query).take(300)
@@ -208,7 +209,7 @@ class ContactsActivity : BaseActivity() {
 
     private fun confirmDelete(e: Entry) {
         if (!PhoneUtils.has(this, Manifest.permission.WRITE_CONTACTS)) {
-            Ui.info(this, tr("İzin yok"), tr("Kişi silme izni verilmemiş. Ailenizden ayarları yapmasını isteyin."))
+            Setup.askOrOpen(this, Manifest.permission.WRITE_CONTACTS)
             return
         }
         Ui.ask(this, tr("Kişiyi sil"), tr("{0} rehberden silinsin mi?\n\nBu işlem geri alınamaz.", e.title), yes = tr("Sil")) {

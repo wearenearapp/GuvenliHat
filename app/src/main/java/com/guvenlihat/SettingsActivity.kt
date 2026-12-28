@@ -136,7 +136,7 @@ class SettingsActivity : BaseActivity() {
             root.addView(
                 Ui.label(
                     this,
-                    tr("Ayarlara yabancılar giremesin diye en az 4 rakam belirleyin. Yalnızca siz bilin."),
+                    tr("Ayarlar yanlışlıkla değişmesin diye en az 4 rakamlı bir PIN belirleyin. Yalnızca siz bilin."),
                     18f, Ui.GRAY,
                 ),
             )
@@ -839,11 +839,9 @@ class SettingsActivity : BaseActivity() {
         }
 
         // 2. Korunan kişi
-        section(tr("2. Korunan kişi"))
-        note(tr("Bildirimlerde görünecek ad (ör. Annem):"))
+        section(tr("2. Adınız"))
         val nf = EditText(this)
         nf.setText(prefs.protectedName)
-        nf.hint = tr("Annem")
         nf.textSize = 22f
         nf.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
         nameField = nf

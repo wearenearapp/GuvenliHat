@@ -111,6 +111,18 @@ def full():
     if n:
         b = n[2]; x, y = (b[0]+b[2])//2, (b[1]+b[3])//2; sh(f'input swipe {x} {y} {x} {y} 4000'); time.sleep(5); snap()
         check('body=' in sms(), 'Yardım: 3 saniye basınca çağrı gitti'); gsm('cancel', SAFE)
+def lost():
+    # 5) koruma kapanınca günlük kontrol: telefonda bildirim, aileye bir mesaj
+    sh('input keyevent 3'); sh('content delete --uri content://sms')
+    start(); log.append('    SMS izni önce: ' + ' '.join(sh(f'dumpsys package {PKG} | grep -E "(SEND_SMS|POST_NOTIFICATIONS|READ_CONTACTS|READ_CALL_LOG): granted"').split()))
+    sh(f'cmd role add-role-holder android.app.role.DIALER com.google.android.dialer'); sh('cmd role add-role-holder android.app.role.DIALER com.android.dialer'); time.sleep(4)
+    log.append('    SMS izni sonra: ' + ' '.join(sh(f'dumpsys package {PKG} | grep -E "(SEND_SMS|POST_NOTIFICATIONS|READ_CONTACTS|READ_CALL_LOG): granted"').split()) + ' | ' + sh('cmd role get-role-holders android.app.role.DIALER').strip())
+    for _ in range(2): sh(f'am broadcast -a com.guvenlihat.DAILY_CHECK -n {PKG}/com.guvenlihat.CareReceiver'); time.sleep(6)
+    s = sms(); log.append('    SMS: ' + s[:300]); log.append('    SMS sayısı: ' + str(s.count('body=')))
+    check(tr('Koruma şu an kapalı') in sh('dumpsys notification --noredact'), 'koruma kapanınca telefonda bildirim çıktı')
+    sh('cmd statusbar expand-notifications'); time.sleep(2); snap(); sh('cmd statusbar collapse'); start(); snap(); check(find(tr('Kuruluma devam et')) is not None, 'ana ekranda düğme var')
+    tap(tr('Aramalar')); snap(); sh('input keyevent 4'); time.sleep(1); tap(tr('Rehber')); snap(); sh('input keyevent 4')
+    tap(tr('Kuruluma devam et')); time.sleep(2); snap()
 def save(name):
     global shots
     W = 8; H = max(s.height for s in shots); im = Image.new('RGB', (W*276, -(-len(shots)//W)*(H+6)), 'white')
@@ -120,7 +132,7 @@ try:
     boot(); sh('settings put global heads_up_notifications_enabled 1')
     AD = os.environ['TUR']
     if AD != 'diger':
-        cur = AD[:2]; log.append(AD); locale(AD); full(); save(AD)
+        cur = AD[:2]; log.append(AD); locale(AD); full(); lost(); save(AD)
     else:
         cur = 'tr'; log.append('Güncelleme: önceden Türkçe kurulmuş, telefon İngilizce'); locale('tr-TR'); install(); start(); tap(tr('Bu telefonu')); tap(tr('Başlayalım')); roles()
         setprefs({'language': ('string', ''), 'setup_done': ('boolean', 'true')}); locale('en-US'); start(); screen_has('✓ Koruma Açık', 'Türkçe kaldı')

@@ -95,12 +95,12 @@ object ContactsWatcher {
                 handledRemoved.add(oldKey)
                 Notifier.send(
                     ctx,
-                    tr("Rehberde {0} kişisinin numarası DEĞİŞTİRİLDİ: {1} → {2}. Bu numara 24 saat boyunca yeni kişi gibi takip edilecek.", name, PhoneUtils.shownKey(oldKey), PhoneUtils.shownKey(k)),
+                    tr("Rehberde {0} kişisinin numarası değişti: {1} → {2}.", name, PhoneUtils.shownKey(oldKey), PhoneUtils.shownKey(k)),
                 )
             } else {
                 Notifier.send(
                     ctx,
-                    tr("Rehbere yeni kişi eklendi: {0} ({1}). Bu numara 24 saat boyunca yeni kişi gibi takip edilecek.", name, PhoneUtils.shownKey(k)),
+                    tr("Rehbere yeni kişi eklendi: {0} ({1}).", name, PhoneUtils.shownKey(k)),
                 )
             }
         }

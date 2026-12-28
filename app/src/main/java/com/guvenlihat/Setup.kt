@@ -132,6 +132,18 @@ object Setup {
         openAppDetails(act)
     }
 
+    /** İzni sorar; telefon artık sormuyorsa (iki kez reddedilmiş) uygulamanın izin sayfasını açar. */
+    fun askOrOpen(act: Activity, permission: String) {
+        val prefs = Prefs(act)
+        val key = "asked_$permission"
+        if (prefs.getRaw(key) == "1" && !act.shouldShowRequestPermissionRationale(permission)) {
+            openAppDetails(act)
+        } else {
+            prefs.putRaw(key, "1")
+            act.requestPermissions(arrayOf(permission), 32)
+        }
+    }
+
     fun openAppDetails(act: Activity) {
         tryStart(act, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + act.packageName)))
     }

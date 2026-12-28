@@ -511,5 +511,15 @@
 "Uygulamayı yeniden açtığınızda buradan devam edersiniz.": "When you open the app again, you'll continue from here.",
 "Rehberde kayıtlı olmayan numaralarla aramalar, rehbere eklenen kişiler ve Yardım çağrıları, seçtiğiniz yakınınıza SMS ya da Telegram ile bildirilir.": "Calls with numbers that are not in the contacts, newly added contacts and calls for help are reported to the family member you choose, by SMS or Telegram.",
 "Oğlunuz, kızınız ya da güvendiğiniz bir yakınınız olabilir.\n\nRehberde kayıtlı olmayan numaralarla aramalar, rehbere eklenen kişiler ve Yardım çağrıları bu kişiye SMS ile bildirilir.": "This can be your son, your daughter or someone else you trust.\n\nCalls with numbers that are not in the contacts, newly added contacts and calls for help are reported to this person by SMS.",
-"Kabul ediyorum, rehberden seç": "I agree, choose from contacts"
+"Kabul ediyorum, rehberden seç": "I agree, choose from contacts",
+"Rehbere yeni kişi eklendi: {0} ({1}).": "New contact added: {0} ({1}).",
+"Rehberde {0} kişisinin numarası değişti: {1} → {2}.": "The number of {0} was changed in the contacts: {1} → {2}.",
+"{0} ile {1} dakika konuştu, görüşme kapandı. Bir arayıp sorun.": "Talked with {0} for {1} minutes and the call was ended. Please give them a call.",
+"Koruma şu an kapalı": "Protection is off right now",
+"Yeniden açmak için dokunun.": "Tap to turn it back on.",
+"Koruma durumu": "Protection status",
+"Yakınlarınızı ekleyin": "Add your loved ones",
+"2. Adınız": "2. Your name",
+"Rehberinizi burada görmek için izin verin.": "Allow access to see your contacts here.",
+"Aramalarınızı burada görmek için izin verin.": "Allow access to see your calls here."
 }

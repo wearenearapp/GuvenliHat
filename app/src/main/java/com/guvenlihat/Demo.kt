@@ -69,8 +69,8 @@ object Demo {
     /** Aileye giden mesajların örnekleri: "Son olaylar" bölümünde okunur. */
     fun messages(): List<String> = listOf(
         tr("Rehberde kayıtlı olmayan {0} numarası aradı, arama engellendi.", UNKNOWN),
-        tr("Rehbere yeni kişi eklendi: {0} ({1}). Bu numara 24 saat boyunca yeni kişi gibi takip edilecek.", w.police, UNKNOWN),
-        tr("{0} ile {1} dakika konuştu, görüşme otomatik KESİLDİ. Dolandırıcılık olabilir, lütfen hemen arayın!", w.police, 10),
+        tr("Rehbere yeni kişi eklendi: {0} ({1}).", w.police, UNKNOWN),
+        tr("{0} ile {1} dakika konuştu, görüşme kapandı. Bir arayıp sorun.", w.police, 10),
         tr("Az önce görüşmesi kesilen {0} numarası tekrar aradı, engellendi.", UNKNOWN),
         tr("🆘 YARDIM İSTEDİ! Telefonundaki Yardım düğmesine bastı."),
     )
