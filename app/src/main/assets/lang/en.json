@@ -509,5 +509,7 @@
 "İstediğiniz an kapatabilirsiniz": "You can turn it off at any time",
 "Başlayalım": "Let's start",
 "Uygulamayı yeniden açtığınızda buradan devam edersiniz.": "When you open the app again, you'll continue from here.",
-"Rehberde kayıtlı olmayan numaralarla aramalar, rehbere eklenen kişiler ve Yardım çağrıları, seçtiğiniz yakınınıza SMS ya da Telegram ile bildirilir.": "Calls with numbers that are not in the contacts, newly added contacts and calls for help are reported to the family member you choose, by SMS or Telegram."
+"Rehberde kayıtlı olmayan numaralarla aramalar, rehbere eklenen kişiler ve Yardım çağrıları, seçtiğiniz yakınınıza SMS ya da Telegram ile bildirilir.": "Calls with numbers that are not in the contacts, newly added contacts and calls for help are reported to the family member you choose, by SMS or Telegram.",
+"Oğlunuz, kızınız ya da güvendiğiniz bir yakınınız olabilir.\n\nRehberde kayıtlı olmayan numaralarla aramalar, rehbere eklenen kişiler ve Yardım çağrıları bu kişiye SMS ile bildirilir.": "This can be your son, your daughter or someone else you trust.\n\nCalls with numbers that are not in the contacts, newly added contacts and calls for help are reported to this person by SMS.",
+"Kabul ediyorum, rehberden seç": "I agree, choose from contacts"
 }

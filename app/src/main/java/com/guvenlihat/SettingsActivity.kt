@@ -329,7 +329,7 @@ class SettingsActivity : BaseActivity() {
         val action: () -> Unit,
     )
 
-    /** SMS izni burada değil, "Aileye haber gitsin" adımında istenir. */
+    /** SMS izni burada değil, haber gidecek kişi seçilince istenir. */
     private fun missingBasics() = Setup.missingPermissions(this, prefs).filter { it != Manifest.permission.SEND_SMS }
 
     private fun setupSteps(): List<Step> {
@@ -344,10 +344,9 @@ class SettingsActivity : BaseActivity() {
         val missing = missingBasics()
         // İlk sistem penceresinden önce: Android orada kamera ve mikrofonu da sayabiliyor, neden istendiği önceden bilinsin
         steps += Step(
-            "why", tr("Koruma için birkaç izin"), "", tr("Kabul ediyorum"),
+            "why", tr("Koruma için birkaç izin"), tr("Rehberinizdekiler sizi arayabilsin diye"), tr("Devam et"),
             Setup.isDefaultDialer(this) && missing.isEmpty(),
         ) {
-            prefs.addEvent(tr("Korunan kişi bilgilendirme ekranını kabul etti."))
             closeStep("why", STEP_DONE)
         }
         steps += when {
@@ -372,43 +371,34 @@ class SettingsActivity : BaseActivity() {
                 fallback = tr("Pencere çıkmadı") to { Setup.openAppDetails(this) },
             ) { askPermissions(missing.toTypedArray(), RC_PERMS) }
         }
-        steps += Step(
-            "contact", tr("Kime haber verelim?"), tr("Oğlunuz, kızınız ya da güvendiğiniz bir yakınınız olabilir. Telefonu yakınınız için kuruyorsanız kendinizi seçin."),
-            tr("Rehberden seç"), prefs.safeContacts.isNotEmpty(),
-        ) {
-            if (!PhoneUtils.hasContactsPermission(this)) {
-                askPermissions(arrayOf(Manifest.permission.READ_CONTACTS), RC_PERMS)
-                return@Step
-            }
-            startActivityForResult(
-                Intent(this, ContactsActivity::class.java).putExtra(ContactsActivity.EXTRA_PICK, true), RC_PICK,
-            )
-        }
-        val target = prefs.safeContacts.joinToString(", ") { it.name }.ifBlank { tr("Güvenli kişi") }
         val bySms = !prefs.notifyMethod.usesTelegram
         val canSms = PhoneUtils.has(this, Manifest.permission.SEND_SMS)
         // Haber verme varsayılan olarak açılır; kişi seçilince ve izin varsa kendiliğinden SMS'e geçer
         if (prefs.notifyMethod == NotifyMethod.NONE && prefs.safeContacts.isNotEmpty() && canSms) {
             prefs.notifyMethod = NotifyMethod.SMS
         }
-        steps += if (prefs.safeContacts.isEmpty() && bySms) {
-            // Haber gidecek kimse yokken sorulmaz; adım sayısı ortada değişmesin diye yine de sayılır
-            Step("test", tr("Aileye haber gitsin"), "", "", true) {}
-        } else if (bySms && !canSms) {
+        // Kişi seçilince SMS izni aynı adımda sorulur (askSmsAfterPick); reddedilirse adım bu ikinci hâliyle ekranda kalır
+        steps += if (prefs.safeContacts.isEmpty()) {
+            // Google Play belirgin açıklama şartı: neyin kime gittiği burada yazar, "Kabul ediyorum" ile onaylanır. SİLİNMEZ.
             Step(
-                "test", tr("Aileye haber gitsin"), tr("Önemli bir durumda seçtiğiniz kişiye SMS gider. {0}", SMS_ONLY_SENDS), tr("İzin ver"), false,
-                fallback = tr("Pencere çıkmadı") to { Setup.openAppDetails(this) },
-            ) { askPermissions(arrayOf(Manifest.permission.SEND_SMS), RC_SMS_TEST) }
+                "contact", tr("Kime haber verelim?"),
+                tr("Oğlunuz, kızınız ya da güvendiğiniz bir yakınınız olabilir.\n\nRehberde kayıtlı olmayan numaralarla aramalar, rehbere eklenen kişiler ve Yardım çağrıları bu kişiye SMS ile bildirilir."),
+                tr("Kabul ediyorum, rehberden seç"), false,
+            ) {
+                if (!PhoneUtils.hasContactsPermission(this)) {
+                    askPermissions(arrayOf(Manifest.permission.READ_CONTACTS), RC_PERMS)
+                    return@Step
+                }
+                startActivityForResult(
+                    Intent(this, ContactsActivity::class.java).putExtra(ContactsActivity.EXTRA_PICK, true), RC_PICK,
+                )
+            }
         } else {
             Step(
-                "test", tr("✓ Aileye haber açık"),
-                if (prefs.stepState("sms_sent") == STEP_DONE) {
-                    tr("Deneme mesajı gönderildi. {0} telefonuna baksın.", target)
-                } else {
-                    tr("Önemli bir durumda {0} mesaj alır.", target) + if (bySms) tr(" {0} Mesajlar bu telefonun SMS paketinden gider.", SMS_ONLY_SENDS) else ""
-                },
-                tr("Diğer ayarlara geç"), false,
-            ) { closeStep("test", STEP_DONE) }
+                "contact", tr("Aileye haber gitsin"), tr("Önemli bir durumda seçtiğiniz kişiye SMS gider. {0}", SMS_ONLY_SENDS), tr("İzin ver"),
+                !bySms || canSms,
+                fallback = tr("Pencere çıkmadı") to { Setup.openAppDetails(this) },
+            ) { askPermissions(arrayOf(Manifest.permission.SEND_SMS), RC_SMS_TEST) }
         }
         if (Setup.isXiaomi()) {
             steps += Step(
@@ -469,19 +459,27 @@ class SettingsActivity : BaseActivity() {
             return
         }
         val step = steps[index]
-        root.addView(progressBar(index, steps.size))
+        // İzinlerin nedeni bir iş değil, kısa bir giriş: adım sayılmaz
+        val numbered = steps.filter { it.id != "why" }
+        val no = numbered.indexOf(step)
+        if (no >= 0) root.addView(progressBar(no, numbered.size))
 
         val card = Ui.column(this, 18)
         card.background = Ui.cardBackground(this)
-        card.addView(Ui.label(this, tr("Adım {0} / {1}", index + 1, steps.size), 16f, Ui.GREEN, bold = true))
+        if (no >= 0) card.addView(Ui.label(this, tr("Adım {0} / {1}", no + 1, numbered.size), 16f, Ui.GREEN, bold = true))
         card.addView(Ui.label(this, step.title, 26f, bold = true))
         if (step.text.isNotEmpty()) {
             val body = Ui.label(this, step.text, 19f)
             body.setLineSpacing(0f, 1.2f)
             card.addView(body)
         }
-        if (step.id == "why") addPermissionReasons(card)
-        if (step.id == "contact") {
+        if (step.id == "why") {
+            val promise = Ui.label(this, "✓ " + tr("Bilgileriniz sizinle aileniz arasında kalır"), 19f, Ui.GREEN_DARK, bold = true)
+            promise.setPadding(0, Ui.dp(this, 18), 0, Ui.dp(this, 4))
+            card.addView(promise)
+        }
+        val picking = step.id == "contact" && prefs.safeContacts.isEmpty()
+        if (picking) {
             card.addView(Ui.label(this, tr("Bu telefonu kim kullanıyor?"), 17f, Ui.SECONDARY))
             val nf = EditText(this)
             nf.setText(prefs.protectedName)
@@ -513,14 +511,7 @@ class SettingsActivity : BaseActivity() {
             // Gösterimde telefon sayfası açılmaz, dönüşte yenilenmez: ekran burada yenilenir
             if (Demo.on && step.id != "pin") build()
         }
-        val smsReady = step.id == "test" && prefs.notifyMethod != NotifyMethod.NONE &&
-            (prefs.notifyMethod.usesTelegram || PhoneUtils.has(this, Manifest.permission.SEND_SMS))
-        if (smsReady) {
-            root.addView(Ui.button(this, step.button, Ui.GREEN) { step.action() })
-            smallButton(if (prefs.stepState("sms_sent") == STEP_DONE) tr("Gelmedi, tekrar gönder") else if (prefs.notifyMethod.usesTelegram) tr("Deneme mesajı gönder") else tr("Deneme SMS'i gönder")) {
-                enableAndTest()
-            }
-        } else if (step.manual && tried) {
+        if (step.manual && tried) {
             // "Yaptım" yerine görülecek sonucu yazar: ayarı açmadan dönen kişi neyin eksik olduğunu fark etsin
             root.addView(Ui.button(this, step.confirm, Ui.GREEN) { closeStep(step.id, STEP_DONE) })
             smallButton(tr("Olmadı, tekrar aç"), Ui.GRAY) { open() }
@@ -530,45 +521,20 @@ class SettingsActivity : BaseActivity() {
                 dialerDenied = false
                 Setup.requestDefaultDialer(this, RC_DIALER)
             }
-            if (step.id == "contact") smallButton(tr("Numarayı yaz")) { addSafeManually() }
+            if (picking) smallButton(tr("Numarayı yaz")) { addSafeManually() }
             // PIN atlanmaz: dolandırıcı telefonda yönlendirse bile ayarları kapattıramasın
             if (step.id != "pin" && step.id != "why") smallButton(tr("Diğer ayarlara geç"), Ui.GRAY) { closeStep(step.id, STEP_SKIPPED) }
         }
 
         // Yedek yollar ancak bir kez denenip olmadıysa görünür
         if (tried) step.fallback?.let { (text, action) -> link(text) { action() } }
-        if (tried && Build.VERSION.SDK_INT >= 33 && !Setup.installedFromPlay(this) && step.id == "test") {
+        if (tried && Build.VERSION.SDK_INT >= 33 && !Setup.installedFromPlay(this) && step.id == "contact" && !picking) {
             note(
                 tr("\"Erişim reddedildi\" çıkarsa: Uygulama bilgisi sayfasında sağ üstteki ⋮ menüsünden \"Kısıtlanmış ayarlara izin ver\"i seçin, sonra buraya dönüp tekrar deneyin."),
             )
             link(tr("Uygulama bilgisini aç")) { Setup.openAppDetails(this) }
         }
         link(tr("Takıldınız mı? Bize yazın")) { askForSetupHelp() }
-    }
-
-    /** İzinlerin nedeni. Mikrofon, kamera ya da galeri izni eklenirse son satır değişmeli. */
-    private fun addPermissionReasons(card: LinearLayout) {
-        val reasons = listOf(
-            tr("Kişiler") to tr("Rehberinizdekiler sizi arayabilsin diye"),
-            tr("Telefon ve arama kaydı") to tr("Arama yapabilin ve son aramalarınızı görün diye"),
-            tr("Bildirimler") to tr("Önemli bir durumda haberiniz olsun diye"),
-        )
-        for ((name, why) in reasons) {
-            val title = Ui.label(this, name, 19f, bold = true)
-            title.setPadding(0, Ui.dp(this, 12), 0, 0)
-            card.addView(title)
-            card.addView(Ui.label(this, why, 18f))
-        }
-        // Google Play belirgin açıklama şartı: neyin kime gittiği izinden ÖNCE burada yazar, "Kabul ediyorum" ile onaylanır. SİLİNMEZ.
-        val share = Ui.label(this, tr("Rehberde kayıtlı olmayan numaralarla aramalar, rehbere eklenen kişiler ve Yardım çağrıları, seçtiğiniz yakınınıza SMS ya da Telegram ile bildirilir."), 18f)
-        share.setPadding(0, Ui.dp(this, 14), 0, 0)
-        card.addView(share)
-        val promises = listOf(tr("Bilgileriniz sizinle aileniz arasında kalır"), tr("Mikrofon, kamera ve galeri kullanılmaz"))
-        promises.forEachIndexed { i, text ->
-            val t = Ui.label(this, "✓ $text", 18f, Ui.GREEN_DARK, bold = true)
-            if (i == 0) t.setPadding(0, Ui.dp(this, 18), 0, Ui.dp(this, 4))
-            card.addView(t)
-        }
     }
 
     /** Düğme kadar yer kaplamayan, altı çizili ikincil bağlantı. */
@@ -704,7 +670,7 @@ class SettingsActivity : BaseActivity() {
         sendSummary(missing)
         val who = if (prefs.notifyMethod.usesTelegram) tr("Aile grubuna") else tr("Güvenli kişilere ({0})", prefs.safeContacts.joinToString(", ") { it.name })
         when (prefs.stepState("summary")) {
-            STEP_DONE -> note(tr("{0} \"Kurulum tamamlandı\" mesajı gönderildi. Mesaj geldiyse her şey çalışıyor.", who))
+            STEP_DONE -> note(tr("{0} \"Kurulum tamamlandı\" mesajı gönderildi. Mesaj geldiyse her şey çalışıyor.", who) + if (prefs.notifyMethod.usesTelegram) "" else " " + tr(" {0} Mesajlar bu telefonun SMS paketinden gider.", "").trim())
             "failed" -> {
                 note(tr("{0} mesaj gönderilemedi.", who))
                 smallButton(tr("Tekrar gönder")) {
@@ -852,7 +818,6 @@ class SettingsActivity : BaseActivity() {
                 prefs.setStepState("autostart", "")
                 prefs.setStepState("lockscreen", "")
                 prefs.setStepState("contact", STEP_DONE)
-                prefs.setStepState("test", STEP_DONE)
                 prefs.setStepState("icon", STEP_DONE)
                 prefs.setupDone = false
                 showAllSettings = false
@@ -1240,6 +1205,14 @@ class SettingsActivity : BaseActivity() {
         }
     }
 
+    /** Adım adım kurulumda kişi seçilince SMS izni hemen sorulur; ayrı adım gerekmez. */
+    private fun askSmsAfterPick() {
+        if (!unlocked || BuildConfig.LEGACY || prefs.setupDone || showAllSettings || prefs.safeContacts.isEmpty()) return
+        prefs.addEvent(tr("Korunan kişi bilgilendirme ekranını kabul etti."))
+        if (prefs.notifyMethod.usesTelegram || PhoneUtils.has(this, Manifest.permission.SEND_SMS)) return
+        askPermissions(arrayOf(Manifest.permission.SEND_SMS), RC_SMS_TEST)
+    }
+
     private fun addSafeManually() {
         val box = Ui.column(this, 20)
         val name = EditText(this)
@@ -1262,6 +1235,7 @@ class SettingsActivity : BaseActivity() {
                 } else {
                     prefs.safeContacts = prefs.safeContacts + SafeContact(n, p)
                     build()
+                    askSmsAfterPick()
                 }
             }
             .setNegativeButton(tr("Vazgeç"), null)
@@ -1354,6 +1328,7 @@ class SettingsActivity : BaseActivity() {
             if (!PhoneUtils.isSafe(prefs, p) && prefs.safeContacts.size < 3) {
                 prefs.safeContacts = prefs.safeContacts + SafeContact(n, p)
             }
+            askSmsAfterPick()
         }
         if (requestCode == RC_DIALER) {
             // 24 Ara HyperOS denemesi: Play'den kurulumda engel çıkmıyor; bu ekran yalnızca dosyadan kuranlara

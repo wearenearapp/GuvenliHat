@@ -523,8 +523,8 @@ class MainActivity : BaseActivity() {
 
     /**
      * Korunan kişinin telefonunda kısa karşılama: 5 saniyede okunsun, korkutmasın (kullanıcı kararı, 27 Ara).
-     * Google Play'in "belirgin açıklama" şartı (rehber, arama kaydı, kime ne gittiği) burada değil, ilk izin
-     * penceresinden hemen önceki "why" adımındadır (SettingsActivity.addPermissionReasons); oradan silinmemeli.
+     * Google Play'in "belirgin açıklama" şartı (kime ne gittiği) burada değil, haber gidecek kişinin
+     * seçildiği "contact" adımındadır (SettingsActivity.setupSteps); oradan silinmemeli.
      */
     private fun showConsent() {
         if (consentShowing) return

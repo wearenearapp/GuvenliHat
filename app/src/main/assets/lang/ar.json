@@ -452,5 +452,7 @@
 "İstediğiniz an kapatabilirsiniz": "يمكنك إيقافه في أي وقت",
 "Başlayalım": "لنبدأ",
 "Uygulamayı yeniden açtığınızda buradan devam edersiniz.": "عند فتح التطبيق مرة أخرى ستتابع من هنا.",
-"Rehberde kayıtlı olmayan numaralarla aramalar, rehbere eklenen kişiler ve Yardım çağrıları, seçtiğiniz yakınınıza SMS ya da Telegram ile bildirilir.": "يتم إبلاغ القريب الذي تختاره عبر SMS أو Telegram بالمكالمات مع الأرقام غير المحفوظة، وجهات الاتصال الجديدة، وطلبات المساعدة."
+"Rehberde kayıtlı olmayan numaralarla aramalar, rehbere eklenen kişiler ve Yardım çağrıları, seçtiğiniz yakınınıza SMS ya da Telegram ile bildirilir.": "يتم إبلاغ القريب الذي تختاره عبر SMS أو Telegram بالمكالمات مع الأرقام غير المحفوظة، وجهات الاتصال الجديدة، وطلبات المساعدة.",
+"Oğlunuz, kızınız ya da güvendiğiniz bir yakınınız olabilir.\n\nRehberde kayıtlı olmayan numaralarla aramalar, rehbere eklenen kişiler ve Yardım çağrıları bu kişiye SMS ile bildirilir.": "يمكن أن يكون ابنك أو ابنتك أو شخصاً تثق به.\n\nيتم إبلاغ هذا الشخص عبر رسالة SMS بالمكالمات مع الأرقام غير المحفوظة، وجهات الاتصال الجديدة، وطلبات المساعدة.",
+"Kabul ediyorum, rehberden seç": "أوافق، اختر من جهات الاتصال"
 }

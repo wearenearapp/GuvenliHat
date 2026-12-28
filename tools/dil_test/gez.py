@@ -49,7 +49,7 @@ def tap(text, part=False, scroll=0):
     log.append(f'{cur}: BULUNAMADI "{text}"'); snap(); return False
 def back(): adb('shell', 'input', 'keyevent', '4'); time.sleep(1)
 def wizard():
-    keys = ['✓ İzin verildi', 'Devam et', 'Başlat', 'Rehberden seç', 'Otomatik başlatmayı aç', 'İzinleri aç', '✓ Yaptım', 'İzin ver', 'Kaydet', 'Diğer ayarlara geç']
+    keys = ['✓ İzin verildi', 'Devam et', 'Başlat', 'Kabul ediyorum, rehberden seç', 'Otomatik başlatmayı aç', 'İzinleri aç', '✓ Yaptım', 'İzin ver', 'Kaydet', 'Diğer ayarlara geç']
     for step in range(22):
         ns = dump()
         if find(ns, tr('Kişi Seçin')):
@@ -75,7 +75,7 @@ def tour(first):
     if not find(ns, tr('Hangi telefonu koruyalım?')): log.append(f'{cur}: ilk soru ekranı gelmedi')
     if first:
         tap(tr('Yakınımın telefonunu')); snap(); tap(tr('Linki gönder')); snap(); tap(tr('Tamam'))
-    tap(tr('Bu telefonu')); snap(); tap(tr('Kabul ediyorum'))
+    tap(tr('Bu telefonu')); snap(); tap(tr('Başlayalım'))
     if not wizard(): return False
     tap(tr('Tamam'), scroll=1); time.sleep(1); snap()
     for k in ('Rehber', 'Aramalar', 'Tuşlar'):
