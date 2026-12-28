@@ -1,0 +1,53 @@
+API 26
+KARŞILAŞTIRMA, WeAreNear KURULU DEĞİL
+  HATA uygulama yokken, kilit açılmadan: engellendi | kilitli: False | süreç: yok
+      çöken süreçler: {}
+      telefon süreci: 1751 | dosya kilidi: block encrypted
+kilit kaldırıldı: Error while executing command: clear
+java.lang.NullPointerException: Attempt to invoke interface method 'void android.service.gatekeeper.IGateKeeperService.clearSecureUserId(int)' on a null object reference
+	at com.android.server.LockSettingsService.setLockCredentialInternal(LockSettingsService.java:1096)
+	at com.android.server.LockSettingsService.setLockCredential(LockSettingsService.java:1068)
+	at com.android.internal.widget.LockPatternUtils.clearLock(LockPatternUtils.java:580)
+	at com.android.server.LockSettingsShellCommand.runClear(LockSettingsShellCommand.java:135)
+	at com.android.server.LockSettingsShellCommand.onCommand(LockSettingsShellCommand.java:71)
+	at android.os.ShellCommand.exec(ShellCommand.java:96)
+	at com.android.server.LockSettingsService.onShellCommand(LockSettingsService.java:1747)
+	at android.os.Binder.shellCommand(Binder.java:573)
+	at android.os.Binder.onTransact(Binder.java:473)
+	at com.android.internal.widget.ILockSettings$Stub.onTransact(ILockSettings.java:393)
+	at android.os.Binder.execTransact(Binder.java:674)
+ll
+Success
+  OK   kilit yokken yabancı: engellendi | kilitli: False | süreç: 2225
+  HATA kilit yokken kayıtlı: engellendi | kilitli: False | süreç: 2225
+Özet dosyası: cat: /data/user_de/0/app.wearenear/shared_prefs/kilit_oncesi.xml: No such file or directory
+Error while executing command: set-pin
+java.lang.NullPointerException: Attempt to invoke interface method 'android.service.gatekeeper.GateKeeperResponse android.service.gatekeeper.IGateKeeperService.enroll(int, byte[], byte[], byte[])' on a null object reference
+	at com.android.server.LockSettingsService.enrollCredential(LockSettingsService.java:1251)
+	at com.android.server.LockSettingsService.setLockCredentialInternal(LockSettingsService.java:1141)
+	at com.android.server.LockSettingsService.setLockCredential(LockSettingsService.java:1068)
+	at com.android.internal.widget.LockPatternUtils.saveLockPassword(LockPatternUtils.java:773)
+	at com.android.server.LockSettingsShellCommand.runSetPin(LockSettingsShellCommand.java:130)
+	at com.android.server.LockSettingsShellCommand.onCommand(LockSettingsShellCommand.java:68)
+	at android.os.ShellCommand.exec(ShellCommand.java:96)
+	at com.android.server.LockSettingsService.onShellCommand(LockSettingsService.java:1747)
+	at android.os.Binder.shellCommand(Binder.java:573)
+	at android.os.Binder.onTransact(Binder.java:473)
+	at com.android.internal.widget.ILockSettings$Stub.onTransact(ILockSettings.java:393)
+	at android.os.Binder.execTransact(Binder.java:674)
+YENİDEN AÇILDI, kilit açılmadı. Kullanıcı kilitli: False
+  OK   KİLİTLİYKEN yabancı: engellendi | kilitli: False | süreç: yok
+  HATA KİLİTLİYKEN kayıtlı: engellendi | kilitli: False | süreç: yok
+  OK   KİLİTLİYKEN yabancı, ikinci kez: engellendi | kilitli: False | süreç: yok
+      çöken süreçler: {}
+      telefon süreci: 1769 | dosya kilidi: block encrypted
+Kilit açıldı: True
+  HATA kilit açılınca aileye SMS gitti (0 yeni)
+  HATA kilit açıldıktan sonra yabancı: çaldı | kilitli: False | süreç: yok
+      12-28 21:10:28.548  2348  2603 I Telecom : Event: RecordEntry TC@1: SCREENING_COMPLETED, [Allow, logged, notified]: (...->CS.crCo->H.CS.crCo->H.CS.crCo.pICR)->CSW.hCCC@E-E-ADE
+  OK   kilit açıldıktan sonra kayıtlı: çaldı | kilitli: False | süreç: yok
+      12-28 21:10:49.463  2348  4425 I Telecom : Event: RecordEntry TC@2: SCREENING_COMPLETED, [Allow, logged, notified]: (...->CS.crCo->H.CS.crCo->H.CS.crCo.pICR)->CSW.hCCC@E-E-AFs
+Uygulama açılıyor: False
+SONUÇ: 4 hata
+
+ÇÖKME:
