@@ -71,8 +71,8 @@ def full():
     sh('content delete --uri content://com.android.contacts/raw_contacts'); sh('content delete --uri content://sms')
     contact('Emma', SAFE); install(); start()
     snap(); ns = dump()
-    check(find(tr('Hangi telefonu koruyalım?'), ns=ns) is not None, 'ilk ekran telefonun dilinde, dil sorusu yok')
-    tap(tr('Bu telefonu')); snap(); tap(tr('Başlayalım')); time.sleep(2); snap()
+    check(find(tr('Sizi yalnızca rehberinizdekiler arayabilir'), ns=ns) is not None, 'ilk ekran telefonun dilinde, dil sorusu yok')
+    tap(tr('Başlayalım')); time.sleep(2); snap()
     roles(); start()
     check('>auto<' in prefs(), 'dil telefonu izliyor')
     setprefs({'setup_done': ('boolean', 'true'), 'notify_method': ('string', 'SMS'), 'limit_minutes': ('int', 1), 'safe_contacts': ('string', json.dumps([{'name': 'Emma', 'number': SAFE}]))})
@@ -122,11 +122,11 @@ try:
     if AD != 'diger':
         cur = AD[:2]; log.append(AD); locale(AD); full(); save(AD)
     else:
-        cur = 'tr'; log.append('Güncelleme: önceden Türkçe kurulmuş, telefon İngilizce'); locale('tr-TR'); install(); start(); tap(tr('Bu telefonu')); tap(tr('Başlayalım')); roles()
+        cur = 'tr'; log.append('Güncelleme: önceden Türkçe kurulmuş, telefon İngilizce'); locale('tr-TR'); install(); start(); tap(tr('Başlayalım')); roles()
         setprefs({'language': ('string', ''), 'setup_done': ('boolean', 'true')}); locale('en-US'); start(); screen_has('✓ Koruma Açık', 'Türkçe kaldı')
         for r in ('DIALER', 'CALL_SCREENING'): sh(f'cmd role remove-role-holder android.app.role.{r} {PKG}')
-        log.append('Almanca telefon (ABD hattı)'); cur = 'en'; locale('de-DE'); install(); start(); screen_has('Hangi telefonu koruyalım?', 'İngilizce açıldı')
-        log.append('Uygulama dili telefon ayarından Arapça yapılır'); cur = 'ar'; sh(f'cmd locale set-app-locales {PKG} --user 0 --locales ar'); time.sleep(2); sh(f'am force-stop {PKG}'); start(); screen_has('Hangi telefonu koruyalım?', 'Arapça açıldı')
+        log.append('Almanca telefon (ABD hattı)'); cur = 'en'; locale('de-DE'); install(); start(); screen_has('Sizi yalnızca rehberinizdekiler arayabilir', 'İngilizce açıldı')
+        log.append('Uygulama dili telefon ayarından Arapça yapılır'); cur = 'ar'; sh(f'cmd locale set-app-locales {PKG} --user 0 --locales ar'); time.sleep(2); sh(f'am force-stop {PKG}'); start(); screen_has('Sizi yalnızca rehberinizdekiler arayabilir', 'Arapça açıldı')
         save('diger')
 except Exception as e:
     import traceback; log.append(traceback.format_exc()[-1500:]); shots and save('hata')

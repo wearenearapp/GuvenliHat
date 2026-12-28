@@ -72,10 +72,8 @@ def wizard():
     log.append(f'{cur}: kurulum bitmedi'); return False
 def tour(first):
     ns = dump(); snap()
-    if not find(ns, tr('Hangi telefonu koruyalım?')): log.append(f'{cur}: ilk soru ekranı gelmedi')
-    if first:
-        tap(tr('Yakınımın telefonunu')); snap(); tap(tr('Linki gönder')); snap(); tap(tr('Tamam'))
-    tap(tr('Bu telefonu')); snap(); tap(tr('Başlayalım'))
+    if not find(ns, tr('Sizi yalnızca rehberinizdekiler arayabilir')): log.append(f'{cur}: ilk soru ekranı gelmedi')
+    tap(tr('Başlayalım'))
     if not wizard(): return False
     tap(tr('Tamam'), scroll=1); time.sleep(1); snap()
     for k in ('Rehber', 'Aramalar', 'Tuşlar'):
