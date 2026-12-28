@@ -27,12 +27,16 @@ try:
     boot(); adb('root'); time.sleep(3); adb('wait-for-device'); sh('setprop persist.sys.locale tr-TR'); sh('setprop sys.boot_completed 0'); sh('stop'); time.sleep(3); sh('start'); boot(); sh('input keyevent 82'); sh('wm dismiss-keyguard')
     log.append(adb('install',APK).strip()[-60:]); sh(f'am start -n {PKG}/com.guvenlihat.MainActivity'); time.sleep(6)
     sh('settings put secure user_setup_complete 1')
-    if API in ('28','34'):  # telefonun kendi kişi ekranından seçim
-        sh("content insert --uri content://com.android.contacts/raw_contacts --bind account_type:n: --bind account_name:n:")
-        rid=re.findall(r'_id=(\d+)', sh('content query --uri content://com.android.contacts/raw_contacts --projection _id'))[-1]
-        sh(f"content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:{rid} --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:Aysekizim")
-        sh(f"content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:{rid} --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:05990000000 --bind data2:i:2")
-    ORDER=(['aysekizim','kabul ediyorum, rehberden seç'] if API in ('28','34') else [])+['bu telefonu','başlayalım','kabul ediyorum','tamam, anladım','varsayılan olarak ayarla','varsayılan yap','izin ver','uygulamayı kullanırken','başlat','ekle','numarayı yaz','devam et','diğer ayarlara geç','✓ yaptım','kaydet','tamam']
+    PICK=False
+    if API in ('26','28','34'):  # telefonun kendi kişi ekranından seçim
+        for acc in ("--bind account_type:n: --bind account_name:n:","--bind account_type:s:yerel --bind account_name:s:yerel"):
+            o=sh("content insert --uri content://com.android.contacts/raw_contacts "+acc); ids=re.findall(r'_id=(\d+)', sh('content query --uri content://com.android.contacts/raw_contacts --projection _id'))
+            log.append('kişi: '+o.strip()[:80]+' '+str(ids))
+            if ids: PICK=True; break
+        if PICK:
+            sh(f"content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:{ids[-1]} --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:Aysekizim")
+            sh(f"content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:{ids[-1]} --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:05990000000 --bind data2:i:2")
+    ORDER=(['aysekizim','kabul ediyorum, rehberden seç'] if PICK else [])+['bu telefonu','başlayalım','kabul ediyorum','tamam, anladım','varsayılan olarak ayarla','varsayılan yap','izin ver','uygulamayı kullanırken','başlat','ekle','numarayı yaz','devam et','diğer ayarlara geç','✓ yaptım','kaydet','tamam']
     last=''; same=0
     for i in range(45):
         ns=nodes(); snap(); txt=' | '.join(n[0].replace('\n',' ')[:70] for n in ns if n[0])[:420]; log.append(f'{i:02d} [{(ns[0][2] if ns else "?")}] {txt}')

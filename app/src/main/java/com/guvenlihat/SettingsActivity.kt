@@ -27,6 +27,7 @@ class SettingsActivity : BaseActivity() {
         private const val RC_SCREENING = 11
         private const val RC_PERMS = 12
         private const val RC_PICK_PHONE = 33
+        private const val RC_PICK_PERM = 34
         private const val RC_PICK = 13
         private const val RC_SMS_TEST = 14
 
@@ -1204,15 +1205,22 @@ class SettingsActivity : BaseActivity() {
         }
     }
 
-    /** Telefonun kendi kişi ekranı: rehber izni gerekmez, yalnızca seçilen numara okunur. */
+    /**
+     * Telefonun kendi kişi ekranı: rehber izni gerekmez, yalnızca seçilen numara okunur.
+     * Rehber uygulaması adıyla açılır; yoksa Xiaomi "hangisiyle açılsın?" diye sorup Dosya Yöneticisi'ni öneriyor (28 Ara denemesi).
+     * Bilinen rehber uygulaması yoksa rehber izni istenip kendi listemiz açılır.
+     */
     private fun pickFromPhone() {
-        try {
-            startActivityForResult(
-                Intent(Intent.ACTION_PICK, android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI), RC_PICK_PHONE,
-            )
-        } catch (e: Exception) {
-            addSafeManually()
+        val pick = Intent(Intent.ACTION_PICK, android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI)
+        for (pkg in listOf("com.samsung.android.app.contacts", "com.android.contacts", "com.google.android.contacts")) {
+            try {
+                startActivityForResult(Intent(pick).setPackage(pkg), RC_PICK_PHONE)
+                return
+            } catch (e: Exception) {
+                // bu telefonda yok, sıradakini dene
+            }
         }
+        askPermissions(arrayOf(Manifest.permission.READ_CONTACTS), RC_PICK_PERM)
     }
 
     private fun readPicked(uri: android.net.Uri) {
@@ -1381,6 +1389,11 @@ class SettingsActivity : BaseActivity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == RC_PICK_PERM && unlocked && PhoneUtils.hasContactsPermission(this)) {
+            startActivityForResult(
+                Intent(this, ContactsActivity::class.java).putExtra(ContactsActivity.EXTRA_PICK, true), RC_PICK,
+            )
+        }
         if (requestCode == RC_SMS_TEST && unlocked) {
             if (PhoneUtils.has(this, Manifest.permission.SEND_SMS)) {
                 // Adım adım kurulumda ekran kendini yeniler; ayar listesinde istenen deneme mesajı gönderilir
