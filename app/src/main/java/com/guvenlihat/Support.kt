@@ -122,7 +122,7 @@ object Support {
         return sb.toString()
     }
 
-    /** 0546 439 40 48 → 0546***48 (kişisel veriyi korumak için). */
+    /** 0599 000 00 00 → 0599***00 (kişisel veriyi korumak için). */
     fun mask(text: String): String =
         // Önünde rakam, iki nokta ya da nokta olan eşleşmez (saat "10:39" numaraya karışmasın)
         Regex("(?<![\\d:.])\\+?\\d[\\d ]{6,}\\d").replace(text) { m ->
