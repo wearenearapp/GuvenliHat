@@ -47,16 +47,6 @@ object Setup {
         }
     }
 
-    fun requestScreeningRole(act: Activity, requestCode: Int) {
-        if (Demo.on) return Demo.grantScreening(act)
-        if (Build.VERSION.SDK_INT < 29) return
-        try {
-            val rm = act.getSystemService(RoleManager::class.java)
-            act.startActivityForResult(rm.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING), requestCode)
-        } catch (e: Exception) {
-        }
-    }
-
     fun neededPermissions(prefs: Prefs): List<String> {
         val list = mutableListOf(
             Manifest.permission.READ_CONTACTS,

@@ -84,7 +84,6 @@ object Demo {
     fun has(ctx: Context, permission: String) = flag(ctx, if (permission == Manifest.permission.SEND_SMS) SMS else PERMS)
 
     fun grantDialer(act: Activity) = grant(act, DIALER)
-    fun grantScreening(act: Activity) = grant(act, SCREENING)
     fun grantPermissions(act: Activity, permissions: Array<String>) {
         for (p in permissions) Prefs(act).putRaw(if (p == Manifest.permission.SEND_SMS) SMS else PERMS, "1")
         notice(act)

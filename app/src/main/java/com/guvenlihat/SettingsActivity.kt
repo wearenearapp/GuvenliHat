@@ -24,7 +24,6 @@ class SettingsActivity : BaseActivity() {
         private const val SHARE_URL =
             "https://play.google.com/store/apps/details?id=app.wearenear&referrer=utm_source%3Duygulama%26utm_medium%3Dpaylas"
         private const val RC_DIALER = 10
-        private const val RC_SCREENING = 11
         private const val RC_PERMS = 12
         private const val RC_PICK_PHONE = 33
         private const val RC_PICK_PERM = 34
@@ -342,7 +341,7 @@ class SettingsActivity : BaseActivity() {
                 startActivity(Intent(this, MainActivity::class.java))
             }
         }
-        // Üç sistem penceresi (telefon uygulaması, arayan kimliği, izinler) tek adım: biri bitince diğeri kendiliğinden açılır
+        // İki sistem penceresi (telefon uygulaması, izinler) tek adım: biri bitince diğeri kendiliğinden açılır
         val missing = missingBasics()
         // İlk sistem penceresinden önce: Android orada kamera ve mikrofonu da sayabiliyor, neden istendiği önceden bilinsin
         steps += Step(
@@ -394,25 +393,13 @@ class SettingsActivity : BaseActivity() {
                 "dialer", tr("Korumayı başlatın"), dialerText(app), tr("Başlat"), false,
                 fallback = tr("Pencere çıkmadı") to { Setup.openDefaultApps(this) },
             ) { Setup.requestDefaultDialer(this, RC_DIALER) }
-            !Setup.hasScreeningRole(this) -> Step(
-                "dialer", tr("Bir onay daha"), tr("Çıkan pencerede yine {0}'ı seçin. Rehberde kayıtlı olmayan aramalarda telefon hiç çalmaz.", app),
-                tr("Devam et"), false,
-            ) { Setup.requestScreeningRole(this, RC_SCREENING) }
             else -> Step(
                 "dialer", tr("İzin verin"), tr("Çıkan her soruda \"İzin ver\"e dokunun."), tr("Devam et"), missing.isEmpty(),
                 fallback = tr("Pencere çıkmadı") to { Setup.openAppDetails(this) },
             ) { askPermissions(missing.toTypedArray(), RC_PERMS) }
         }
         if (Setup.isXiaomi()) {
-            steps += Step(
-                "autostart", tr("Koruma hep açık kalsın"),
-                tr("Açılan listede {0}'ın düğmesini açıp geri dönün. Liste harf sırasında, {1} sonlara doğru. Şöyle görünmeli:", app, app),
-                tr("Otomatik başlatmayı aç"), false, manual = true, example = listOf(app),
-                confirm = tr("✓ İzin verildi"),
-            ) {
-                toast(tr("Listede aşağı inin, {0}'ı açın", app))
-                Setup.openXiaomiAutostart(this)
-            }
+            // Otomatik başlatma adımı yok: liste çok uzun, WeAreNear bulunamıyor. Kapalıyken de engelleme ve SMS çalışıyor (28 Ara denemesi).
             steps += Step(
                 "lockscreen", tr("Kilit ekranında görünsün"),
                 tr("Arama ve uyarılar kilit ekranında da gelsin diye bu iki satırda \"Kabul et\" ya da \"Her zaman izin ver\"i seçin, geri dönün. Önce \"Diğer izinler\" çıkarsa ona dokunun."),
@@ -435,7 +422,7 @@ class SettingsActivity : BaseActivity() {
 
     /** Android 10'dan önce tek pencere çıkar, seçilecek satır yoktur ve düğmenin adı farklıdır. */
     private fun dialerText(app: String): String = if (Build.VERSION.SDK_INT >= 29) {
-        tr("{0} aramaları süzebilmek için telefon uygulamanız olur. Rehberiniz ve aramalarınız yerinde kalır.\n\nÇıkan iki pencerede de {0}'ı seçin, \"Varsayılan olarak ayarla\"ya dokunun.", app)
+        tr("{0} aramaları süzebilmek için telefon uygulamanız olur. Rehberiniz ve aramalarınız yerinde kalır.\n\nÇıkan pencerede {0}'ı seçin, \"Varsayılan olarak ayarla\"ya dokunun.", app)
     } else {
         tr("{0} aramaları süzebilmek için telefon uygulamanız olur. Rehberiniz ve aramalarınız yerinde kalır.\n\nÇıkan pencerede \"Varsayılan\" yazan düğmeye dokunun.", app)
     }
@@ -779,7 +766,7 @@ class SettingsActivity : BaseActivity() {
         section(tr("1. Kurulum"))
         val missing = Setup.missingPermissions(this, prefs)
         val isDialer = Setup.isDefaultDialer(this)
-        val allOk = isDialer && missing.isEmpty() && prefs.consentAt > 0L && Setup.hasScreeningRole(this) &&
+        val allOk = isDialer && missing.isEmpty() && prefs.consentAt > 0L &&
             Setup.batteryOk(this) && prefs.safeContacts.isNotEmpty() && prefs.notifyMethod != NotifyMethod.NONE
         if (!isDialer) {
             statusRow(tr("Aramaları {0} karşılasın", BuildConfig.APP_NAME), false, tr("{0}'ı seç", BuildConfig.APP_NAME)) {
@@ -793,9 +780,6 @@ class SettingsActivity : BaseActivity() {
         if (missing.isNotEmpty()) {
             statusRow(tr("İzinler"), false, tr("İzinleri ver")) { askPermissions(missing.toTypedArray(), RC_PERMS) }
             smallButton(tr("Pencere çıkmadı, izinleri aç"), Ui.GRAY) { Setup.openAppDetails(this) }
-        }
-        if (!Setup.hasScreeningRole(this)) {
-            statusRow(tr("Telefon çalmadan engelleme"), false, tr("Aç§izin")) { Setup.requestScreeningRole(this, RC_SCREENING) }
         }
         if (!Setup.batteryOk(this)) {
             statusRow(tr("Pil kısıtlaması"), false, tr("Kısıtlamayı kaldır")) {
@@ -817,7 +801,6 @@ class SettingsActivity : BaseActivity() {
         if (allOk) root.addView(Ui.label(this, tr("✓ Kurulum tamam, koruma açık"), 20f, Ui.GREEN, bold = true))
         if (Setup.isXiaomi() && !BuildConfig.LEGACY && prefs.setupDone) {
             smallButton(tr("Xiaomi ayarlarını adım adım aç"), Ui.GRAY) {
-                prefs.setStepState("autostart", "")
                 prefs.setStepState("lockscreen", "")
                 prefs.setStepState("contact", STEP_DONE)
                 prefs.setStepState("icon", STEP_DONE)
@@ -1377,9 +1360,8 @@ class SettingsActivity : BaseActivity() {
         }
         // Adım adım kurulumda sistem pencereleri art arda açılsın; reddedilirse adım ekranda kalır
         if (unlocked && !BuildConfig.LEGACY && !prefs.setupDone && !showAllSettings && Setup.isDefaultDialer(this)) {
-            if (requestCode == RC_DIALER && !Setup.hasScreeningRole(this)) {
-                Setup.requestScreeningRole(this, RC_SCREENING)
-            } else if (requestCode == RC_DIALER || (requestCode == RC_SCREENING && Setup.hasScreeningRole(this))) {
+            // Arayan kimliği penceresi sorulmaz: Android süzgeci varsayılan telefon uygulamasından da çağırır
+            if (requestCode == RC_DIALER) {
                 val missing = missingBasics()
                 if (missing.isNotEmpty()) askPermissions(missing.toTypedArray(), RC_PERMS)
             }

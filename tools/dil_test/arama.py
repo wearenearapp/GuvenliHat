@@ -62,7 +62,7 @@ def setprefs(d):
 def install():
     adb('uninstall', PKG); print(adb('install', '-g', APK).strip()[-40:])
 def roles():
-    for r in ('DIALER', 'CALL_SCREENING'): sh(f'cmd role add-role-holder android.app.role.{r} {PKG}')
+    sh(f'cmd role add-role-holder android.app.role.DIALER {PKG}')  # arayan kimliği rolü bilerek verilmez
     time.sleep(3)
 def start(): sh(f'am start -n {PKG}/com.guvenlihat.MainActivity'); time.sleep(5)
 def sms(): return sh('content query --uri content://sms --projection body --sort "_id DESC"')
@@ -86,6 +86,7 @@ def full():
     # 1) rehberde kayıtlı olmayan
     gsm('call', STRANGER); time.sleep(7); snap()
     check(find(tr('Sizi Arıyor')) is None and 'mCallState=1' not in sh('dumpsys telephony.registry'), 'rehberde kayıtlı olmayan numara çalmadı')
+    log.append('    Süzgeç rolü: [' + sh('cmd role get-role-holders android.app.role.CALL_SCREENING').strip() + ']\n    ' + '\n    '.join(l[-200:] for l in sh('logcat -d | grep -iE "screening" | tail -12').splitlines()))
     gsm('cancel', STRANGER); time.sleep(4)
     want = norm(tr('Rehberde kayıtlı olmayan {0} numarası aradı, arama engellendi.').split('{0}')[0 if cur != 'tr' else 0])[:14]
     s = sms(); check(STRANGER in s, 'engelleme SMS yakına gitti'); log.append('    SMS: ' + '\n    '.join(l[:260] for l in s.splitlines()[:3]))
