@@ -26,7 +26,13 @@ def boot():
 try:
     boot(); adb('root'); time.sleep(3); adb('wait-for-device'); sh('setprop persist.sys.locale tr-TR'); sh('setprop sys.boot_completed 0'); sh('stop'); time.sleep(3); sh('start'); boot(); sh('input keyevent 82'); sh('wm dismiss-keyguard')
     log.append(adb('install',APK).strip()[-60:]); sh(f'am start -n {PKG}/com.guvenlihat.MainActivity'); time.sleep(6)
-    ORDER=['bu telefonu','başlayalım','kabul ediyorum','tamam, anladım','varsayılan olarak ayarla','varsayılan yap','izin ver','uygulamayı kullanırken','başlat','ekle','numarayı yaz','devam et','diğer ayarlara geç','✓ yaptım','kaydet','tamam']
+    sh('settings put secure user_setup_complete 1')
+    if API in ('28','34'):  # telefonun kendi kişi ekranından seçim
+        sh("content insert --uri content://com.android.contacts/raw_contacts --bind account_type:n: --bind account_name:n:")
+        rid=re.findall(r'_id=(\d+)', sh('content query --uri content://com.android.contacts/raw_contacts --projection _id'))[-1]
+        sh(f"content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:{rid} --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:Aysekizim")
+        sh(f"content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:{rid} --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:05990000000 --bind data2:i:2")
+    ORDER=(['aysekizim','kabul ediyorum, rehberden seç'] if API in ('28','34') else [])+['bu telefonu','başlayalım','kabul ediyorum','tamam, anladım','varsayılan olarak ayarla','varsayılan yap','izin ver','uygulamayı kullanırken','başlat','ekle','numarayı yaz','devam et','diğer ayarlara geç','✓ yaptım','kaydet','tamam']
     last=''; same=0
     for i in range(45):
         ns=nodes(); snap(); txt=' | '.join(n[0].replace('\n',' ')[:70] for n in ns if n[0])[:420]; log.append(f'{i:02d} [{(ns[0][2] if ns else "?")}] {txt}')
@@ -47,6 +53,7 @@ try:
         else:
             sh('input swipe 500 1300 500 500'); time.sleep(1)
         if any(k in txt for k in ('Koruma açık','henüz açık değil')): log.append('BİTİŞ EKRANI'); snap(); break
+    log.append('GÜVENLİ KİŞİ: '+' '.join(re.findall(r'safe_contacts">([^<]*)', sh(f'cat /data/data/{PKG}/shared_prefs/guvenli_hat.xml')))+' | yöntem '+' '.join(re.findall(r'notify_method">([^<]*)', sh(f'cat /data/data/{PKG}/shared_prefs/guvenli_hat.xml'))))
     log.append('Telefon uygulaması: '+(sh('dumpsys role | grep -A3 role.DIALER') if int(API)>=29 else sh('settings get secure dialer_default_application')).strip())
     if int(API)>=29: log.append('Arama süzme: '+sh('dumpsys role | grep -A3 role.CALL_SCREENING').strip())
     adb('emu','gsm','call','5550177042'); time.sleep(8); snap(); st=sh('dumpsys telephony.registry'); log.append('Yabancı arama çalıyor mu: '+str('mCallState=1' in st)); adb('emu','gsm','cancel','5550177042')

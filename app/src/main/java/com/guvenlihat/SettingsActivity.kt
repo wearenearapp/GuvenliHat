@@ -26,6 +26,7 @@ class SettingsActivity : BaseActivity() {
         private const val RC_DIALER = 10
         private const val RC_SCREENING = 11
         private const val RC_PERMS = 12
+        private const val RC_PICK_PHONE = 33
         private const val RC_PICK = 13
         private const val RC_SMS_TEST = 14
 
@@ -349,6 +350,36 @@ class SettingsActivity : BaseActivity() {
         ) {
             closeStep("why", STEP_DONE)
         }
+        val bySms = !prefs.notifyMethod.usesTelegram
+        val canSms = PhoneUtils.has(this, Manifest.permission.SEND_SMS)
+        // Haber verme varsayılan olarak açılır; kişi seçilince ve izin varsa kendiliğinden SMS'e geçer
+        if (prefs.notifyMethod == NotifyMethod.NONE && prefs.safeContacts.isNotEmpty() && canSms) {
+            prefs.notifyMethod = NotifyMethod.SMS
+        }
+        // Bu adım izin pencerelerinden ÖNCE gelir: açıklama izinden önce okunmalı (Google Play şartı). Kişi, izin istemeyen
+        // sistem ekranından seçilir. SMS izni koruma başlayınca kendiliğinden gelir; gelmezse adım ikinci hâliyle geri döner.
+        steps += if (prefs.safeContacts.isEmpty()) {
+            // Google Play belirgin açıklama şartı: neyin kime gittiği burada yazar, "Kabul ediyorum" ile onaylanır. SİLİNMEZ.
+            Step(
+                "contact", tr("Kime haber verelim?"),
+                tr("Oğlunuz, kızınız ya da güvendiğiniz bir yakınınız olabilir.\n\nRehberde kayıtlı olmayan numaralarla aramalar, rehbere eklenen kişiler ve Yardım çağrıları bu kişiye SMS ile bildirilir."),
+                tr("Kabul ediyorum, rehberden seç"), false,
+            ) {
+                if (Demo.on || PhoneUtils.hasContactsPermission(this)) {
+                    startActivityForResult(
+                        Intent(this, ContactsActivity::class.java).putExtra(ContactsActivity.EXTRA_PICK, true), RC_PICK,
+                    )
+                } else {
+                    pickFromPhone()
+                }
+            }
+        } else {
+            Step(
+                "contact", tr("Aileye haber gitsin"), tr("Önemli bir durumda seçtiğiniz kişiye SMS gider. {0}", SMS_ONLY_SENDS), tr("İzin ver"),
+                !bySms || canSms || !Setup.isDefaultDialer(this),
+                fallback = tr("Pencere çıkmadı") to { Setup.openAppDetails(this) },
+            ) { askPermissions(arrayOf(Manifest.permission.SEND_SMS), RC_SMS_TEST) }
+        }
         steps += when {
             !Setup.isDefaultDialer(this) && dialerDenied -> Step(
                 "dialer", tr("Önce bir düğmeyi açın"),
@@ -370,35 +401,6 @@ class SettingsActivity : BaseActivity() {
                 "dialer", tr("İzin verin"), tr("Çıkan her soruda \"İzin ver\"e dokunun."), tr("Devam et"), missing.isEmpty(),
                 fallback = tr("Pencere çıkmadı") to { Setup.openAppDetails(this) },
             ) { askPermissions(missing.toTypedArray(), RC_PERMS) }
-        }
-        val bySms = !prefs.notifyMethod.usesTelegram
-        val canSms = PhoneUtils.has(this, Manifest.permission.SEND_SMS)
-        // Haber verme varsayılan olarak açılır; kişi seçilince ve izin varsa kendiliğinden SMS'e geçer
-        if (prefs.notifyMethod == NotifyMethod.NONE && prefs.safeContacts.isNotEmpty() && canSms) {
-            prefs.notifyMethod = NotifyMethod.SMS
-        }
-        // Kişi seçilince SMS izni aynı adımda sorulur (askSmsAfterPick); reddedilirse adım bu ikinci hâliyle ekranda kalır
-        steps += if (prefs.safeContacts.isEmpty()) {
-            // Google Play belirgin açıklama şartı: neyin kime gittiği burada yazar, "Kabul ediyorum" ile onaylanır. SİLİNMEZ.
-            Step(
-                "contact", tr("Kime haber verelim?"),
-                tr("Oğlunuz, kızınız ya da güvendiğiniz bir yakınınız olabilir.\n\nRehberde kayıtlı olmayan numaralarla aramalar, rehbere eklenen kişiler ve Yardım çağrıları bu kişiye SMS ile bildirilir."),
-                tr("Kabul ediyorum, rehberden seç"), false,
-            ) {
-                if (!PhoneUtils.hasContactsPermission(this)) {
-                    askPermissions(arrayOf(Manifest.permission.READ_CONTACTS), RC_PERMS)
-                    return@Step
-                }
-                startActivityForResult(
-                    Intent(this, ContactsActivity::class.java).putExtra(ContactsActivity.EXTRA_PICK, true), RC_PICK,
-                )
-            }
-        } else {
-            Step(
-                "contact", tr("Aileye haber gitsin"), tr("Önemli bir durumda seçtiğiniz kişiye SMS gider. {0}", SMS_ONLY_SENDS), tr("İzin ver"),
-                !bySms || canSms,
-                fallback = tr("Pencere çıkmadı") to { Setup.openAppDetails(this) },
-            ) { askPermissions(arrayOf(Manifest.permission.SEND_SMS), RC_SMS_TEST) }
         }
         if (Setup.isXiaomi()) {
             steps += Step(
@@ -1202,11 +1204,44 @@ class SettingsActivity : BaseActivity() {
         }
     }
 
+    /** Telefonun kendi kişi ekranı: rehber izni gerekmez, yalnızca seçilen numara okunur. */
+    private fun pickFromPhone() {
+        try {
+            startActivityForResult(
+                Intent(Intent.ACTION_PICK, android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI), RC_PICK_PHONE,
+            )
+        } catch (e: Exception) {
+            addSafeManually()
+        }
+    }
+
+    private fun readPicked(uri: android.net.Uri) {
+        val col = android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER
+        val name = android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME
+        val picked = try {
+            contentResolver.query(uri, arrayOf(name, col), null, null, null)?.use { c ->
+                if (c.moveToFirst()) (c.getString(0) ?: "") to (c.getString(1) ?: "") else null
+            }
+        } catch (e: Exception) {
+            null
+        }
+        if (picked == null || PhoneUtils.key(picked.second).length < 7) {
+            addSafeManually()
+            return
+        }
+        val (n, p) = picked
+        if (!PhoneUtils.isSafe(prefs, p) && prefs.safeContacts.size < 3) {
+            prefs.safeContacts = prefs.safeContacts + SafeContact(n.ifBlank { p }, p)
+        }
+        askSmsAfterPick()
+    }
+
     /** Adım adım kurulumda kişi seçilince SMS izni hemen sorulur; ayrı adım gerekmez. */
     private fun askSmsAfterPick() {
         if (!unlocked || BuildConfig.LEGACY || prefs.setupDone || showAllSettings || prefs.safeContacts.isEmpty()) return
         prefs.addEvent(tr("Korunan kişi bilgilendirme ekranını kabul etti."))
-        if (prefs.notifyMethod.usesTelegram || PhoneUtils.has(this, Manifest.permission.SEND_SMS)) return
+        // SMS izni yalnızca telefon uygulaması olduktan sonra istenir (Google Play kuralı)
+        if (prefs.notifyMethod.usesTelegram || !Setup.isDefaultDialer(this) || PhoneUtils.has(this, Manifest.permission.SEND_SMS)) return
         askPermissions(arrayOf(Manifest.permission.SEND_SMS), RC_SMS_TEST)
     }
 
@@ -1327,6 +1362,7 @@ class SettingsActivity : BaseActivity() {
             }
             askSmsAfterPick()
         }
+        if (requestCode == RC_PICK_PHONE && resultCode == RESULT_OK) data?.data?.let { readPicked(it) }
         if (requestCode == RC_DIALER) {
             // 24 Ara HyperOS denemesi: Play'den kurulumda engel çıkmıyor; bu ekran yalnızca dosyadan kuranlara
             dialerDenied = Build.VERSION.SDK_INT >= 33 && !Setup.isDefaultDialer(this) && !Setup.installedFromPlay(this)
