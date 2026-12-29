@@ -73,6 +73,8 @@ try:
     sh('input keyevent 224'); time.sleep(1); sh('wm dismiss-keyguard'); time.sleep(2); sh('input text 1234'); sh('input keyevent 66'); time.sleep(12)
     say(f'Kilit açıldı: {not locked()}'); s = sms(); ok = STRANGER2 in s; bad += not ok
     say(f"  {'OK  ' if ok else 'HATA'} kilit açılınca aileye SMS gitti ({s.count('body=') - before} yeni)")
+    time.sleep(8); n = len([x for x in sms().splitlines() if '📱' in x or 'restarted' in x or 'turned' in x]); bad += n != 1; say(f"  {'OK  ' if n == 1 else 'HATA'} açılış haberi {n} kez gitti")
+    for x in sms().splitlines(): say('      SMS: ' + x[-150:])
     call(STRANGER, False, 'kilit açıldıktan sonra yabancı'); call(SAFE, True, 'kilit açıldıktan sonra kayıtlı')
     sh(start); time.sleep(4); say('Uygulama açılıyor: ' + str(PKG in sh('dumpsys activity activities | grep -m1 ResumedActivity')))
 except Exception:

@@ -148,6 +148,20 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("boot_alert", true)
         set(value) = sp.edit().putBoolean("boot_alert", value).apply()
 
+    /** Aileye haber verilen son açılışın sistemdeki sırası (-1 = henüz bakılmadı). */
+    var bootSeen: Int
+        get() = sp.getInt("boot_seen", -1)
+        set(value) {
+            sp.edit().putInt("boot_seen", value).commit()
+        }
+
+    /** Telefonun çalıştığı bilinen son an (kapanış, arama, düzenli kontrol). */
+    var lastAliveAt: Long
+        get() = maxOf(sp.getLong("last_alive", 0L), lastTickAt)
+        set(value) {
+            sp.edit().putLong("last_alive", value).commit()
+        }
+
     var lastTickAt: Long
         get() = sp.getLong("last_tick_at", 0L)
         set(value) = sp.edit().putLong("last_tick_at", value).apply()

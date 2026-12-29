@@ -94,7 +94,9 @@ object CareMonitor {
 
     /** Uygulama içinde bir şey yapıldığında (ekran açıldı, arama) çağrılır. */
     fun markActive(ctx: Context) {
-        Prefs(ctx).lastActivityAt = System.currentTimeMillis()
+        val prefs = Prefs(ctx)
+        prefs.lastActivityAt = System.currentTimeMillis()
+        prefs.lastAliveAt = System.currentTimeMillis()
     }
 
     // ---------------- Her 30 dakikada bir ----------------
@@ -162,9 +164,25 @@ object CareMonitor {
 
     /** Telefon yeniden açıldığında aileye haber ver. */
     fun onBoot(ctx: Context) {
+        checkBoot(ctx)
+        schedule(ctx)
+    }
+
+    /**
+     * Telefon yeniden açıldıysa aileye bir kez haber verir. Yalnızca sistemin "açıldı" haberine güvenilmez:
+     * Xiaomi, otomatik başlatma kapalıyken onu iletmiyor. Uygulama her uyandığında açılış sırasına kendisi bakar.
+     */
+    @Synchronized
+    fun checkBoot(ctx: Context) {
+        if (Demo.on) return
         val prefs = Prefs(ctx)
+        val count = android.provider.Settings.Global.getInt(ctx.contentResolver, android.provider.Settings.Global.BOOT_COUNT, 0)
+        val seen = prefs.bootSeen
+        if (seen == count) return
+        prefs.bootSeen = count
+        if (seen == -1) return // ilk kurulum ya da güncelleme
         if (prefs.bootAlert && !Migration.retired(ctx)) {
-            val last = prefs.lastTickAt
+            val last = prefs.lastAliveAt
             val lastText = if (last > 0) {
                 tr(" Kapanmadan önce en son ") + SimpleDateFormat(tr("d MMMM HH:mm"), L.locale).format(Date(last)) +
                     tr(" civarında çalışıyordu.")
@@ -173,7 +191,6 @@ object CareMonitor {
             }
             Notifier.send(ctx, tr("📱 Telefon yeniden açıldı.{0} {1}", lastText, batteryText(ctx)).trim())
         }
-        schedule(ctx)
     }
 
     // ---------------- Hareketsizlik ----------------

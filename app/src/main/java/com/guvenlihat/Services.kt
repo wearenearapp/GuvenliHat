@@ -48,8 +48,17 @@ class App : Application() {
         ContactsWatcher.checkInBackground(this)
         // Sesli okuma açıksa metin okuma motorunu önceden hazırla (ilk aramada gecikmesin)
         if (Prefs(this).announceCaller) CallerAnnouncer.init(this)
+        CareMonitor.checkBoot(this)
         CareMonitor.schedule(this)
         LockedGuard.reportPending(this)
+        registerReceiver(
+            object : BroadcastReceiver() {
+                override fun onReceive(context: Context, intent: Intent) {
+                    Prefs(context).lastAliveAt = System.currentTimeMillis()
+                }
+            },
+            android.content.IntentFilter(Intent.ACTION_SHUTDOWN),
+        )
     }
 }
 
