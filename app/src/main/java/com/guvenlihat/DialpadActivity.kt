@@ -14,6 +14,10 @@ class DialpadActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!LockedGuard.unlocked(this)) {
+            finish()
+            return
+        }
         val root = Ui.column(this, 16)
         root.setBackgroundColor(Ui.BG)
 

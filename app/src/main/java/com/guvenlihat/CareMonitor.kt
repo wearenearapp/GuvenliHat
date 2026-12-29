@@ -191,6 +191,7 @@ object CareMonitor {
             }
             Notifier.send(ctx, tr("📱 Telefon yeniden açıldı.{0} {1}", lastText, batteryText(ctx)).trim())
         }
+        prefs.lastAliveAt = System.currentTimeMillis()
     }
 
     // ---------------- Hareketsizlik ----------------

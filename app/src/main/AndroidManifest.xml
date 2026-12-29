@@ -53,8 +53,12 @@
         </activity>
 
         <!-- Varsayılan telefon uygulaması olabilmek için DIAL isteklerini karşılamak gerekiyor -->
+        <!-- directBootAware: Android 9 ve öncesinde sistem "varsayılan telefon uygulaması hâlâ var mı" diye bu ekranı
+             arıyor; ekran kilidi açılmadan görünmezse telefonun kendi uygulamasına dönüyor ve arama süzgecimize
+             sorulmuyordu (Galaxy A70, Android 9, 29 Ara 2026). Ekran kilitliyken açılırsa hemen kapanır. -->
         <activity
             android:name=".DialpadActivity"
+            android:directBootAware="true"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.DIAL" />
