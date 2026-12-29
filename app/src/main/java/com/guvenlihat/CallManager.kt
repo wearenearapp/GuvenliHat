@@ -125,7 +125,7 @@ object CallManager {
             number == null -> tr("Gizli numaradan arandı, arama engellendi.")
             else -> tr("Rehberde kayıtlı olmayan {0} numarası aradı, arama engellendi.", number)
         }
-        Notifier.send(ctx, text, throttleKey = "blk_" + PhoneUtils.key(number).ifEmpty { "gizli" })
+        Notifier.send(ctx, text, throttleKey = "blk_" + PhoneUtils.key(number).ifEmpty { "gizli" }, at = time)
     }
 
     // ---------- InCallService olayları ----------

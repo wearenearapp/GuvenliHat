@@ -24,7 +24,7 @@ object Notifier {
     /** @param userInitiated korunan kişinin kendisinin başlattığı gönderim (Yardım düğmesi): onay beklemez */
     fun send(
         ctx: Context, text: String, throttleKey: String? = null, throttleMs: Long = 10 * 60_000L,
-        userInitiated: Boolean = false,
+        userInitiated: Boolean = false, at: Long = System.currentTimeMillis(),
     ) {
         val app = ctx.applicationContext
         val prefs = Prefs(app)
@@ -42,7 +42,7 @@ object Notifier {
         executor.execute {
             var error: String? = null
             for (attempt in 1..3) {
-                error = sendNow(app, text)
+                error = sendNow(app, text, at)
                 if (error == null) break
                 try {
                     Thread.sleep(20_000L)
@@ -55,10 +55,10 @@ object Notifier {
     }
 
     /** Bekleyerek gönderir; ana iş parçacığından çağırmayın. Hata varsa açıklamasını döner. */
-    fun sendNow(ctx: Context, text: String): String? {
+    fun sendNow(ctx: Context, text: String, at: Long = System.currentTimeMillis()): String? {
         if (Demo.on) return null
         val prefs = Prefs(ctx)
-        val time = SimpleDateFormat("HH:mm", L.locale).format(Date())
+        val time = SimpleDateFormat("HH:mm", L.locale).format(Date(at)) // olayın saati, gönderim saati değil
         val full = "${BuildConfig.APP_NAME} (${prefs.whoName}): $text [$time]"
         return when (prefs.notifyMethod) {
             NotifyMethod.NONE -> tr("Bildirim kapalı")
