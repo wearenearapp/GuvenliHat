@@ -86,7 +86,7 @@ object Support {
         "Telefon: ${Build.MANUFACTURER} ${Build.MODEL}\n" +
             "Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\n" +
             "Sistem: ${Build.DISPLAY}\n" +
-            "${BuildConfig.APP_NAME}: ${appVersion(act)}\n"
+            "${BuildConfig.APP_NAME}: ${appVersion(act)} (${BuildConfig.VERSION_CODE})\n"
 
     private fun yesNo(b: Boolean) = if (b) "Evet" else "HAYIR"
 

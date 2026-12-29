@@ -338,6 +338,27 @@ class Prefs(context: Context) {
         return (0 until arr.length()).map { arr.optString(it) }
     }
 
+    // ---------- Engellenen aramalar ----------
+
+    /** Engellenen aramanın numarası ve saati: bazı telefonlar (Samsung) bunu kayda "cevapsız" diye yazıyor. */
+    @Synchronized
+    fun addBlocked(number: String?, time: Long) {
+        val arr = JSONArray().put(JSONArray().put(PhoneUtils.key(number)).put(time))
+        val old = blockedRaw()
+        for (i in 0 until minOf(old.length(), 99)) arr.put(old.get(i))
+        sp.edit().putString("blocked_calls", arr.toString()).commit()
+    }
+
+    private fun blockedRaw(): JSONArray = try {
+        JSONArray(sp.getString("blocked_calls", "[]"))
+    } catch (e: Exception) {
+        JSONArray()
+    }
+
+    fun blockedCalls(): List<Pair<String, Long>> = blockedRaw().let { a ->
+        (0 until a.length()).mapNotNull { a.optJSONArray(it)?.let { e -> e.optString(0) to e.optLong(1) } }
+    }
+
     // ---------- Bildirim sıklığı sınırı ----------
 
     /** Aynı anahtar için [windowMs] içinde ikinci kez true dönmez. */

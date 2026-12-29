@@ -118,10 +118,14 @@ class InCallActivity : BaseActivity() {
         super.onResume()
         render()
         handler.post(ticker)
+        CallNotification.screenVisible = true
+        CallNotification.update(this)
     }
 
     override fun onPause() {
         handler.removeCallbacks(ticker)
+        CallNotification.screenVisible = false
+        CallNotification.update(this)
         super.onPause()
     }
 

@@ -117,7 +117,8 @@ object CallManager {
         return if (PhoneUtils.isKnown(ctx, number) == false) REASON_UNKNOWN else null
     }
 
-    fun reportBlocked(ctx: Context, number: String?, reason: String) {
+    fun reportBlocked(ctx: Context, number: String?, reason: String, time: Long = System.currentTimeMillis()) {
+        Prefs(ctx).addBlocked(number, time)
         WeeklyReport.count(ctx, WeeklyReport.BLOCKED, number)
         val text = when {
             reason == REASON_REDIAL -> tr("Az önce görüşmesi kesilen {0} numarası tekrar aradı, engellendi.", number)

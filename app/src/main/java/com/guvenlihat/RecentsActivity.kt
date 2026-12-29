@@ -93,6 +93,7 @@ class RecentsActivity : BaseActivity() {
             return rows
         }
         val prefs = Prefs(ctx)
+        val blocked = prefs.blockedCalls()
         val cache = HashMap<String, Triple<String?, Boolean, Uri?>>()
         try {
             ctx.contentResolver.query(
@@ -104,6 +105,10 @@ class RecentsActivity : BaseActivity() {
                     val number = c.getString(0) ?: ""
                     val type = c.getInt(2)
                     if (type == CallLog.Calls.BLOCKED_TYPE) continue
+                    // Samsung engellenen aramayı "cevapsız" yazıyor: kendi kaydımızla eşleşen gösterilmez
+                    if (type != CallLog.Calls.INCOMING_TYPE && type != CallLog.Calls.OUTGOING_TYPE &&
+                        PhoneUtils.key(number).let { k -> blocked.any { it.first == k && Math.abs(it.second - c.getLong(3)) < 60_000L } }
+                    ) continue
                     // İsimsiz kayıtlarda isim alanı numaranın kendisi olabilir: harf yoksa isim sayma
                     val cached = c.getString(1)?.takeIf { n -> n.any { it.isLetter() } }
                     val info = cache.getOrPut(PhoneUtils.key(number).ifEmpty { number }) {

@@ -22,6 +22,9 @@ object CallNotification {
     private const val ID = 1001
     private const val FLAGS = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 
+    /** Arama ekranı görünürken aynı arama ayrıca üstte açılır kutu olarak çıkmasın. */
+    var screenVisible = false
+
     fun createChannels(ctx: Context) {
         if (Build.VERSION.SDK_INT < 26) return
         val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
@@ -67,7 +70,7 @@ object CallNotification {
         val openPi = PendingIntent.getActivity(ctx, 1, openIntent, FLAGS)
 
         val b = if (Build.VERSION.SDK_INT >= 26) {
-            Notification.Builder(ctx, if (ringing) CH_INCOMING else CH_ONGOING)
+            Notification.Builder(ctx, if (ringing && !screenVisible) CH_INCOMING else CH_ONGOING)
         } else {
             Notification.Builder(ctx)
         }
@@ -80,8 +83,12 @@ object CallNotification {
 
         if (ringing) {
             // Play sürümünde USE_FULL_SCREEN_INTENT yok: sistem bunu yok sayar, bildirim üstte açılır kutu olarak çıkar
-            b.setFullScreenIntent(openPi, true)
-            b.setPriority(Notification.PRIORITY_MAX)
+            if (!screenVisible) {
+                b.setFullScreenIntent(openPi, true)
+                b.setPriority(Notification.PRIORITY_MAX)
+            } else {
+                b.setPriority(Notification.PRIORITY_LOW)
+            }
             val answerIntent = Intent(ctx, InCallActivity::class.java)
                 .setAction(InCallActivity.ACTION_ANSWER)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -127,6 +134,10 @@ object MissedCalls {
             cancel(ctx)
             return
         }
+        // Engellediğimiz arama "cevapsız" sayılmasın (Samsung)
+        val key = PhoneUtils.key(number)
+        val now = System.currentTimeMillis()
+        if (prefs.blockedCalls().any { it.first == key && now - it.second < 120_000L }) return
         if (count > prefs.missedCount) {
             prefs.missedCount = count
             if (!number.isNullOrBlank()) prefs.missedLastName = PhoneUtils.label(ctx, number)

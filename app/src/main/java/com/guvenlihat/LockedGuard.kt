@@ -77,7 +77,7 @@ object LockedGuard {
         try {
             val sp = sp(ctx)
             val list = JSONArray(sp.getString("pending", "[]"))
-            if (list.length() < MAX_PENDING) list.put(JSONObject().put("n", number ?: ""))
+            if (list.length() < MAX_PENDING) list.put(JSONObject().put("n", number ?: "").put("t", System.currentTimeMillis()))
             sp.edit().putString("pending", list.toString()).commit()
         } catch (e: Exception) {
         }
@@ -93,7 +93,10 @@ object LockedGuard {
             if (list.length() == 0) return
             sp.edit().remove("pending").commit()
             for (i in 0 until list.length()) {
-                CallManager.reportBlocked(ctx, list.getJSONObject(i).optString("n").ifEmpty { null }, CallManager.REASON_UNKNOWN)
+                val e = list.getJSONObject(i)
+                CallManager.reportBlocked(
+                    ctx, e.optString("n").ifEmpty { null }, CallManager.REASON_UNKNOWN, e.optLong("t", System.currentTimeMillis()),
+                )
             }
         } catch (e: Exception) {
         }
