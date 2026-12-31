@@ -1,0 +1,111 @@
+  en: OK   cy (cy) cep +35796123456: çaldı
+  en: OK   cy (cy) sabit 22345678: çaldı
+  en: OK   cy (cy) yabancı +35796123777: engellendi
+  en: OK   de (de) cep +4915123456789: çaldı
+  en: OK   de (de) sabit 030123456: çaldı
+  en: OK   de (de) yabancı +4915123456777: engellendi
+  en: OK   ch (ch) cep +41781234567: çaldı
+  en: OK   ch (ch) sabit 0212345678: çaldı
+  en: OK   ch (ch) yabancı +41781234777: engellendi
+  en: OK   be (be) cep +32450001234: çaldı
+  en: OK   be (be) sabit 012345678: çaldı
+  en: OK   be (be) yabancı +32450001777: engellendi
+  en: OK   gb (gb) cep +447400123456: çaldı
+  en: OK   gb (gb) sabit 01212345678: çaldı
+  en: OK   gb (gb) yabancı +447400123777: engellendi
+  en: OK   ca (ca) cep +15062345678: çaldı
+  en: OK   ca (ca) sabit 5062345678: çaldı
+  en: OK   ca (ca) yabancı +15062345777: engellendi
+  en: OK   dk (dk) cep +4534412345: çaldı
+  en: OK   dk (dk) sabit 32123456: çaldı
+  en: OK   dk (dk) yabancı +4534412777: engellendi
+  en: OK   se (se) cep +46701234567: çaldı
+  en: OK   se (se) sabit 08123456: çaldı
+  en: OK   se (se) yabancı +46701234777: engellendi
+  en: OK   bg (bg) cep +35943012345: çaldı
+  en: OK   bg (bg) sabit 02123456: çaldı
+  en: OK   bg (bg) yabancı +35943012777: engellendi
+  en: OK   es (es) cep +34612345678: çaldı
+  en: OK   es (es) sabit 810123456: çaldı
+  en: OK   es (es) yabancı +34612345777: engellendi
+  en: OK   pt (pt) cep +351912345678: çaldı
+  en: OK   pt (pt) sabit 212345678: çaldı
+  en: OK   pt (pt) yabancı +351912345777: engellendi
+  en: OK   pk (pk) cep +923012345678: çaldı
+  en: OK   pk (pk) sabit 02123456789: çaldı
+  en: OK   pk (pk) yabancı +923012345777: engellendi
+  en: OK   nz (nz) cep +64211234567: çaldı
+  en: OK   nz (nz) sabit 032345678: çaldı
+  en: OK   nz (nz) yabancı +64211234777: engellendi
+  en: OK   lu (lu) cep +352628123456: çaldı
+  en: OK   lu (lu) sabit 27123456: çaldı
+  en: OK   lu (lu) yabancı +352628123777: engellendi
+  en: OK   mx (mx) cep +522221234567: çaldı
+  en: OK   mx (mx) sabit 2001234567: çaldı
+  en: OK   mx (mx) yabancı +522221234777: engellendi
+  en: OK   co (co) cep +573211234567: çaldı
+  en: OK   co (co) sabit 6012345678: çaldı
+  en: OK   co (co) yabancı +573211234777: engellendi
+  en: OK   pe (pe) cep +51912345678: çaldı
+  en: OK   pe (pe) sabit 011234567: çaldı
+  en: OK   pe (pe) yabancı +51912345777: engellendi
+  en: OK   ae (ae) cep +971501234567: çaldı
+  en: OK   ae (ae) sabit 022345678: çaldı
+  en: OK   ae (ae) yabancı +971501234777: engellendi
+  en: OK   kw (kw) cep +96550012345: çaldı
+  en: OK   kw (kw) sabit 22345678: çaldı
+  en: OK   kw (kw) yabancı +96550012777: engellendi
+  en: OK   om (om) cep +96892123456: çaldı
+  en: OK   om (om) sabit 23123456: çaldı
+  en: OK   om (om) yabancı +96892123777: engellendi
+  en: OK   lb (lb) cep +96171123456: çaldı
+  en: OK   lb (lb) sabit 01123456: çaldı
+  en: OK   lb (lb) yabancı +96171123777: engellendi
+  en: OK   eg (eg) cep +201001234567: çaldı
+  en: OK   eg (eg) sabit 0234567890: çaldı
+  en: OK   eg (eg) yabancı +201001234777: engellendi
+  en: OK   tn (tn) cep +21620123456: çaldı
+  en: OK   tn (tn) sabit 30010123: çaldı
+  en: OK   tn (tn) yabancı +21620123777: engellendi
+  en: OK   mt (mt) cep +35696961234: çaldı
+  en: OK   mt (mt) sabit 21001234: çaldı
+  en: OK   mt (mt) yabancı +35696961777: engellendi
+  en: OK   sg (sg) cep +6581234567: çaldı
+  en: OK   sg (sg) sabit 61234567: çaldı
+  en: OK   sg (sg) yabancı +6581234777: engellendi
+  en: OK   ph (ph) cep +639051234567: çaldı
+  en: OK   ph (ph) sabit 0232345678: çaldı
+  en: OK   ph (ph) yabancı +639051234777: engellendi
+  en: OK   ke (ke) cep +254712123456: çaldı
+  en: OK   ke (ke) sabit 0202012345: çaldı
+  en: OK   ke (ke) yabancı +254712123777: engellendi
+
+ÇÖKME KAYDI:
+tiCgKhu99i-g==/WebViewGoogle.apk (gP.b+38)
+12-31 15:45:18.367  2936  2936 F DEBUG   :       #07 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-31 15:45:18.367  2936  2936 F DEBUG   :       #08 pc 00000000000f05ee  /data/app/~~qzL1SNFn71gF5YU9LCmfSw==/com.google.android.webview-sWniiSjgnCtiCgKhu99i-g==/WebViewGoogle.apk (ta.<init>+18)
+12-31 15:45:18.367  2936  2936 F DEBUG   :       #09 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-31 15:45:18.367  2936  2936 F DEBUG   :       #10 pc 000000000026df8a  /data/app/~~qzL1SNFn71gF5YU9LCmfSw==/com.google.android.webview-sWniiSjgnCtiCgKhu99i-g==/WebViewGoogle.apk (com.android.webview.chromium.WebViewChromiumFactoryProvider.getCookieManager+26)
+12-31 15:45:18.367  2936  2936 F DEBUG   :       #11 pc 00000000007acc5a  /system/framework/x86_64/boot-framework.oat (android.webkit.CookieManager.getInstance+74) (BuildId: e4c2202f7e80276bcdbfa046249d896342205aa9)
+12-31 15:45:18.367  2936  2936 F DEBUG   :       #12 pc 000000000036ec95  /apex/com.android.art/lib64/libart.so (nterp_helper+165) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-31 15:45:18.367  2936  2936 F DEBUG   :       #13 pc 0000000000437b1a  /product/priv-app/Velvet/Velvet.apk (com.google.android.libraries.web.webview.i.a.a.a.invokeSuspend+10)
+12-31 15:45:18.367  2936  2936 F DEBUG   :       #14 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-31 15:45:18.367  2936  2936 F DEBUG   :       #15 pc 00000000000da95e  /product/priv-app/Velvet/Velvet.apk (i.c.b.a.a.resumeWith+26)
+12-31 15:45:18.367  2936  2936 F DEBUG   :       #16 pc 00000000003707e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-31 15:45:18.367  2936  2936 F DEBUG   :       #17 pc 0000000000147c9c  /product/priv-app/Velvet/Velvet.apk (kotlinx.coroutines.bk.run+216)
+12-31 15:45:18.367  2936  2936 F DEBUG   :       #18 pc 00000000003707e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-31 15:45:18.367  2936  2936 F DEBUG   :       #19 pc 0000000000504188  /product/priv-app/Velvet/Velvet.apk (com.google.apps.tiktok.coroutines.f.run+4)
+12-31 15:45:18.367  2936  2936 F DEBUG   :       #20 pc 00000000003707e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-31 15:45:18.367  2936  2936 F DEBUG   :       #21 pc 00000000003bcef0  /product/priv-app/Velvet/Velvet.apk (com.google.android.libraries.i.ae.run+4)
+12-31 15:45:18.367  2936  2936 F DEBUG   :       #22 pc 00000000002f2a29  /system/framework/x86_64/boot.oat (java.util.concurrent.ThreadPoolExecutor.runWorker+857) (BuildId: c78b6b6270062f2e659e76e5f8dac6d757f47ca6)
+12-31 15:45:18.367  2936  2936 F DEBUG   :       #23 pc 00000000002ef4f4  /system/framework/x86_64/boot.oat (java.util.concurrent.ThreadPoolExecutor$Worker.run+68) (BuildId: c78b6b6270062f2e659e76e5f8dac6d757f47ca6)
+12-31 15:45:18.367  2936  2936 F DEBUG   :       #24 pc 000000000037084a  /apex/com.android.art/lib64/libart.so (nterp_helper+7258) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-31 15:45:18.367  2936  2936 F DEBUG   :       #25 pc 00000000003c058a  /product/priv-app/Velvet/Velvet.apk (com.google.android.libraries.i.k.run+14)
+12-31 15:45:18.367  2936  2936 F DEBUG   :       #26 pc 00000000003707e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-31 15:45:18.367  2936  2936 F DEBUG   :       #27 pc 00000000003c0a5e  /product/priv-app/Velvet/Velvet.apk (com.google.android.libraries.i.p.run+46)
+12-31 15:45:18.367  2936  2936 F DEBUG   :       #28 pc 0000000000175324  /system/framework/x86_64/boot.oat (java.lang.Thread.run+84) (BuildId: c78b6b6270062f2e659e76e5f8dac6d757f47ca6)
+12-31 15:45:18.367  2936  2936 F DEBUG   :       #29 pc 00000000003784c4  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-31 15:45:18.367  2936  2936 F DEBUG   :       #30 pc 00000000003c535c  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+204) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-31 15:45:18.367  2936  2936 F DEBUG   :       #31 pc 0000000000853176  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallback(void*)+1510) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-31 15:45:18.367  2936  2936 F DEBUG   :       #32 pc 00000000000cd06a  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+58) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-31 15:45:18.367  2936  2936 F DEBUG   :       #33 pc 0000000000062d88  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+56) (BuildId: fa337969c798946280caa45e2d71a2e7)
