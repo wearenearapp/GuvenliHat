@@ -134,7 +134,7 @@ def pick():
     contact('Emma', SAFE); C = ['com.google.android.contacts', 'com.android.contacts']
     for own in (False, True):
         for p in C: sh(f'pm {"disable-user --user 0" if own else "enable"} {p}')
-        adb('uninstall', PKG); adb('install', APK); start(); tap(tr('Bu telefonu')); tap(tr('Başlayalım')); time.sleep(2)
+        adb('uninstall', PKG); adb('install', APK); start(); tap(tr('Bu telefonu')); tap(tr('Başlayalım')); time.sleep(2); tap(tr('Devam et')); time.sleep(2)
         tap(tr('Kabul ediyorum, rehberden seç')); time.sleep(5); snap()
         if own:
             for w in ('Allow', 'İzin ver', 'İZİN VER'):
