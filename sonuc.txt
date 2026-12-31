@@ -1,0 +1,81 @@
+API 36
+ll
+Success
+  OK   ayarlar kilitliyken de okunabilen bölümde
+  OK   eski yerde ayar dosyası kalmadı
+  OK   kilit yokken yabancı: engellendi (kilitli: False)
+  OK   kilit yokken kayıtlı: çaldı (kilitli: False)
+  OK   engelleme SMS gitti
+Pin set to '1234'
+  hareketsizlik anahtarları: ['<long name="last_activity_at" value="1798722923238" />', '<long name="last_location_sent" value="0" />', '<long name="last_alive" value="1798722922915" />', '<string name="last_use_note">kilit açıldı</string>', '<string name="missed_last_name">Emma</string>']
+  OK   YENİDEN AÇILDI, ekran kilidi hiç açılmadı
+  alarmlar: 13
+  OK   KİLİTLİ: açılış haberini şebeke aldı (0 sn)
+  OK   KİLİTLİ: yabancı: engellendi (kilitli: True)
+  OK   KİLİTLİ: engelleme haberini şebeke hemen aldı (0 sn)
+  OK   KİLİTLİ: kayıtlı: çaldı (kilitli: True)
+    -- soru öncesi: SMS 0
+       olay 31.12 13:16  ✉ SMS gitti: Emma
+       olay 31.12 13:16  Rehberde kayıtlı olmayan 5550177043 numarası aradı, arama engellendi.
+       olay 31.12 13:16  ✉ SMS gitti: Emma
+       olay 31.12 13:16  📱 Telefon yeniden açıldı. Kapanmadan önce en son 31 Aralık 13:15 civarında çalışıyordu. Pil: %100. Ekran kilidi henüz açılmadı.
+       olay 31.12 13:14  ✉ SMS gitti: Emma
+       olay 31.12 13:14  Rehberde kayıtlı olmayan 5550177042 numarası aradı, arama engellendi.
+  OK   KİLİTLİ: "İyi misiniz?" ekranı kendiliğinden açıldı (220 sn)
+  OK   hâlâ kilitli
+  OK   KİLİTLİ: cevap yok, konumlu SMS ve düzenli konum SMS şebekece alındı (321 sn)
+  OK   mesajda harita ve "hemen arayın" var
+  OK   düzenli konum mesajı var
+      radyo kaydındaki SMS isteği: 6 | gitmedi: []
+  OK   bütün bunlar kilit açılmadan oldu
+    -- kilitliyken: SMS 0
+       olay 31.12 13:25  ✉ SMS gitti: Emma
+       olay 31.12 13:25  🧪 DENEME, HAREKETSİZLİK: Telefon 5 dakikadır kullanılmadı. İlk soru 13:20, 3 kez sesli soruldu. Lütfen hemen arayın. Harita: https://maps.google.com/?q=39.92000,32.85000 (yaklaşık 5 m) Pil: %100.
+       olay 31.12 13:24  "İyi misiniz?" 3. kez soruldu.
+       olay 31.12 13:22  "İyi misiniz?" 2. kez soruldu.
+       olay 31.12 13:20  ✉ SMS gitti: Emma
+       olay 31.12 13:20  📍 Konum (13:20): Harita: https://maps.google.com/?q=39.92000,32.85000 (yaklaşık 5 m) Pil: %100.
+       olay 31.12 13:20  "İyi misiniz?" 1. kez soruldu.
+       olay 31.12 13:20  "İyi misiniz?" kontrolü başladı.
+       olay 31.12 13:20  Son kullanım 13:15:23: kilit açıldı
+       olay 31.12 13:16  ✉ SMS gitti: Emma
+       olay 31.12 13:16  Rehberde kayıtlı olmayan 5550177043 numarası aradı, arama engellendi.
+       olay 31.12 13:16  ✉ SMS gitti: Emma
+       olay 31.12 13:16  📱 Telefon yeniden açıldı. Kapanmadan önce en son 31 Aralık 13:15 civarında çalışıyordu. Pil: %100. Ekran kilidi henüz açılmadı.
+       olay 31.12 13:14  ✉ SMS gitti: Emma
+       olay 31.12 13:14  Rehberde kayıtlı olmayan 5550177042 numarası aradı, arama engellendi.
+  OK   kilit açıldı
+  OK   kilit açılınca "telefon tekrar kullanılıyor" gitti (1 sn)
+  OK   açılış haberi yalnız bir kez yazıldı
+  OK   engelleme haberi yalnız bir kez yazıldı
+  OK   kilit açıldıktan sonra yabancı: engellendi (kilitli: False)
+  OK   kilit açıldıktan sonra kayıtlı: çaldı (kilitli: False)
+  OK   şebeke yok: mesaj bekletiliyor
+  OK   şebeke gelince mesaj gitti (7 sn)
+    -- son: SMS 1
+       SMS Row: 0 body=WeAreNear Deneme (Korunan kisi): Konum (13:27): Harita: https://maps.google.com/?q=39.92000,32.85000 (yaklasik 5 m) Pil: %100. [13:27]
+       olay 31.12 13:27  ✉ SMS gitti: Emma
+       olay 31.12 13:27  Şebeke yok: mesaj bekliyor, şebeke gelince gidecek.
+       olay 31.12 13:27  📍 Konum (13:27): Harita: https://maps.google.com/?q=39.92000,32.85000 (yaklaşık 5 m) Pil: %100.
+       olay 31.12 13:26  ✉ SMS gitti: Emma
+       olay 31.12 13:26  Rehberde kayıtlı olmayan 5550177042 numarası aradı, arama engellendi.
+       olay 31.12 13:26  ✉ SMS gitti: Emma
+       olay 31.12 13:26  ✓ Telefon tekrar kullanılıyor.
+       olay 31.12 13:26  "İyi misiniz?" kontrolü bitti: telefon kullanıldı (ekran kilidi açıldı).
+       olay 31.12 13:25  ✉ SMS gitti: Emma
+       olay 31.12 13:25  🧪 DENEME, HAREKETSİZLİK: Telefon 5 dakikadır kullanılmadı. İlk soru 13:20, 3 kez sesli soruldu. Lütfen hemen arayın. Harita: https://maps.google.com/?q=39.92000,32.85000 (yaklaşık 5 m) Pil: %100.
+       olay 31.12 13:24  "İyi misiniz?" 3. kez soruldu.
+       olay 31.12 13:22  "İyi misiniz?" 2. kez soruldu.
+       olay 31.12 13:20  ✉ SMS gitti: Emma
+       olay 31.12 13:20  📍 Konum (13:20): Harita: https://maps.google.com/?q=39.92000,32.85000 (yaklaşık 5 m) Pil: %100.
+       olay 31.12 13:20  "İyi misiniz?" 1. kez soruldu.
+       olay 31.12 13:20  "İyi misiniz?" kontrolü başladı.
+       olay 31.12 13:20  Son kullanım 13:15:23: kilit açıldı
+       olay 31.12 13:16  ✉ SMS gitti: Emma
+       olay 31.12 13:16  Rehberde kayıtlı olmayan 5550177043 numarası aradı, arama engellendi.
+       olay 31.12 13:16  ✉ SMS gitti: Emma
+       olay 31.12 13:16  📱 Telefon yeniden açıldı. Kapanmadan önce en son 31 Aralık 13:15 civarında çalışıyordu. Pil: %100. Ekran kilidi henüz açılmadı.
+       olay 31.12 13:14  ✉ SMS gitti: Emma
+SONUÇ: 0 hata
+
+ÇÖKME:
