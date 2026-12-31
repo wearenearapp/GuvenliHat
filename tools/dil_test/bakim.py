@@ -100,7 +100,7 @@ try:
         ok('Konum (' in (pval('outbox') or ''), 'şebeke yok: mesaj bekletiliyor'); sh('cmd connectivity airplane-mode disable'); wait(lambda: has('Konum ('), 200, 'şebeke gelince mesaj gitti'); dump('son')
     else:
         # Diller: ayar sayfası ve soru ekranı
-        words = {'tr': ('❤ İyi misiniz? ve konum', 'İYİYİM'), 'en': ('❤ Are you OK? and location', "I'M OK"), 'ar': ('❤ هل أنت بخير؟ والموقع', 'أنا بخير')}
+        words = {'tr': ('⚙ Hareketsizlik ve konum ayarları', 'İYİYİM'), 'en': ('⚙ Inactivity and location settings', "I'M OK"), 'ar': ('⚙ إعدادات عدم الاستخدام والموقع', 'أنا بخير')}
         def nodes():
             sh('uiautomator dump /sdcard/u.xml'); x = adb('exec-out', 'cat', '/sdcard/u.xml')
             try: return [(n.get('text') or '', list(map(int, re.findall(r'-?\d+', n.get('bounds'))))) for n in ET.fromstring(x).iter('node')]
@@ -115,7 +115,7 @@ try:
                 sh('input keyevent 4'); time.sleep(1); bt = [b for s, b in nodes() if b and s and b[3]-b[1] > 90 and b[1] > f[min(len(f),2)-1][3]-5]
                 if bt: sh(f'input tap {(bt[0][0]+bt[0][2])//2} {(bt[0][1]+bt[0][3])//2}'); time.sleep(3)
         for lang, (page, button) in words.items():
-            setprefs({'language': ('string', lang), 'inactivity_hours': ('int', 12)}); sh(f'am start -n {PKG}/com.guvenlihat.SettingsActivity'); time.sleep(5); hit = None
+            setprefs({'language': ('string', lang), 'inactivity_hours': ('int', 6), 'location_enabled': ('boolean', 'true'), 'daily_check_hour': ('int', 10)}); sh(f'am start -n {PKG}/com.guvenlihat.SettingsActivity'); time.sleep(5); hit = None
             pin()
             for _ in range(8):
                 hit = next((b for s, b in nodes() if page in s), None)
@@ -124,6 +124,12 @@ try:
             snap(f'dil-{lang}-0')
             if ok(hit is not None, f'{lang}: sayfanın düğmesi bulundu'):
                 sh(f'input tap {(hit[0]+hit[2])//2} {(hit[1]+hit[3])//2}'); time.sleep(2)
+                def press(f, what):
+                    h = next((b for t, b in nodes() if f(t)), None)
+                    if h: sh(f'input tap {(h[0]+h[2])//2} {(h[1]+h[3])//2}'); time.sleep(2)
+                    else: ok(False, f'{lang}: {what} bulunamadı')
+                press(lambda t: t == '+', 'artı'); ok(pval('inactivity_hours') == '7', f'{lang}: + ile 7 saat seçildi')
+                press(lambda t: '22:00' in t, 'yatış saati'); snap(f'dil-{lang}-saat'); press(lambda t: t == '23:00', '23:00'); ok(pval('sleep_start') == '23', f'{lang}: yatış 23:00 yapıldı')
                 for n in range(1, 5): snap(f'dil-{lang}-{n}'); sh('input swipe 540 1900 540 500 500'); time.sleep(1.2)
             sh('input keyevent 3'); sh(f'am start -n {PKG}/com.guvenlihat.CheckInActivity --ez test true'); time.sleep(3); snap(f'dil-{lang}-soru')
             ok(any(button in s for s, b in nodes()), f'{lang}: soru ekranındaki düğme kendi dilinde'); sh(f'am force-stop {PKG}')

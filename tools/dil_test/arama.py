@@ -5,7 +5,7 @@ from PIL import Image
 PKG = 'app.wearenear'; APK = 'app/build/outputs/apk/play/debug/app-play-debug.apk'; OUT = 'ekranlar'; os.makedirs(OUT, exist_ok=True)
 SAFE, SAFE_INT, STRANGER, NEW = '5550100101', '+15550100101', '5550177042', '5550188099'
 T = {'tr': {}}
-for c in ('en', 'ar'): T[c] = json.load(open(f'app/src/main/assets/lang/{c}.json', encoding='utf8'))
+for c in ('en', 'ar', 'de', 'fr', 'es', 'it', 'pt'): T[c] = json.load(open(f'app/src/main/assets/lang/{c}.json', encoding='utf8'))
 cur = 'tr'; shots = []; log = []
 def tr(k): return T[cur].get(k) or (T['en'].get(k) if cur != 'tr' else None) or k.split('§')[0]
 def adb(*a, b=False, t=120):
@@ -129,6 +129,24 @@ def punto():
         if find(tr('Sil')): break
         sh('input swipe 540 1700 540 900 500'); time.sleep(1.2)
     open(f'{OUT}/sil.png', 'wb').write(adb('exec-out', 'screencap', '-p', b=True)); sh('input keyevent 4'); sh('input keyevent 3')
+def pick():
+    # İlk kurulumda "rehberden seç": telefonun kişi ekranı; o ekran yoksa izin ve kendi listemiz
+    contact('Emma', SAFE); C = ['com.google.android.contacts', 'com.android.contacts']
+    for own in (False, True):
+        for p in C: sh(f'pm {"disable-user --user 0" if own else "enable"} {p}')
+        adb('uninstall', PKG); adb('install', APK); start(); tap(tr('Bu telefonu')); tap(tr('Başlayalım')); time.sleep(2)
+        tap(tr('Kabul ediyorum, rehberden seç')); time.sleep(5); snap()
+        if own:
+            for w in ('Allow', 'İzin ver', 'İZİN VER'):
+                n = find(w)
+                if n: b = n[2]; sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); break
+            time.sleep(4); snap()
+        for w in ('Skip', 'Atla', 'Not now', 'Şimdi değil'):
+            n = find(w)
+            if n: b = n[2]; sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); time.sleep(3)
+        tap('Emma', True); time.sleep(4); snap()
+        check(SAFE in re.sub(r'[^0-9]', '', prefs()), 'kişi rehberden eklendi ' + ('(kendi listemiz)' if own else '(telefonun ekranı)'))
+    for p in C: sh(f'pm enable {p}')
 def lost():
     # 5) koruma kapanınca günlük kontrol: telefonda bildirim, aileye bir mesaj
     sh('input keyevent 3'); sh('content delete --uri content://sms')
@@ -152,10 +170,10 @@ try:
     if AD != 'diger':
         cur = AD[:2]; log.append(AD); locale(AD); full(); punto(); lost(); save(AD)
     else:
-        cur = 'tr'; log.append('Güncelleme: önceden Türkçe kurulmuş, telefon İngilizce'); locale('tr-TR'); install(); start(); tap(tr('Bu telefonu')); tap(tr('Başlayalım')); roles()
+        cur = 'tr'; locale('tr-TR'); pick(); log.append('Güncelleme: önceden Türkçe kurulmuş, telefon İngilizce'); locale('tr-TR'); install(); start(); tap(tr('Bu telefonu')); tap(tr('Başlayalım')); roles()
         setprefs({'language': ('string', ''), 'setup_done': ('boolean', 'true')}); locale('en-US'); start(); screen_has('✓ Koruma Açık', 'Türkçe kaldı')
         for r in ('DIALER', 'CALL_SCREENING'): sh(f'cmd role remove-role-holder android.app.role.{r} {PKG}')
-        log.append('Almanca telefon (ABD hattı)'); cur = 'en'; locale('de-DE'); install(); start(); screen_has('Hangi telefonu koruyalım?', 'İngilizce açıldı')
+        log.append('Felemenkçe telefon (ABD hattı)'); cur = 'en'; locale('nl-NL'); install(); start(); screen_has('Hangi telefonu koruyalım?', 'İngilizce açıldı')
         log.append('Uygulama dili telefon ayarından Arapça yapılır'); cur = 'ar'; sh(f'cmd locale set-app-locales {PKG} --user 0 --locales ar'); time.sleep(2); sh(f'am force-stop {PKG}'); start(); screen_has('Hangi telefonu koruyalım?', 'Arapça açıldı')
         save('diger')
 except Exception as e:

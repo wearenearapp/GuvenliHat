@@ -11,6 +11,8 @@ Al telefono i truffatori si fingono polizia, magistrati o banca. Non lasciano il
 
 WeAreNear nasce da una storia vera: una madre ha vissuto proprio questo. Lo scopo è semplice: proteggere le persone che amiamo.
 
+WeAreNear diventa la Sua app telefono predefinita per poter filtrare le chiamate. I contatti e il registro chiamate restano come sono, e può tornare all'app precedente quando vuole.
+
 COME PROTEGGE
 • Le chiamate da numeri nascosti e da numeri che non sono nei contatti vengono bloccate. Il telefono non squilla affatto.
 • Contro il trucco «salvi il mio numero»: quando chiama un numero aggiunto da poco, sullo schermo appare un avviso chiaro.

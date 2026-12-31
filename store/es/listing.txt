@@ -11,6 +11,8 @@ Los estafadores se hacen pasar por la policía, la fiscalía o el banco. No dan 
 
 WeAreNear nace de una historia real: una madre vivió exactamente esto. Su objetivo es sencillo: proteger a quienes queremos.
 
+WeAreNear pasa a ser su aplicación de teléfono predeterminada para poder filtrar las llamadas. Sus contactos y su registro de llamadas se quedan como están, y puede volver a la anterior cuando quiera.
+
 CÓMO PROTEGE
 • Se bloquean las llamadas de números ocultos y de números que no están en los contactos. El teléfono ni siquiera suena.
 • Contra el truco de «guarde mi número»: cuando llama un número añadido hace poco, aparece un aviso claro en la pantalla.

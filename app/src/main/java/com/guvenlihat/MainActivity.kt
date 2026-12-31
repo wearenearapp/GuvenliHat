@@ -373,6 +373,7 @@ class MainActivity : BaseActivity() {
         if (person.safe) {
             val tag = Ui.label(this, tr("🛡 Güvenli"), 16f, Ui.GREEN)
             tag.setPadding(0, 0, 0, 0)
+            Ui.fitOneLine(tag)
             card.addView(tag)
         }
         card.isClickable = true
@@ -805,8 +806,12 @@ class MainActivity : BaseActivity() {
         val text = Ui.label(this, label, 18f, Ui.TEXT, bold = true)
         text.setPadding(0, Ui.dp(this, 4), 0, 0)
         text.gravity = Gravity.CENTER
-        text.maxLines = 1
-        col.addView(text)
+        Ui.fitOneLine(text)
+        col.addView(
+            text,
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                .apply { setMargins(Ui.dp(this@MainActivity, 3), 0, Ui.dp(this@MainActivity, 3), 0) },
+        )
         frame.addView(
             col,
             FrameLayout.LayoutParams(

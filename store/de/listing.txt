@@ -11,6 +11,8 @@ Betrüger geben sich am Telefon als Polizei, Staatsanwaltschaft oder Bank aus. S
 
 WeAreNear beruht auf einer wahren Geschichte: Eine Mutter hat genau das erlebt. Das Ziel ist einfach: die Menschen schützen, die wir lieben.
 
+WeAreNear wird Ihre Standard-Telefon-App, damit es Anrufe filtern kann. Ihre Kontakte und Ihre Anrufliste bleiben genau so erhalten, und Sie können jederzeit zurückwechseln.
+
 SO SCHÜTZT DIE APP
 • Anrufe mit unterdrückter Nummer und von Nummern, die nicht in den Kontakten sind, werden blockiert. Das Telefon klingelt gar nicht.
 • Gegen den Trick „Speichern Sie meine Nummer“: Ruft eine neu gespeicherte Nummer an, erscheint ein deutlicher Hinweis auf dem Bildschirm.

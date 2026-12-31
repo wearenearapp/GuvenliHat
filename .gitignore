@@ -11,3 +11,4 @@ captures/
 app/release.jks
 *.jks
 !app/debug.keystore
+__pycache__/

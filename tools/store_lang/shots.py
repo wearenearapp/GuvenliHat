@@ -35,7 +35,12 @@ FJS="""()=>{
  document.querySelectorAll('.screen .ui').forEach(u=>{if(u.scrollHeight>760)bad.push('ui '+u.scrollHeight)});
  return bad}"""
 # "Arama Bekliyorum" görseli: başlık, alt satır (yalnız yayındaki diller; öbürlerinde görsel üretilmez)
-S6={'en':["Expecting a delivery or a hospital call?","With one tap, numbers that aren't in the contacts can call too, for as long as you choose."],
+S6={'de':["Erwarten Sie ein Paket oder einen Anruf aus dem Krankenhaus?","Mit einem Tippen kommen so lange, wie Sie möchten, auch Nummern durch, die nicht in den Kontakten sind."],
+'fr':["Vous attendez un colis ou un appel de l'hôpital\u00a0?","D'un seul geste, les numéros absents des contacts peuvent aussi appeler, pendant la durée de votre choix."],
+'es':["¿Espera un paquete o una llamada del hospital?","Con un toque, los números que no están en los contactos también pueden llamar durante el tiempo que elija."],
+'it':["Aspetta un pacco o una chiamata dall'ospedale?","Con un tocco possono chiamare anche i numeri che non sono nei contatti, per il tempo che sceglie."],
+'pt':["Espera uma encomenda ou uma chamada do hospital?","Com um toque, os números que não estão nos contactos também podem ligar, durante o tempo que escolher."],
+'en':["Expecting a delivery or a hospital call?","With one tap, numbers that aren't in the contacts can call too, for as long as you choose."],
 'ar':["تنتظر طرداً أو مكالمة من المستشفى؟","بلمسة واحدة يمكن للأرقام غير المحفوظة الاتصال أيضاً طوال المدة التي تختارها."]}
 SIRA={'s4':1,'s6':2,'s2':3,'s3':4,'s5':5,'s1':6}
 def build(l):

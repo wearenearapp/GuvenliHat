@@ -13,8 +13,8 @@ android {
         minSdk = 24
         // Google Play: yeni uygulamalar ve güncellemeler Android 16'yı (API 36) hedeflemeli
         targetSdk = 36
-        versionCode = 43
-        versionName = "0.10.21"
+        versionCode = 44
+        versionName = "0.10.22"
         buildConfigField("boolean", "LANG_TEST", "false")
     }
 
@@ -102,7 +102,7 @@ android {
             dimension = "dagitim"
             applicationId = "app.wearenear.deneme"
             versionCode = 12
-            versionName = "0.11.0-deneme12"
+            versionName = "0.11.0-deneme13"
             buildConfigField("boolean", "CARE_FEATURES", "true")
             buildConfigField("boolean", "LANG_TEST", "false")
             buildConfigField("boolean", "LEGACY", "false")

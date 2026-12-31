@@ -135,6 +135,20 @@ object Ui {
         return b
     }
 
+    /** Tek satırlık kısa yazı: büyük yazı ayarında ya da uzun dillerde kutuya sığmazsa kesilmez, sığacak kadar küçülür. */
+    fun fitOneLine(t: TextView): TextView {
+        t.maxLines = 1
+        t.addOnLayoutChangeListener { _, l, _, r, _, _, _, _, _ ->
+            val room = (r - l - t.paddingLeft - t.paddingRight).toFloat()
+            val need = t.paint.measureText(t.text.toString())
+            if (room > 0f && need > room) {
+                val px = t.textSize * room / need * 0.98f
+                t.post { t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px) }
+            }
+        }
+        return t
+    }
+
     fun label(
         ctx: Context, s: String, size: Float = 20f, color: Int = TEXT, bold: Boolean = false,
     ): TextView {
