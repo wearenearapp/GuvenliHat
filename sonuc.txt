@@ -1,0 +1,37 @@
+API 34
+ll
+Success
+  OK   ayarlar kilitliyken de okunabilen bölümde
+  OK   eski yerde ayar dosyası kalmadı
+  OK   tr: sayfanın düğmesi bulundu
+  OK   tr: + ile 7 saat seçildi
+  OK   tr: yatış 23:00 yapıldı
+  OK   tr: soru ekranındaki düğme kendi dilinde
+  OK   en: sayfanın düğmesi bulundu
+  OK   en: + ile 7 saat seçildi
+  OK   en: yatış 23:00 yapıldı
+  OK   en: soru ekranındaki düğme kendi dilinde
+  OK   ar: sayfanın düğmesi bulundu
+  OK   ar: + ile 7 saat seçildi
+  OK   ar: yatış 23:00 yapıldı
+  OK   ar: soru ekranındaki düğme kendi dilinde
+  OK   yeniden açıldı, kilitli
+  öndeki: topResumedActivity=ActivityRecord{7f43a6 u0 app.wearenear.deneme/com.guvenlihat.CheckInActivity t6}
+  OK   KİLİTLİ: soru ekranı
+  OK   KİLİTLİ: İYİYİM düğmesi çalıştı
+  OK   KİLİTLİ: aileye "bastı" haberi
+  OK   soru bitti, telefon hâlâ kilitli
+    -- İYİYİM: SMS 0
+       olay 31.12 15:33  ✉ SMS gitti: Emma
+       olay 31.12 15:33  ✓ "İyi misiniz?" diye soruldu, "İYİYİM" düğmesine bastı.
+       olay 31.12 15:33  "İyi misiniz?" kontrolü bitti: İyiyim düğmesine basıldı.
+       olay 31.12 15:33  "İyi misiniz?" 1. kez soruldu.
+       olay 31.12 15:33  "İyi misiniz?" kontrolü başladı.
+       olay 31.12 15:33  ✉ SMS gitti: Emma
+       olay 31.12 15:33  📱 Telefon yeniden açıldı. Kapanmadan önce en son 31 Aralık 15:32 civarında çalışıyordu. Pil: %100. Ekran kilidi henüz açılmadı.
+       olay 31.12 15:32  تم فتح إعدادات WeAreNear Deneme.
+       olay 31.12 15:31  ✉ SMS sent: Emma
+       olay 31.12 15:31  WeAreNear Deneme settings were opened.
+SONUÇ: 0 hata
+
+ÇÖKME:
