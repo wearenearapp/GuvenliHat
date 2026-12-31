@@ -36,10 +36,11 @@ object PhoneUtils {
     val keyLength: Int get() = keyDigits
 
     /** Numarası 8 haneli ülkeler: ülke kodlu yazımda son 9 hane yerel yazımla tutmaz. */
-    private val EIGHT_DIGITS = setOf("qa", "kw", "bh", "om", "tn", "no", "dk", "sg", "hk", "mt", "cy", "lv", "lt", "ee", "be", "nz", "mk", "bd")
+    private val EIGHT_DIGITS = setOf("qa", "kw", "bh", "om", "tn", "no", "dk", "sg", "hk", "mt", "cy", "lv", "lt", "ee", "be", "nz", "mk",
+        "ar", "co", "pe", "ae", "jo", "iq", "eg", "dz", "my")
 
     /** Kısa sabit hat numaraları olan ülkeler (ör. Almanya 030 123456 = +49 30 123456). */
-    private val SEVEN_DIGITS = setOf("lb", "is", "de", "at", "lu", "it", "se", "bg")
+    private val SEVEN_DIGITS = setOf("lb", "is", "de", "at", "lu", "li", "it", "se", "bg", "ie", "bd", "ke", "ph")
 
     /** SIM'in ülkesi, küçük harfle; hat yoksa boş. */
     fun simCountry(ctx: Context): String = try {

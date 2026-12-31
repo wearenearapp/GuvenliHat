@@ -170,7 +170,24 @@ def save(name):
 try:
     boot(); sh('settings put global heads_up_notifications_enabled 1')
     AD = os.environ['TUR']
-    if AD != 'diger':
+    if AD.startswith('ulke'):
+        # Her ülkenin numara biçimi: cep rehberde yerel yazılı, ülke kodlu arar; sabit hat rehberde ülke kodlu, yerel arar
+        cur = 'en'; locale('en-US'); D = json.load(open('tools/dil_test/numaralar.json')); keys = list(D); keys = keys[::2] if AD.endswith('1') else keys[1::2]
+        install(); start(); roles(); start(); setprefs({'setup_done': ('boolean', 'true'), 'notify_method': ('string', 'NONE')})
+        ringing = lambda: 'mCallState=1' in sh('dumpsys telephony.registry')
+        for c in keys:
+            sh(f'setprop gsm.sim.operator.iso-country {c}'); sh(f'setprop gsm.operator.iso-country {c}'); sh('am force-stop com.android.providers.contacts'); sh(f'am force-stop {PKG}')
+            sh('content delete --uri content://com.android.contacts/raw_contacts'); (cy, ci), (sy, si) = D[c]['cep'], D[c]['sabit']
+            contact('Cep', cy); contact('Sabit', "'" + si + "'"); 
+            setprefs({'safe_contacts': ('string', json.dumps([{'name': 'Cep', 'number': cy}, {'name': 'Sabit', 'number': si}]))}); start(); time.sleep(2); sh('input keyevent 3')
+            iso = sh('getprop gsm.sim.operator.iso-country').strip()
+            for what, num, want in (('cep', ci, True), ('sabit', sy, True), ('yabancı', ci[:-3] + ('777' if ci[-3:] != '777' else '444'), False)):
+                gsm('call', num); r = False
+                for _ in range(8 if want else 5):
+                    time.sleep(1); r = ringing()
+                    if r: break
+                check(r == want, f"{c} ({iso}) {what} {num}: {'çaldı' if r else 'engellendi'}"); gsm('cancel', num); time.sleep(2)
+    elif AD != 'diger':
         cur = AD[:2]; log.append(AD); locale(AD); full(); punto(); lost(); save(AD)
     else:
         cur = 'tr'; locale('tr-TR'); pick(); log.append('Güncelleme: önceden Türkçe kurulmuş, telefon İngilizce'); locale('tr-TR'); install(); start(); tap(tr('Bu telefonu')); tap(tr('Başlayalım')); roles()
