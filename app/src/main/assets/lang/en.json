@@ -495,7 +495,7 @@
 "konumlu ": " with their location",
 "yok": "none",
 "Simgeyi yerine koyun": "Put the icon in its place",
-"🛡 Şimdiye kadar {0} arama engellendi": "🛡 {0} calls blocked so far",
+"🛡 Şimdiye kadar {0} arama engellendi": "🛡 Calls blocked so far: {0}",
 "Kayıtlı olmayan numaralar arayamaz": "Unsaved numbers can't call",
 "Kargo beklerken tek düğmeyle açarsınız": "Expecting a delivery? One button lets calls in",
 "Bir sorun olursa yakınınızın haberi olur": "If something goes wrong, your family member is told",
