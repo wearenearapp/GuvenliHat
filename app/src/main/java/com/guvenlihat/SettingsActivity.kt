@@ -32,6 +32,9 @@ class SettingsActivity : BaseActivity() {
 
         const val EXTRA_ENABLE_NOTIFY = "enable_notify"
 
+        /** Hareketsizlik seçeneklerinde "5 dakika" */
+        private const val QUICK = -5
+
         private const val STEP_DONE = "done"
         private const val STEP_SKIPPED = "skipped"
 
@@ -56,6 +59,9 @@ class SettingsActivity : BaseActivity() {
     /** Seçim yapılmadan dönüldü: telefon "erişim reddedildi" demiş olabilir (24 Ara: HyperOS), kısıtlı ayar açılmalı. */
     private var dialerDenied = false
 
+    /** "İyi misiniz? ve konum" sayfası açık. */
+    private var showCare = false
+
     /** Kurulum bu açılışta bitti: paylaşımdan dönünce ayar listesi değil yine "Koruma açık" ekranı görünsün. */
     private var showWizardEnd = false
 
@@ -74,6 +80,7 @@ class SettingsActivity : BaseActivity() {
         if (prefs.stepState("summary") == "sending") prefs.setStepState("summary", "")
         unlocked = savedInstanceState?.getBoolean("unlocked") == true
         showAllSettings = savedInstanceState?.getBoolean("show_all") == true
+        showCare = savedInstanceState?.getBoolean("show_care") == true
         openedStep = savedInstanceState?.getString("opened_step") ?: ""
         notifyPending = savedInstanceState?.getBoolean("notify_pending") ?: intent.getBooleanExtra(EXTRA_ENABLE_NOTIFY, false)
         notifyPicked = savedInstanceState?.getBoolean("notify_picked") == true
@@ -87,6 +94,7 @@ class SettingsActivity : BaseActivity() {
         outState.putBoolean("unlocked", unlocked)
         outState.putBoolean("show_all", showAllSettings)
         outState.putString("opened_step", openedStep)
+        outState.putBoolean("show_care", showCare)
         outState.putBoolean("notify_pending", notifyPending)
         outState.putBoolean("notify_picked", notifyPicked)
     }
@@ -626,6 +634,11 @@ class SettingsActivity : BaseActivity() {
             }
             if (skipped.isNotEmpty()) Ui.soften(ok, Ui.CARD, Ui.TEXT, Ui.BORDER)
             root.addView(ok)
+            if (BuildConfig.CARE_FEATURES) smallButton(tr("❤ İyi misiniz? ve konum"), Ui.GREEN) {
+                showCare = true
+                build()
+                scrollToTop()
+            }
             smallButton(tr("📤 Aile grubuna paylaş")) { shareInvite() }
             askHowItWent()
         }
@@ -745,6 +758,11 @@ class SettingsActivity : BaseActivity() {
         root.removeAllViews()
         if (Setup.isDefaultDialer(this)) prefs.wasDefaultDialer = true
 
+        if (showCare && BuildConfig.CARE_FEATURES) {
+            buildCare()
+            return
+        }
+
         if (!BuildConfig.LEGACY && !showAllSettings && (!prefs.setupDone || showWizardEnd)) {
             buildWizard()
             return
@@ -761,6 +779,11 @@ class SettingsActivity : BaseActivity() {
 
         // Gösterimde diller arasında hızlı geçilsin: dil seçimi en üstte
         if (Demo.on) languageSection()
+        if (BuildConfig.CARE_FEATURES) smallButton(tr("❤ İyi misiniz? ve konum"), Ui.GREEN) {
+            showCare = true
+            build()
+            scrollToTop()
+        }
 
         // 1. Kurulum: yalnızca eksik olanlar gösterilir
         section(tr("1. Kurulum"))
@@ -995,27 +1018,80 @@ class SettingsActivity : BaseActivity() {
             android.widget.Toast.makeText(this, tr("Haftalık özet gönderiliyor."), android.widget.Toast.LENGTH_SHORT).show()
         }
 
-        // Bakım: hareketsizlik ve konum (sadece tam sürümde; Play sürümünde yok)
-        if (BuildConfig.CARE_FEATURES) {
-        // Bakım: hareketsizlik ve konum (isteğe bağlı, varsayılanda kapalı)
-        section(tr("Bakım: hareketsizlik ve konum"))
-        note(tr("İsteğe bağlıdır. Açmadan önce korunan kişiye anlatın ve onayını alın."))
+        section(tr("İpuçları"))
+        note(tr("WhatsApp aramaları: WhatsApp > Ayarlar > Gizlilik > Aramalar > 'Bilinmeyen arayanları sessize al' seçeneğini açın."))
+        smallButton(tr("WhatsApp'ı aç"), Ui.GRAY) { if (!Setup.openWhatsApp(this)) toast(tr("WhatsApp bulunamadı")) }
+        note(tr("Cevapsız arama sayısı simgede görünsün isterseniz bildirim ayarlarında 'Uygulama simgesi işaretleri'ni açın."))
+        smallButton(tr("Bildirim ayarlarını aç"), Ui.GRAY) { Setup.openNotificationSettings(this) }
 
-        root.addView(Ui.label(this, tr("Hareketsizlik uyarısı"), 20f, bold = true))
-        note(tr("Telefon bu süre boyunca hiç kullanılmazsa (ekran açılmazsa, arama yapılmazsa) güvenli kişilere son konum ve pil bilgisiyle haber gider. Uyku saatleri sayılmaz, gece kimse uyandırılmaz."))
+        // Dil: başlık iki dilde, yanlış dil seçen de bulabilsin
+
+        // Destek (deneme sürecinde testçiler için)
+        section(tr("Destek"))
+        note(tr("Bir sorun olursa ya da görüşünüzü iletmek isterseniz: telefon bilgisi ve son olaylar otomatik eklenir, telefon numaraları gizlenir. Göndermeden önce içeriği görebilirsiniz. Destek adresi: ") + Support.EMAIL)
+        if (!BuildConfig.LEGACY) smallButton(tr("🙋 Kurulumda takıldım")) { askForSetupHelp() }
+        smallButton(tr("Sorun bildir"), Ui.ORANGE) { Support.reportProblem(this) }
+        smallButton(tr("Geri bildirim gönder (anket)")) { Support.sendFeedback(this) }
+
+        // 7. PIN
+        section(tr("7. PIN"))
+        smallButton(tr("PIN'i değiştir")) { changePin() }
+
+        // 8. Olaylar
+        section(tr("8. Son olaylar"))
+        val events = if (Demo.on) Demo.messages() + prefs.events() else prefs.events()
+        if (events.isEmpty()) note(tr("Henüz olay yok."))
+        events.take(30).forEach { root.addView(Ui.label(this, it, 15f)) }
+
+        root.addView(Ui.label(this, " ", 10f))
+        root.addView(Ui.button(this, tr("Kaydet ve çık"), Ui.GREEN) {
+            saveFields()
+            finish()
+        })
+    }
+
+    /** "İyi misiniz?", hareketsizlik ve konum: ayrı sayfa (yalnızca bakım özellikleri olan sürümde). */
+    private fun buildCare() {
+        smallButton(tr("‹ Aile Ayarları"), Ui.GRAY) { closeCare() }
+        root.addView(Ui.label(this, tr("İyi misiniz?"), 30f, bold = true))
+        note(tr("Hepsi isteğe bağlıdır. Açmadan önce telefonu kullanan kişiye anlatın ve onayını alın."))
+        if (prefs.notifyMethod == NotifyMethod.NONE || prefs.safeContacts.isEmpty()) {
+            root.addView(Ui.label(this, tr("✗ Haber gidecek kişi yok ya da aileye bildirim kapalı"), 20f, Ui.RED, bold = true))
+            note(tr("Önce Aile Ayarları'nda güvenli kişi ekleyin ve SMS bildirimini açın."))
+        }
+
+        section(tr("Her gün sor"))
+        note(tr("Telefon her gün seçtiğiniz saatte \"İyi misiniz?\" diye sorar. \"İYİYİM\" düğmesine basınca size haber gelir."))
+        val hour = prefs.dailyCheckHour
+        smallButton(if (hour < 0) tr("Kapalı   ▾") else String.format(java.util.Locale.US, tr("Her gün %02d:00   ▾"), hour)) { pickDailyHour() }
+
+        section(tr("Hareketsizlik"))
+        note(tr("Telefon bu süre boyunca hiç kullanılmazsa \"İyi misiniz?\" diye sorulur. Uyku saatleri sayılmaz, gece kimse uyandırılmaz."))
         choice(
-            listOf(0 to tr("Kapalı"), 1 to tr("1 saat (sadece deneme için)"), 6 to tr("6 saat"), 12 to tr("12 saat"), 24 to tr("24 saat")),
-            prefs.inactivityHours,
+            listOf(
+                0 to tr("Kapalı"), QUICK to tr("5 dakika (kısa deneme)"), 1 to tr("1 saat (sadece deneme için)"),
+                6 to tr("6 saat"), 12 to tr("12 saat"), 24 to tr("24 saat"),
+            ),
+            if (prefs.inactivityQuick) QUICK else prefs.inactivityHours,
         ) {
+            prefs.inactivityQuick = it == QUICK
+            if (it == QUICK) {
+                prefs.quickUntil = System.currentTimeMillis() + 2 * 60 * 60_000L
+                prefs.lastActivityAt = System.currentTimeMillis()
+                careChanged()
+                return@choice
+            }
             if (prefs.inactivityHours == 0 && it > 0) {
-                CareMonitor.markActive(this)
+                prefs.lastActivityAt = System.currentTimeMillis()
                 prefs.inactivityAlerted = false
             }
             prefs.inactivityHours = it
-            CareMonitor.schedule(this)
-            root.post { build() }
+            careChanged()
         }
-        if (prefs.inactivityHours > 0) {
+        if (prefs.inactivityQuick) {
+            note(tr("Telefonu kilitleyip bırakın. 5 dakika dokunulmazsa soru başlar, 1 dakika arayla 3 kez sorulur. İYİYİM derseniz 5 dakika baştan sayılır. Cevap vermezseniz güvenli kişilere gerçekten mesaj gider. 2 saat sonra kendiliğinden kapanır."))
+        }
+        if (prefs.inactivityHours > 0 && !prefs.inactivityQuick) {
             smallButton(tr("Uyku saatleri: {0}  (değiştir)", hourRange(prefs.sleepStart, prefs.sleepEnd, tr("yok"))), Ui.GRAY) {
                 pickHours(tr("Uyku saatleri"), listOf(21 to 7, 22 to 7, 22 to 8, 23 to 8, 23 to 9), tr("Uyku saati yok")) { st, en ->
                     prefs.sleepStart = st
@@ -1023,23 +1099,44 @@ class SettingsActivity : BaseActivity() {
                     build()
                 }
             }
+        }
+        if (prefs.inactivityHours > 0 || prefs.inactivityQuick) {
             statusRow(tr("Telefon kullanımını görme izni"), CareMonitor.hasUsageAccess(this), tr("İzin ver (Kullanım erişimi)")) {
                 Setup.openUsageAccess(this)
             }
             if (!CareMonitor.hasUsageAccess(this)) {
-                note(tr("Açılan listede {0} uygulamasını bulup izni açın. Bu izin olmadan sadece aramalar ve {1} uygulamasının açılması \"kullanım\" sayılır.", BuildConfig.APP_NAME, BuildConfig.APP_NAME))
+                note(tr("Açılan listede {0} uygulamasını bulup izni açın. Bu izin olmadan telefon kullanılsa bile \"kullanılmadı\" sanılabilir.", BuildConfig.APP_NAME))
             }
         }
 
-        root.addView(Ui.label(this, tr("Aralıklı konum paylaşımı"), 20f, bold = true))
+        section(tr("Cevap gelmezse"))
+        note(tr("Telefon 5 dakika arayla 3 kez sorar (yaklaşık 12 dakika), her seferinde 60 saniye çalar. Sessizdeyken de duyulur. Hâlâ cevap yoksa güvenli kişilere konum ve pil bilgisiyle mesaj gider."))
+        @Suppress("DEPRECATION")
+        val call = Switch(this)
+        call.text = tr("Mesajdan sonra güvenli kişileri hoparlör açık ara")
+        call.textSize = 20f
+        call.isChecked = prefs.checkInAutoCall
+        call.setOnCheckedChangeListener { _, checked -> if (checked) askAutoCallConsent() else { prefs.checkInAutoCall = false } }
+        root.addView(call)
+        note(tr("Aramadan önce ekranda 20 saniye \"İYİYİM\" düğmesi görünür. Meşgulse ya da açmazsa sıradaki güvenli kişi aranır. Kimse açmazsa 5 dakika sonra bir kez daha denenir. 112 kendiliğinden aranmaz."))
+        if (prefs.checkInAutoCall && !Setup.isDefaultDialer(this)) {
+            statusRow(tr("Aramaları {0} karşılasın", BuildConfig.APP_NAME), false, tr("{0}'ı seç", BuildConfig.APP_NAME)) {
+                Setup.requestDefaultDialer(this, RC_DIALER)
+            }
+        }
+
+        section(tr("Konum"))
         @Suppress("DEPRECATION")
         val loc = Switch(this)
-        loc.text = tr("Konumu belirli aralıklarla güvenli kişilere gönder")
+        loc.text = tr("Konumu düzenli olarak güvenli kişilere gönder")
         loc.textSize = 20f
         loc.isChecked = prefs.locationEnabled
         loc.setOnCheckedChangeListener { _, checked ->
             prefs.locationEnabled = checked
-            if (checked) prefs.lastLocationSentAt = 0L
+            if (checked) {
+                prefs.lastLocationSentAt = 0L
+                prefs.lowBatteryAlert = true
+            }
             CareMonitor.schedule(this)
             if (checked && !CareMonitor.hasLocationPermission(this)) {
                 askPermissions(
@@ -1078,54 +1175,123 @@ class SettingsActivity : BaseActivity() {
                     }
                 }
             }
-            statusRow(tr("Konum izni"), CareMonitor.hasLocationPermission(this), tr("İzin ver")) {
-                askPermissions(
-                    arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), RC_PERMS,
-                )
-            }
-            if (CareMonitor.hasLocationPermission(this)) {
-                statusRow(tr("Konuma arka planda erişim (\"Her zaman izin ver\")"), CareMonitor.hasBackgroundLocation(this), tr("Her zaman izin ver")) {
-                    requestBackgroundLocation()
-                }
-            }
             smallButton(tr("Konumu şimdi gönder (deneme)"), Ui.GREEN) {
                 CareMonitor.sendLocationNow(this)
                 toast(tr("Konum alınıyor ve gönderiliyor..."))
             }
         }
 
+        carePermissions()
+
+        section(tr("Deneyin"))
+        smallButton(tr("Soru ekranını göster (mesaj gitmez)"), Ui.GREEN) { CheckIn.test(this) }
+        smallButton(tr("Gerçek deneme başlat"), Ui.ORANGE) { askRealTest() }
+        note(tr("Gerçek denemede 1 dakika sonra soru başlar ve 1 dakika arayla 3 kez sorulur. Cevap vermezseniz güvenli kişilere gerçekten mesaj gider, arama açıksa gerçekten aranırlar."))
+        root.addView(Ui.button(this, tr("Tamam"), Ui.GREEN) { closeCare() })
+    }
+
+    private fun closeCare() {
+        showCare = false
+        build()
+        scrollToTop()
+    }
+
+    /** Bakım özelliklerinden biri açılınca düşük pil haberi de kendiliğinden açılır. */
+    private fun careChanged() {
+        if (prefs.careOn) prefs.lowBatteryAlert = true
+        CareMonitor.schedule(this)
+        root.post { build() }
+    }
+
+    private fun pickDailyHour() {
+        val hours = listOf(-1) + (7..22)
+        AlertDialog.Builder(this)
+            .setTitle(tr("Her gün saat kaçta sorulsun?"))
+            .setSingleChoiceItems(
+                hours.map { if (it < 0) tr("Kapalı") else String.format(java.util.Locale.US, "%02d:00", it) }.toTypedArray(),
+                hours.indexOf(prefs.dailyCheckHour),
+            ) { d, i ->
+                prefs.dailyCheckHour = hours[i]
+                prefs.lastDailyCheckAt = 0L
+                d.dismiss()
+                careChanged()
+            }
+            .setNegativeButton(tr("Vazgeç"), null)
+            .showLight()
+    }
+
+    /** Hoparlör odanın sesini de duyurur: telefonu kullanan kişi baştan bilsin ve kabul etsin. */
+    private fun askAutoCallConsent() {
+        AlertDialog.Builder(this)
+            .setTitle(tr("Telefonu kullanan kişiye okuyun"))
+            .setMessage(
+                tr("\"İyi misiniz?\" sorusuna cevap vermezseniz bu telefon yakınlarınızı kendiliğinden arar ve hoparlörü açar.\n\nYakınınız o sırada odadaki sesleri de duyar.\n\nAramadan önce ekranda büyük \"İYİYİM\" düğmesi çıkar; basarsanız kimse aranmaz."),
+            )
+            .setPositiveButton(tr("Anladı, kabul ediyor")) { _, _ ->
+                prefs.checkInAutoCall = true
+                prefs.addEvent(tr("Hoparlörlü otomatik arama açıldı (onay alındı)."))
+                build()
+            }
+            .setNegativeButton(tr("Vazgeç")) { _, _ -> build() }
+            .setOnCancelListener { build() }
+            .showLight()
+    }
+
+    private fun askRealTest() {
+        Ui.ask(
+            this, tr("Gerçek deneme"),
+            if (prefs.checkInAutoCall) {
+                tr("1 dakika sonra başlar. Telefonu kilitleyip masaya bırakın ve hiç dokunmayın.\n\nYaklaşık 6 dakika sonra güvenli kişilere gerçekten mesaj gider ve aranırlar. Onlara önceden haber verin.")
+            } else {
+                tr("1 dakika sonra başlar. Telefonu kilitleyip masaya bırakın ve hiç dokunmayın.\n\nYaklaşık 6 dakika sonra güvenli kişilere gerçekten mesaj gider. Onlara önceden haber verin.")
+            },
+            yes = tr("Başlat"),
+        ) {
+            CheckIn.startRealTest(this)
+            toast(tr("1 dakika sonra başlıyor. Telefonu kilitleyin."))
         }
+    }
 
-        section(tr("İpuçları"))
-        note(tr("WhatsApp aramaları: WhatsApp > Ayarlar > Gizlilik > Aramalar > 'Bilinmeyen arayanları sessize al' seçeneğini açın."))
-        smallButton(tr("WhatsApp'ı aç"), Ui.GRAY) { if (!Setup.openWhatsApp(this)) toast(tr("WhatsApp bulunamadı")) }
-        note(tr("Cevapsız arama sayısı simgede görünsün isterseniz bildirim ayarlarında 'Uygulama simgesi işaretleri'ni açın."))
-        smallButton(tr("Bildirim ayarlarını aç"), Ui.GRAY) { Setup.openNotificationSettings(this) }
+    /** Soru ekranının zamanında açılması ve mesaja konum eklenmesi için gerekenler. */
+    private fun carePermissions() {
+        if (Build.VERSION.SDK_INT >= 24) {
+            note(tr("Telefon kapanıp yeniden açılırsa ekran kilidi açılmadan da çalışır, yalnızca otomatik arama yapılmaz. SIM kartın PIN sorması kapalı olmalıdır; açıksa PIN girilene kadar hiçbir telefon mesaj gönderemez."))
+        }
+        section(tr("İzinler"))
+        statusRow(tr("Konum izni"), CareMonitor.hasLocationPermission(this), tr("İzin ver")) {
+            askPermissions(
+                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), RC_PERMS,
+            )
+        }
+        if (CareMonitor.hasLocationPermission(this)) {
+            statusRow(tr("Konum: \"Her zaman izin ver\""), CareMonitor.hasBackgroundLocation(this), tr("Her zaman izin ver")) {
+                requestBackgroundLocation()
+            }
+        }
+        if (Build.VERSION.SDK_INT >= 34) {
+            val ok = getSystemService(android.app.NotificationManager::class.java)?.canUseFullScreenIntent() == true
+            statusRow(tr("Soruyu tam ekran gösterme"), ok, tr("İzin ver")) {
+                openSetting(android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT)
+            }
+        }
+        if (Build.VERSION.SDK_INT >= 31) {
+            val ok = getSystemService(android.app.AlarmManager::class.java)?.canScheduleExactAlarms() == true
+            statusRow(tr("Tam saatinde sorma"), ok, tr("İzin ver")) {
+                openSetting(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
+            }
+        }
+        if (Setup.isXiaomi()) {
+            note(tr("Xiaomi: açılan sayfada \"Kilit ekranında göster\" ve \"Arka planda çalışırken yeni pencereler aç\" izinlerini açın. Yoksa soru ekranı kilitliyken görünmeyebilir."))
+            smallButton(tr("Xiaomi izinlerini aç")) { Setup.openXiaomiPermissions(this) }
+        }
+    }
 
-        // Dil: başlık iki dilde, yanlış dil seçen de bulabilsin
-
-        // Destek (deneme sürecinde testçiler için)
-        section(tr("Destek"))
-        note(tr("Bir sorun olursa ya da görüşünüzü iletmek isterseniz: telefon bilgisi ve son olaylar otomatik eklenir, telefon numaraları gizlenir. Göndermeden önce içeriği görebilirsiniz. Destek adresi: ") + Support.EMAIL)
-        if (!BuildConfig.LEGACY) smallButton(tr("🙋 Kurulumda takıldım")) { askForSetupHelp() }
-        smallButton(tr("Sorun bildir"), Ui.ORANGE) { Support.reportProblem(this) }
-        smallButton(tr("Geri bildirim gönder (anket)")) { Support.sendFeedback(this) }
-
-        // 7. PIN
-        section(tr("7. PIN"))
-        smallButton(tr("PIN'i değiştir")) { changePin() }
-
-        // 8. Olaylar
-        section(tr("8. Son olaylar"))
-        val events = if (Demo.on) Demo.messages() + prefs.events() else prefs.events()
-        if (events.isEmpty()) note(tr("Henüz olay yok."))
-        events.take(30).forEach { root.addView(Ui.label(this, it, 15f)) }
-
-        root.addView(Ui.label(this, " ", 10f))
-        root.addView(Ui.button(this, tr("Kaydet ve çık"), Ui.GREEN) {
-            saveFields()
-            finish()
-        })
+    private fun openSetting(action: String) {
+        try {
+            startActivity(Intent(action, Uri.parse("package:$packageName")))
+        } catch (e: Exception) {
+            Setup.openAppDetails(this)
+        }
     }
 
     private fun languageSection() {

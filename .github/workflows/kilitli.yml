@@ -1,7 +1,7 @@
 name: Kilitli telefon denemesi
 on:
   push:
-    branches: ['surum/**']
+    branches: ['surum/**', 'deneme/bakim2']
 permissions:
   contents: write
 jobs:

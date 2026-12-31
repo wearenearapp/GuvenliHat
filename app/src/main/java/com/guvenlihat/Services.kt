@@ -22,12 +22,20 @@ class App : Application() {
             ready()
             return
         }
-        // Telefon yeni açıldı, ekran kilidi henüz açılmadı: ayarlar ve rehber okunamaz, yalnızca LockedGuard çalışır
+        // Telefon yeni açıldı, ekran kilidi henüz açılmadı: rehber okunamaz, aramaları LockedGuard süzer.
+        // Bakım özellikleri olan sürümde ayarlar okunur: hareketsizlik, konum ve mesajlar hemen başlar.
+        if (BuildConfig.CARE_FEATURES) {
+            basics()
+            Thread {
+                CareMonitor.onBoot(this)
+            }.start()
+        }
         registerReceiver(
             object : BroadcastReceiver() {
                 override fun onReceive(context: Context, intent: Intent) {
                     unregisterReceiver(this)
                     ready()
+                    if (BuildConfig.CARE_FEATURES) CareMonitor.onFirstUnlock(context.applicationContext)
                 }
             },
             android.content.IntentFilter(Intent.ACTION_USER_UNLOCKED),
@@ -35,15 +43,24 @@ class App : Application() {
     }
 
     private var started = false
+    private var based = false
+
+    @Synchronized
+    private fun basics() {
+        if (based) return
+        based = true
+        L.init(this)
+        PhoneUtils.initRegion(this)
+        CallNotification.createChannels(this)
+    }
 
     /** Ayarlar okunabilir olunca bir kez çalışır. */
     @Synchronized
     fun ready() {
         if (started) return
         started = true
-        L.init(this)
-        PhoneUtils.initRegion(this)
-        CallNotification.createChannels(this)
+        basics()
+        PhoneUtils.initRegion(this) // yeni açılmış telefonda SIM sonradan okunmuş olabilir
         ContactsWatcher.register(this)
         ContactsWatcher.checkInBackground(this)
         // Sesli okuma açıksa metin okuma motorunu önceden hazırla (ilk aramada gecikmesin)
@@ -54,7 +71,10 @@ class App : Application() {
         registerReceiver(
             object : BroadcastReceiver() {
                 override fun onReceive(context: Context, intent: Intent) {
-                    Prefs(context).lastAliveAt = System.currentTimeMillis()
+                    val prefs = Prefs(context)
+                    prefs.lastAliveAt = System.currentTimeMillis()
+                    // Son kullanım kapanmadan kaydedilsin: kilit açılana kadar kullanım geçmişi okunamaz
+                    if (BuildConfig.CARE_FEATURES && prefs.careOn) CareMonitor.lastActivity(context, prefs, System.currentTimeMillis())
                 }
             },
             android.content.IntentFilter(Intent.ACTION_SHUTDOWN),
@@ -104,7 +124,9 @@ class GuardScreeningService : CallScreeningService() {
         if (!LockedGuard.unlocked(this)) {
             if (LockedGuard.shouldBlock(this, number)) {
                 block(details)
-                LockedGuard.remember(this, number)
+                // Bakım sürümünde aileye hemen haber gider, kilidin açılması beklenmez
+                if (BuildConfig.CARE_FEATURES) CallManager.reportBlocked(this, number, CallManager.REASON_UNKNOWN)
+                else LockedGuard.remember(this, number)
             } else {
                 respondToCall(details, CallResponse.Builder().build())
             }

@@ -38,22 +38,40 @@ object CareMonitor {
     private const val ACTION_TICK = "com.guvenlihat.CARE_TICK"
     private const val TICK_MS = 30 * 60_000L
     private const val HOUR = 60 * 60_000L
+    const val QUICK_MS = 5 * 60_000L
 
     // ---------------- Planlama ----------------
 
-    fun isActive(prefs: Prefs) = prefs.inactivityHours > 0 || prefs.locationEnabled || prefs.lowBatteryAlert
+    fun isActive(prefs: Prefs) = prefs.careOn || prefs.lowBatteryAlert || prefs.checkInStage > 0
 
     /** Bir sonraki kontrolü kurar (gerekmiyorsa iptal eder). */
     fun schedule(ctx: Context) {
         if (Demo.on) return
         WeeklyReport.schedule(ctx)
         DailyCheck.schedule(ctx)
+        CheckIn.schedule(ctx)
         val am = ctx.getSystemService(AlarmManager::class.java) ?: return
         val pi = tickIntent(ctx)
         if (!isActive(Prefs(ctx)) || Migration.retired(ctx)) {
             am.cancel(pi)
             am.cancel(exactIntent(ctx))
             return
+        }
+        // 5 dakikalık deneme: süre dolar dolmaz bakılsın (telefon kullanıldıkça ileri kayar)
+        if (Prefs(ctx).inactivityQuick) {
+            val now = System.currentTimeMillis()
+            // Soru sürerken ya da aileye haber gittikten sonra: telefon yeniden kullanıldı mı diye dakikada bir bak
+            val at = if (Prefs(ctx).checkInStage > 0) now + 60_000L
+            else maxOf(Prefs(ctx).lastActivityAt + QUICK_MS + 2_000L, now + 5_000L)
+            try {
+                // Çalar saat alarmı: Android ve Xiaomi pil için ertelemez
+                val show = PendingIntent.getActivity(ctx, 46, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+                am.setAlarmClock(AlarmManager.AlarmClockInfo(at, show), quickIntent(ctx))
+            } catch (e: Exception) {
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, quickIntent(ctx))
+            }
+        } else {
+            am.cancel(quickIntent(ctx))
         }
         // Düzenli kontrol (hareketsizlik, pil, aralıklı konum): esnek alarm, pil dostu
         try {
@@ -80,6 +98,12 @@ object CareMonitor {
         }
     }
 
+    private fun quickIntent(ctx: Context): PendingIntent =
+        PendingIntent.getBroadcast(
+            ctx, 12, Intent(ctx, CareReceiver::class.java).setAction(ACTION_TICK).putExtra("quick", true),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+
     private fun exactIntent(ctx: Context): PendingIntent =
         PendingIntent.getBroadcast(
             ctx, 11, Intent(ctx, CareReceiver::class.java).setAction(ACTION_TICK).putExtra("exact", true),
@@ -95,14 +119,20 @@ object CareMonitor {
     /** Uygulama içinde bir şey yapıldığında (ekran açıldı, arama) çağrılır. */
     fun markActive(ctx: Context) {
         val prefs = Prefs(ctx)
-        prefs.lastActivityAt = System.currentTimeMillis()
-        prefs.lastAliveAt = System.currentTimeMillis()
+        val now = System.currentTimeMillis()
+        // Soru ekranımız kapanınca alttaki ekranın öne gelmesi kullanım değildir
+        if (!prefs.inOwnWindow(now)) {
+            prefs.lastActivityAt = now
+            prefs.lastUseNote = tr("uygulama ya da görüşme")
+        }
+        prefs.lastAliveAt = now
     }
 
     // ---------------- Her 30 dakikada bir ----------------
 
     fun onTick(ctx: Context, done: () -> Unit) {
         schedule(ctx)
+        Outbox.resume(ctx)
         if (Migration.retired(ctx)) {
             done()
             return
@@ -110,18 +140,32 @@ object CareMonitor {
         val prefs = Prefs(ctx)
         val now = System.currentTimeMillis()
         prefs.lastTickAt = now
-        checkBattery(ctx, prefs)
+        val batteryAlert = checkBattery(ctx, prefs)
+        CheckIn.checkUsedAfterAlert(ctx)
 
-        val inactivityAlert = checkInactivity(ctx, prefs, now)
+        if (prefs.inactivityQuick) checkQuick(ctx, prefs, now)
+        var inactivityAlert = checkInactivity(ctx, prefs, now)
         val locationDue = isLocationDue(prefs, now)
 
-        if (inactivityAlert == null && !locationDue) {
+        // Önce telefonda sesli "İyi misiniz?" sor; aileye ancak 3 kez cevapsız kalırsa haber gider (CheckIn)
+        if (inactivityAlert != null && prefs.checkInEnabled) {
+            prefs.inactivityAlerted = false // aileye henüz bir şey gitmedi: "tekrar kullanılıyor" mesajı da gitmesin
+            CheckIn.start(ctx, CheckIn.REASON_INACTIVITY, inactivityAlert)
+            inactivityAlert = null
+        }
+
+        // Pil haberine konum yalnızca bakım özelliklerinden biri açıksa eklenir
+        val batteryWithLocation = batteryAlert != null && BuildConfig.CARE_FEATURES && prefs.careOn && hasLocationPermission(ctx)
+        if (batteryAlert != null && !batteryWithLocation) Notifier.send(ctx, batteryAlert)
+
+        if (inactivityAlert == null && !locationDue && !batteryWithLocation) {
             done()
             return
         }
         getLocation(ctx) { loc ->
             val extra = locationText(loc) + " " + batteryText(ctx)
             if (inactivityAlert != null) Notifier.send(ctx, "$inactivityAlert $extra")
+            if (batteryWithLocation) Notifier.send(ctx, "$batteryAlert ${locationText(loc)}")
             if (locationDue) {
                 prefs.lastLocationSentAt = now
                 val time = SimpleDateFormat("HH:mm", L.locale).format(Date(now))
@@ -134,16 +178,16 @@ object CareMonitor {
 
     // ---------------- Düşük pil ----------------
 
-    /** Pil %15 ve altına düşüp şarja takılmadıysa bir kez uyarır; şarja takılınca ya da %30'u geçince sıfırlanır. */
-    fun checkBattery(ctx: Context, prefs: Prefs) {
-        if (!prefs.lowBatteryAlert) return
-        val bm = ctx.getSystemService(BatteryManager::class.java) ?: return
+    /** Pil %15 ve altına düşüp şarja takılmadıysa bir kez uyarı metni döner; şarja takılınca ya da %30'u geçince sıfırlanır. */
+    private fun checkBattery(ctx: Context, prefs: Prefs): String? {
+        if (!prefs.lowBatteryAlert) return null
+        val bm = ctx.getSystemService(BatteryManager::class.java) ?: return null
         val level = try {
             bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
         } catch (e: Exception) {
             -1
         }
-        if (level !in 0..100) return
+        if (level !in 0..100) return null
         val charging = try {
             bm.isCharging
         } catch (e: Exception) {
@@ -151,20 +195,19 @@ object CareMonitor {
         }
         if (charging || level >= 30) {
             prefs.lowBatteryAlerted = false
-            return
+            return null
         }
         if (level <= 15 && !prefs.lowBatteryAlerted) {
             prefs.lowBatteryAlerted = true
-            Notifier.send(
-                ctx,
-                tr("🔋 Telefonun pili %{0} ve şarja takılı değil. Kapanmadan önce arayıp şarja takmasını hatırlatın.", level),
-            )
+            return tr("🔋 Telefonun pili %{0} ve şarja takılı değil. Kapanmadan önce arayıp şarja takmasını hatırlatın.", level)
         }
+        return null
     }
 
     /** Telefon yeniden açıldığında aileye haber ver. */
     fun onBoot(ctx: Context) {
         checkBoot(ctx)
+        Outbox.resume(ctx)
         schedule(ctx)
     }
 
@@ -189,12 +232,33 @@ object CareMonitor {
             } else {
                 ""
             }
-            Notifier.send(ctx, tr("📱 Telefon yeniden açıldı.{0} {1}", lastText, batteryText(ctx)).trim())
+            val locked = if (LockedGuard.unlocked(ctx)) "" else tr(" Ekran kilidi henüz açılmadı.")
+            Notifier.send(ctx, (tr("📱 Telefon yeniden açıldı.{0} {1}", lastText, batteryText(ctx)).trim() + locked))
         }
         prefs.lastAliveAt = System.currentTimeMillis()
+        CheckIn.onBoot(ctx)
     }
 
     // ---------------- Hareketsizlik ----------------
+
+    /** Kısa deneme: 5 dakika kullanılmadıysa soruyu başlatır; uyku saatine bakmaz. */
+    private fun checkQuick(ctx: Context, prefs: Prefs, now: Long) {
+        if (now > prefs.quickUntil) {
+            prefs.inactivityQuick = false
+            prefs.addEvent(tr("5 dakikalık hareketsizlik denemesi kapandı (2 saat doldu)."))
+            schedule(ctx)
+            return
+        }
+        if (prefs.checkInStage > 0) return
+        val last = lastActivity(ctx, prefs, now)
+        if (now - last < QUICK_MS) {
+            schedule(ctx) // telefon kullanılmış: süre baştan
+            return
+        }
+        prefs.addEvent(tr("Son kullanım {0}: {1}", SimpleDateFormat("HH:mm:ss", L.locale).format(Date(last)), prefs.lastUseNote))
+        CheckIn.start(ctx, CheckIn.REASON_INACTIVITY, tr("🧪 DENEME, HAREKETSİZLİK: Telefon 5 dakikadır kullanılmadı."), fast = true)
+        schedule(ctx)
+    }
 
     /** Uyarı gerekiyorsa mesaj metni, yoksa null. "Tekrar hareket var" mesajını kendisi gönderir. */
     private fun checkInactivity(ctx: Context, prefs: Prefs, now: Long): String? {
@@ -231,12 +295,24 @@ object CareMonitor {
                 val events = usm?.queryEvents(from, now)
                 val e = UsageEvents.Event()
                 val wakes = prefs.systemWakes()
+                val home = homePackages(ctx) + "com.android.systemui"
                 while (events != null && events.hasNextEvent()) {
                     events.getNextEvent(e)
                     if (!isUserEvent(e.eventType)) continue
+                    // Kendi açtığımız "İyi misiniz?" ekranı kullanım sayılmaz
+                    if (e.packageName == ctx.packageName && e.className?.endsWith("CheckInActivity") == true) continue
+                    if (prefs.inOwnWindow(e.timeStamp)) continue
                     // Sadece ekranın yanması, gelen arama ya da kendi bildirimimiz yüzünden olduysa sayma
                     if (isScreenOnOnly(e.eventType) && wakes.any { e.timeStamp - it in -5_000L..120_000L }) continue
-                    last = maxOf(last, e.timeStamp)
+                    // Ana ekranın öne gelmesi ve görüşme ekranımız tek başına dokunuş değildir
+                    @Suppress("DEPRECATION")
+                    if (e.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND &&
+                        (e.packageName in home || e.className?.endsWith("InCallActivity") == true)
+                    ) continue
+                    if (e.timeStamp > last) {
+                        last = e.timeStamp
+                        prefs.lastUseNote = "${eventName(e.eventType)} ${e.packageName ?: ""}".trim()
+                    }
                 }
             } catch (ex: Exception) {
             }
@@ -252,8 +328,13 @@ object CareMonitor {
                     while (c.moveToNext() && n < 20) {
                         n++
                         val type = c.getInt(2)
+                        if (prefs.inOwnWindow(c.getLong(0))) continue // otomatik aramayı kişi yapmadı
                         if (type == CallLog.Calls.INCOMING_TYPE || type == CallLog.Calls.OUTGOING_TYPE) {
-                            last = maxOf(last, c.getLong(0) + c.getLong(1) * 1000L)
+                            val end = c.getLong(0) + c.getLong(1) * 1000L
+                            if (end > last) {
+                                last = end
+                                prefs.lastUseNote = tr("telefon görüşmesi")
+                            }
                             break
                         }
                     }
@@ -265,6 +346,61 @@ object CareMonitor {
         return last
     }
 
+    /**
+     * "İyi misiniz?" sorulurken: [since] anından sonra telefonu gerçekten birinin kullandığının kanıtı (yoksa null).
+     * Burada yanılmak aileye haber gitmemesi demektir; bu yüzden ekranın yanması, ana ekranın öne gelmesi ve
+     * kendi ekranlarımız sayılmaz (26 Ara Xiaomi denemesi: soru ekranı kapanınca ana ekran açılıyordu).
+     */
+    fun humanUseSince(ctx: Context, since: Long): String? {
+        val prefs = Prefs(ctx)
+        val now = System.currentTimeMillis()
+        if (hasUsageAccess(ctx)) {
+            try {
+                val skip = homePackages(ctx) + setOf(ctx.packageName, "android", "com.android.systemui")
+                val events = ctx.getSystemService(UsageStatsManager::class.java)?.queryEvents(since, now)
+                val e = UsageEvents.Event()
+                while (events != null && events.hasNextEvent()) {
+                    events.getNextEvent(e)
+                    if (e.timeStamp <= since || prefs.inOwnWindow(e.timeStamp)) continue
+                    val time = SimpleDateFormat("HH:mm:ss", L.locale).format(Date(e.timeStamp))
+                    if (Build.VERSION.SDK_INT >= 28 && e.eventType == UsageEvents.Event.KEYGUARD_HIDDEN) {
+                        return tr("ekran kilidi açıldı") + " $time"
+                    }
+                    @Suppress("DEPRECATION")
+                    if (e.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND && e.packageName !in skip) {
+                        return tr("{0} açıldı", e.packageName) + " $time"
+                    }
+                }
+            } catch (ex: Exception) {
+            }
+        }
+        if (PhoneUtils.has(ctx, Manifest.permission.READ_CALL_LOG)) {
+            try {
+                ctx.contentResolver.query(
+                    CallLog.Calls.CONTENT_URI, arrayOf(CallLog.Calls.DATE, CallLog.Calls.TYPE, CallLog.Calls.DURATION),
+                    CallLog.Calls.DATE + " > ?", arrayOf(since.toString()), CallLog.Calls.DATE + " DESC",
+                )?.use { c ->
+                    while (c.moveToNext()) {
+                        val type = c.getInt(1)
+                        val answered = type == CallLog.Calls.INCOMING_TYPE && c.getLong(2) > 0
+                        if ((answered || type == CallLog.Calls.OUTGOING_TYPE) && !prefs.inOwnWindow(c.getLong(0))) {
+                            return tr("telefon görüşmesi")
+                        }
+                    }
+                }
+            } catch (ex: Exception) {
+            }
+        }
+        return null
+    }
+
+    private fun homePackages(ctx: Context): Set<String> = try {
+        ctx.packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)
+            .map { it.activityInfo.packageName }.toSet()
+    } catch (e: Exception) {
+        emptySet()
+    } + setOf("com.miui.home", "com.sec.android.app.launcher", "com.mi.android.globallauncher")
+
     private fun isUserEvent(type: Int): Boolean {
         @Suppress("DEPRECATION")
         if (type == UsageEvents.Event.MOVE_TO_FOREGROUND) return true
@@ -275,12 +411,34 @@ object CareMonitor {
         return false
     }
 
+    private fun eventName(type: Int): String = when (type) {
+        1 -> tr("açılan uygulama:")
+        7 -> tr("dokunma:")
+        15 -> tr("ekran yandı")
+        18 -> tr("kilit açıldı")
+        else -> "olay $type"
+    }
+
     private fun isScreenOnOnly(type: Int): Boolean =
         Build.VERSION.SDK_INT >= 28 && type == UsageEvents.Event.SCREEN_INTERACTIVE
 
     /** Kullanıcı dokunmadan telefonun uyanabileceği bir an (hareketsizlik hesabında yok sayılır). */
     fun markSystemWake(ctx: Context) {
         Prefs(ctx).addSystemWake(System.currentTimeMillis())
+    }
+
+    /** Yeniden açıldıktan sonra ekran kilidi ilk kez açıldı. Kilidi olmayan telefonda bunu kimse yapmaz, sayılmaz. */
+    fun onFirstUnlock(ctx: Context) {
+        val prefs = Prefs(ctx)
+        val secure = try {
+            ctx.getSystemService(android.app.KeyguardManager::class.java)?.isDeviceSecure == true
+        } catch (e: Exception) {
+            false
+        }
+        if (!secure || !prefs.careOn && prefs.checkInStage == 0) return
+        prefs.lastActivityAt = System.currentTimeMillis()
+        prefs.lastUseNote = tr("kilit açıldı")
+        CheckIn.onUnlocked(ctx)
     }
 
     @Suppress("DEPRECATION")
@@ -524,7 +682,8 @@ class CareReceiver : BroadcastReceiver() {
                     }
                 }.start()
             }
-            DailyCheck.ACTION -> {
+            // Ekran kilidi açılmadan telefon uygulaması doğru sorulamaz; kilit açılınca yeniden kurulur
+            DailyCheck.ACTION -> if (LockedGuard.unlocked(app)) {
                 val pending = goAsync()
                 Thread {
                     try {
@@ -538,7 +697,26 @@ class CareReceiver : BroadcastReceiver() {
                     }
                 }.start()
             }
-            Intent.ACTION_BOOT_COMPLETED -> CareMonitor.onBoot(app)
+            Outbox.ACTION -> {
+                val pending = goAsync()
+                Thread {
+                    try {
+                        Outbox.flush(app)
+                    } catch (e: Exception) {
+                    } finally {
+                        try {
+                            pending.finish()
+                        } catch (ignored: Exception) {
+                        }
+                    }
+                }.start()
+            }
+            Intent.ACTION_LOCKED_BOOT_COMPLETED -> if (BuildConfig.CARE_FEATURES) CareMonitor.onBoot(app)
+            Intent.ACTION_BOOT_COMPLETED -> {
+                CareMonitor.onBoot(app)
+                // Bu haber ancak kilit açılınca gelir
+                if (BuildConfig.CARE_FEATURES) CareMonitor.onFirstUnlock(app)
+            }
             else -> CareMonitor.schedule(app) // MY_PACKAGE_REPLACED
         }
     }

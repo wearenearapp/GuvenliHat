@@ -26,8 +26,39 @@ class Prefs(context: Context) {
 
     private val app: Context = context.applicationContext
 
-    private val sp: SharedPreferences =
-        context.applicationContext.getSharedPreferences("guvenli_hat", Context.MODE_PRIVATE)
+    private val sp: SharedPreferences = storage(context.applicationContext).getSharedPreferences(FILE, Context.MODE_PRIVATE)
+
+    companion object {
+        private const val FILE = "guvenli_hat"
+
+        @Volatile
+        private var moved = false
+
+        /**
+         * Bakım özellikleri olan sürümde ayarlar, ekran kilidi hiç açılmamışken de okunabilen bölümde durur:
+         * telefon gece kendiliğinden yeniden açılırsa hareketsizlik takibi ve mesajlar çalışsın.
+         */
+        private fun storage(app: Context): Context {
+            if (!BuildConfig.CARE_FEATURES || android.os.Build.VERSION.SDK_INT < 24) return app
+            val open = app.createDeviceProtectedStorageContext()
+            if (!moved && LockedGuard.unlocked(app)) {
+                synchronized(this) {
+                    if (!moved) {
+                        try {
+                            // Eski deneme sürümünden gelen ayarlar bir kez taşınır
+                            if (java.io.File(app.dataDir, "shared_prefs/$FILE.xml").exists()) open.moveSharedPreferencesFrom(app, FILE)
+                        } catch (e: Exception) {
+                        }
+                        moved = true
+                    }
+                }
+            }
+            return open
+        }
+    }
+
+    /** Hemen diske yazar (süreç kapanmadan önce kalıcı olması gereken değerler). */
+    fun putRawNow(key: String, value: String) = sp.edit().putString(key, value).commit().let { }
 
     /** Seçilen uygulama dili ("" = henüz seçilmedi). Yazma hemen biter: ekran yeniden kurulmadan okunabilsin. */
     var language: String
@@ -188,6 +219,140 @@ class Prefs(context: Context) {
     var lastActivityAt: Long
         get() = sp.getLong("last_activity_at", 0L)
         set(value) = sp.edit().putLong("last_activity_at", value).apply()
+
+    /** Hareketsizlikte önce telefonda sesli "İyi misiniz?" sorulsun mu (varsayılan: evet). */
+    var checkInEnabled: Boolean
+        get() = sp.getBoolean("checkin_enabled", true)
+        set(value) = sp.edit().putBoolean("checkin_enabled", value).apply()
+
+    /** "İyi misiniz?" sesi: 0 = alarm sesi, 1 = zil sesi */
+    var checkInSound: Int
+        get() = sp.getInt("checkin_sound", 0)
+        set(value) = sp.edit().putInt("checkin_sound", value).apply()
+
+    /** 0: kontrol yok; 1..3: kaçıncı deneme */
+    var checkInStage: Int
+        get() = sp.getInt("checkin_stage", 0)
+        set(value) = sp.edit().putInt("checkin_stage", value).commit().let { }
+
+    var checkInStartedAt: Long
+        get() = sp.getLong("checkin_started_at", 0L)
+        set(value) = sp.edit().putLong("checkin_started_at", value).apply()
+
+    /** Otomatik aramanın kaçıncı turu (1 ya da 2). */
+    var checkInRound: Int
+        get() = sp.getInt("checkin_round", 1)
+        set(value) = sp.edit().putInt("checkin_round", value).commit().let { }
+
+    /** Sıradaki adımın zamanı: iki ayrı zamanlayıcı aynı adımı iki kez yürütmesin. */
+    var checkInNextAt: Long
+        get() = sp.getLong("checkin_next_at", 0L)
+        set(value) = sp.edit().putLong("checkin_next_at", value).commit().let { }
+
+    var checkInAlertText: String?
+        get() = sp.getString("checkin_alert_text", null)
+        set(value) = sp.edit().putString("checkin_alert_text", value).apply()
+
+    /** Son kullanım neye dayanıyor (Son olaylar'da gösterilir, telefonda kalır). */
+    var lastUseNote: String
+        get() = sp.getString("last_use_note", "") ?: ""
+        set(value) = sp.edit().putString("last_use_note", value).apply()
+
+    /** Kısa deneme: 5 dakika hareketsizlik yeter. Unutulup kalmasın diye 2 saat sonra kendiliğinden kapanır. */
+    var quickUntil: Long
+        get() = sp.getLong("quick_until", 0L)
+        set(value) = sp.edit().putLong("quick_until", value).apply()
+
+    var inactivityQuick: Boolean
+        get() = sp.getBoolean("inactivity_quick", false)
+        set(value) = sp.edit().putBoolean("inactivity_quick", value).commit().let { }
+
+    /** Sorular 5 yerine 1 dakika arayla gelsin (denemelerde). */
+    var checkInFast: Boolean
+        get() = sp.getBoolean("checkin_fast", false)
+        set(value) = sp.edit().putBoolean("checkin_fast", value).apply()
+
+    /** Kontrol neden başladı: CheckIn.REASON_* */
+    var checkInReason: String
+        get() = sp.getString("checkin_reason", "") ?: ""
+        set(value) = sp.edit().putString("checkin_reason", value).apply()
+
+    /** Aileye "cevap vermedi" haberi gittiği an. */
+    var checkInAlertedAt: Long
+        get() = sp.getLong("checkin_alerted_at", 0L)
+        set(value) = sp.edit().putLong("checkin_alerted_at", value).apply()
+
+    /** Her gün sorulacak saat; -1 = kapalı */
+    var dailyCheckHour: Int
+        get() = sp.getInt("daily_check_hour", -1)
+        set(value) = sp.edit().putInt("daily_check_hour", value).apply()
+
+    var lastDailyCheckAt: Long
+        get() = sp.getLong("last_daily_check", 0L)
+        set(value) = sp.edit().putLong("last_daily_check", value).apply()
+
+    /** Cevap gelmezse güvenli kişiler hoparlör açık sırayla aransın mı (korunan kişinin onayıyla açılır). */
+    var checkInAutoCall: Boolean
+        get() = sp.getBoolean("checkin_auto_call", false)
+        set(value) = sp.edit().putBoolean("checkin_auto_call", value).apply()
+
+    /** Bakım özelliklerinden en az biri açık mı? */
+    val careOn: Boolean get() = inactivityHours > 0 || inactivityQuick || dailyCheckHour >= 0 || locationEnabled
+
+    /**
+     * Telefonu bizim kullandığımız zaman aralıkları (soru ekranı, otomatik arama). Bu aralıktaki olaylar
+     * "kullanıldı" sayılmaz; yoksa kilitsiz telefonda kendi ekranımızın kapanması "iyi" sanılır.
+     */
+    @Synchronized
+    fun addOwnWindow(start: Long, end: Long) {
+        val list = (ownWindows().filter { start - it.second < 3 * 24 * 60 * 60_000L } + (start to end)).takeLast(40)
+        saveOwnWindows(list)
+    }
+
+    /** Son aralık beklenenden erken bitti (otomatik arama tamamlandı). */
+    @Synchronized
+    fun endLastOwnWindow(end: Long) {
+        val list = ownWindows()
+        val last = list.lastOrNull() ?: return
+        if (last.second > end) saveOwnWindows(list.dropLast(1) + (last.first to end))
+    }
+
+    fun inOwnWindow(time: Long): Boolean = ownWindows().any { time in it.first..it.second }
+
+    fun ownWindows(): List<Pair<Long, Long>> =
+        (sp.getString("own_windows", "") ?: "").split(";").mapNotNull { w ->
+            val a = w.split("-")
+            val s = a.getOrNull(0)?.toLongOrNull()
+            val e = a.getOrNull(1)?.toLongOrNull()
+            if (s != null && e != null) s to e else null
+        }
+
+    private fun saveOwnWindows(list: List<Pair<Long, Long>>) {
+        sp.edit().putString("own_windows", list.joinToString(";") { "${it.first}-${it.second}" }).commit()
+    }
+
+    /** Kontrol ekranı açıkken (uygulama ön plandayken) alınan konum: arka plan izni yoksa yedek. */
+    fun setCheckInLocation(loc: android.location.Location) {
+        sp.edit()
+            .putString("checkin_loc", "${loc.latitude},${loc.longitude},${loc.time},${if (loc.hasAccuracy()) loc.accuracy else -1f}")
+            .apply()
+    }
+
+    fun checkInLocation(): android.location.Location? {
+        val parts = sp.getString("checkin_loc", null)?.split(",") ?: return null
+        if (parts.size < 4) return null
+        return try {
+            android.location.Location("checkin").apply {
+                latitude = parts[0].toDouble()
+                longitude = parts[1].toDouble()
+                time = parts[2].toLong()
+                val acc = parts[3].toFloat()
+                if (acc >= 0f) accuracy = acc
+            }
+        } catch (e: Exception) {
+            null
+        }
+    }
 
     /** Telefonun kullanıcı dokunmadan uyandığı anlar (gelen arama, kendi bildirimlerimiz). */
     @Synchronized

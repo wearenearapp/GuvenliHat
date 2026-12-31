@@ -37,10 +37,11 @@ jobs:
           SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assemblePlayRelease bundlePlayRelease assembleLegacyRelease --stacktrace
+          ./gradlew assemblePlayRelease bundlePlayRelease assembleLegacyRelease assembleDenemeRelease --stacktrace
           cp app/build/outputs/apk/play/release/app-play-release.apk WeAreNear.apk
           cp app/build/outputs/bundle/playRelease/app-play-release.aab WeAreNear-play.aab
           cp app/build/outputs/apk/legacy/release/app-legacy-release.apk GuvenliHat-son-guncelleme.apk
+          cp app/build/outputs/apk/deneme/release/app-deneme-release.apk WeAreNear-Deneme.apk
           rm -f app/release.jks
 
       - name: APK'yı yükle
@@ -51,6 +52,12 @@ jobs:
             WeAreNear.apk
             WeAreNear-play.aab
             GuvenliHat-son-guncelleme.apk
+
+      - name: Deneme APK'sını ayrı yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: WeAreNear-Deneme
+          path: WeAreNear-Deneme.apk
 
       - name: Sürümler (Releases) sayfasına koy
         if: github.ref == 'refs/heads/main'

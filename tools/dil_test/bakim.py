@@ -1,0 +1,98 @@
+"""Bakım sürümü: ekran kilidi olan telefon yeniden açılınca, kilit HİÇ açılmadan engelleme, soru, konum ve SMS çalışıyor mu?"""
+import json, os, re, subprocess, time
+import xml.etree.ElementTree as ET
+PKG = 'app.wearenear.deneme'; APK = 'app/build/outputs/apk/deneme/debug/app-deneme-debug.apk'; OUT = 'ekranlar'; os.makedirs(OUT, exist_ok=True)
+SAFE, STRANGER, STRANGER2 = '5550100101', '5550177042', '5550177043'; API = int(os.environ.get('API', 34))
+PREF = f'/data/user_de/0/{PKG}/shared_prefs/guvenli_hat.xml'
+log = [f"API {API}"]; bad = 0
+def adb(*a, t=180):
+    r = subprocess.run(['adb', *a], capture_output=True, timeout=t); return (r.stdout + r.stderr).decode('utf8', 'replace')
+def sh(c): return adb('shell', c)
+def say(s): log.append(s); print(s, flush=True)
+def ok(c, what):
+    global bad; bad += not c; say(f"  {'OK  ' if c else 'HATA'} {what}"); return c
+def root(): adb('root'); time.sleep(3); adb('wait-for-device')
+def boot():
+    adb('wait-for-device')
+    for _ in range(120):
+        if sh('getprop sys.boot_completed').strip() == '1' and 'package:' in sh('pm path android'): break
+        time.sleep(2)
+    time.sleep(8); root()
+def locked(): return 'RUNNING_LOCKED' in sh('dumpsys activity users | grep -i state')
+def snap(n): open(f'{OUT}/{n}.png', 'wb').write(subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True).stdout)
+def pval(k):
+    try:
+        for e in ET.fromstring(sh(f'cat {PREF}')):
+            if e.get('name') == k: return e.text if e.tag == 'string' else e.get('value')
+    except Exception: return None
+def events(): return json.loads(pval('events') or '[]')
+def sms(): return [l for l in sh('content query --uri content://sms --projection body').splitlines() if 'body=' in l]
+def dump(tag, n=0):
+    say(f'    -- {tag}: SMS {len(sms())}'); [say('       SMS ' + x[-230:]) for x in sms()[:14]]; [say('       olay ' + e) for e in events()[:22]]
+def ring(): return 'mCallState=1' in sh('dumpsys telephony.registry')
+def call(num, want, what):
+    adb('emu', 'gsm', 'call', num); time.sleep(9); r = ring()
+    ok(r == want, f"{what}: {'çaldı' if r else 'engellendi'} (kilitli: {locked()})"); adb('emu', 'gsm', 'cancel', num); time.sleep(5)
+def contact(name, num):
+    ids = []
+    for acc in ('--bind account_type:n: --bind account_name:n:', '--bind account_type:s:deneme --bind account_name:s:deneme'):
+        sh('content insert --uri content://com.android.contacts/raw_contacts ' + acc)
+        ids = re.findall(r'_id=(\d+)', sh('content query --uri content://com.android.contacts/raw_contacts --projection _id'))
+        if ids: break
+    i = ids[-1]
+    sh(f"content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:{i} --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:'{name}'")
+    sh(f"content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:{i} --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:{num} --bind data2:i:2")
+def setprefs(d):
+    sh(f'am force-stop {PKG}'); time.sleep(1); r = ET.fromstring(sh(f'cat {PREF}'))
+    for k, (kind, v) in d.items():
+        for e in [e for e in r if e.get('name') == k]: r.remove(e)
+        e = ET.SubElement(r, kind, name=k)
+        if kind == 'string': e.text = v
+        else: e.set('value', str(v))
+    open('/tmp/p.xml', 'wb').write(ET.tostring(r, encoding='utf-8', xml_declaration=True))
+    own = sh(f'stat -c %u:%g {PREF}').strip(); adb('push', '/tmp/p.xml', '/data/local/tmp/p.xml'); sh(f'cat /data/local/tmp/p.xml > {PREF}; chown {own} {PREF}; restorecon {PREF}')
+def wait(f, sec, what):
+    t = time.time()
+    while time.time() - t < sec:
+        if f(): return ok(True, f'{what} ({int(time.time() - t)} sn)')
+        time.sleep(5)
+    return ok(False, what)
+def has(*w): return any(all(x.casefold() in m.casefold() for x in w) for m in sms())
+try:
+    boot(); sh('settings put secure location_mode 3'); adb('emu', 'geo', 'fix', '32.85', '39.92'); contact('Emma', SAFE)
+    say(adb('install', '-g', APK).strip()[-10:]); sh(f'pm grant {PKG} android.permission.ACCESS_BACKGROUND_LOCATION'); sh(f'appops set {PKG} GET_USAGE_STATS allow'); sh(f'dumpsys deviceidle whitelist +{PKG}')
+    start = f'am start -n {PKG}/com.guvenlihat.MainActivity'; sh(start); time.sleep(6)
+    sh(f'cmd role add-role-holder android.app.role.DIALER {PKG}'); time.sleep(3)
+    ok('<map' in sh(f'cat {PREF}'), 'ayarlar kilitliyken de okunabilen bölümde'); ok('No such' in sh(f'ls /data/data/{PKG}/shared_prefs/guvenli_hat.xml'), 'eski yerde ayar dosyası kalmadı')
+    now = int(time.time() * 1000)
+    setprefs({'language': ('string', 'tr'), 'setup_done': ('boolean', 'true'), 'consent_at': ('long', 1700000000000), 'notify_method': ('string', 'SMS'),
+        'safe_contacts': ('string', json.dumps([{'name': 'Emma', 'number': SAFE}])), 'checkin_auto_call': ('boolean', 'true')})
+    sh(start); time.sleep(8); sh('input keyevent 3')
+    call(STRANGER, False, 'kilit yokken yabancı'); call(SAFE, True, 'kilit yokken kayıtlı'); ok(has(STRANGER), 'engelleme SMS gitti')
+    say(sh('locksettings set-pin 1234').strip())
+    now = int(time.time() * 1000)
+    setprefs({'inactivity_quick': ('boolean', 'true'), 'quick_until': ('long', now + 7200000), 'last_activity': ('long', now), 'location_enabled': ('boolean', 'true'),
+        'location_start': ('int', 0), 'location_end': ('int', 0), 'location_interval': ('int', 1), 'last_location_sent': ('long', 0), 'boot_alert': ('boolean', 'true')})
+    sh(start); time.sleep(5); sh('input keyevent 3'); time.sleep(2); say('  hareketsizlik anahtarları: ' + str([l.strip()[:70] for l in sh(f'cat {PREF}').splitlines() if 'last_' in l]))
+    sh('content delete --uri content://sms'); adb('reboot'); time.sleep(15); boot(); adb('emu', 'geo', 'fix', '32.85', '39.92')
+    ok(locked(), 'YENİDEN AÇILDI, ekran kilidi hiç açılmadı')
+    say('  alarmlar: ' + str(sh(f'dumpsys alarm | grep -c "{PKG}"').strip()))
+    wait(lambda: has('yeniden acildi') or has('yeniden açıldı'), 180, 'KİLİTLİ: açılış haberi SMS ile gitti')
+    call(STRANGER2, False, 'KİLİTLİ: yabancı'); ok(has(STRANGER2), 'KİLİTLİ: engelleme haberi hemen gitti'); call(SAFE, True, 'KİLİTLİ: kayıtlı')
+    dump('soru öncesi')
+    if wait(lambda: 'CheckInActivity' in sh('dumpsys activity activities | grep -iE "ResumedActivity|topResumed"'), 540, 'KİLİTLİ: "İyi misiniz?" ekranı kendiliğinden açıldı'):
+        time.sleep(2); snap('kilitli-soru'); ok(locked(), 'hâlâ kilitli')
+    wait(lambda: has('sesli soruldu'), 480, 'KİLİTLİ: cevap yok, konumlu SMS gitti'); ok(has('sesli soruldu', 'maps.google'), 'SMS içinde harita bağlantısı var'); ok(has('hemen arayin') or has('hemen arayın'), 'arama yapılamayacağı için "hemen arayın" yazdı')
+    ok(has('Konum ('), 'KİLİTLİ: düzenli konum SMS gitti'); ok(locked(), 'bütün bunlar kilit açılmadan oldu'); dump('kilitliyken')
+    n = len(sms()); sh('input keyevent 224'); time.sleep(1); sh('wm dismiss-keyguard'); time.sleep(2); sh('input text 1234'); sh('input keyevent 66'); time.sleep(20)
+    ok(not locked(), 'kilit açıldı'); wait(lambda: has('tekrar kullan'), 60, 'kilit açılınca "telefon tekrar kullanılıyor" gitti')
+    ok(len([m for m in sms() if 'yeniden a' in m.casefold()]) == 1, 'açılış haberi yalnız bir kez gitti'); ok(sum(STRANGER2 in m for m in sms()) == 1, 'engelleme haberi yalnız bir kez gitti')
+    call(STRANGER, False, 'kilit açıldıktan sonra yabancı'); call(SAFE, True, 'kilit açıldıktan sonra kayıtlı')
+    # Şebeke yokken mesaj kaybolmasın
+    setprefs({'inactivity_quick': ('boolean', 'false'), 'last_location_sent': ('long', 0), 'checkin_stage': ('int', 0)}); sh('content delete --uri content://sms'); sh('cmd connectivity airplane-mode enable'); time.sleep(12)
+    sh(start); time.sleep(3); sh('input keyevent 3'); sh(f'am broadcast -a com.guvenlihat.CARE_TICK -n {PKG}/com.guvenlihat.CareReceiver'); time.sleep(25)
+    ok('Konum (' in (pval('outbox') or ''), 'şebeke yok: mesaj bekletiliyor'); sh('cmd connectivity airplane-mode disable'); wait(lambda: has('Konum ('), 200, 'şebeke gelince mesaj gitti'); dump('son')
+except Exception:
+    import traceback; bad += 1; say(traceback.format_exc()[-1500:])
+say(f'SONUÇ: {bad} hata')
+open(f'{OUT}/sonuc.txt', 'w', encoding='utf8').write('\n'.join(log) + '\n\nÇÖKME:\n' + adb('logcat', '-d', '-b', 'crash')[-5000:])

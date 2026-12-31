@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bakım özellikleri telefon yeniden açılıp ekran kilidi hiç açılmamışken de çalışsın (CareLocked.kt). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <receiver
+            android:name="com.guvenlihat.CareReceiver"
+            android:directBootAware="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name="com.guvenlihat.CheckInReceiver"
+            android:directBootAware="true"
+            android:exported="false" />
+        <activity
+            android:name="com.guvenlihat.CheckInActivity"
+            android:directBootAware="true" />
+    </application>
+</manifest>

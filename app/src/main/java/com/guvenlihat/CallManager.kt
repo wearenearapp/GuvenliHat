@@ -27,6 +27,9 @@ object CallManager {
     /** Güvenli kişi bu sürede açmazsa sıradakine geçilir. */
     private const val CHAIN_RING_TIMEOUT_MS = 45_000L
 
+    /** "İyi misiniz?" aramasında bundan kısa süren görüşme, ulaşılmış sayılmaz. */
+    private const val CHECKIN_MIN_TALK_MS = 15_000L
+
     class CallInfo(
         val number: String?,
         val incoming: Boolean,
@@ -40,6 +43,7 @@ object CallManager {
         var wasActive = false
         var cutByLimit = false
         var rejectedByUser = false
+        val addedAt = System.currentTimeMillis()
     }
 
     private val main = Handler(Looper.getMainLooper())
@@ -58,7 +62,11 @@ object CallManager {
 
     /** Zincir "Yardım" düğmesiyle mi başladı (yoksa süre sınırıyla mı)? */
     private var chainForHelp = false
+
+    /** Zincir "İyi misiniz?" sorusu cevapsız kaldığı için mi başladı? Görüşme hoparlörden sürer. */
+    private var chainForCheckIn = false
     private var chainIndex = 0
+    private var oldCallVolume = -1
     private var wakeLock: PowerManager.WakeLock? = null
 
     private val callback = object : Call.Callback() {
@@ -90,6 +98,8 @@ object CallManager {
     fun stateOf(call: Call): Int = if (Build.VERSION.SDK_INT >= 31) call.details.state else call.state
 
     fun hasCalls() = calls.isNotEmpty()
+
+    fun isTalking() = calls.any { stateOf(it) == Call.STATE_ACTIVE }
 
     fun info(call: Call): CallInfo? = infos[call]
 
@@ -203,11 +213,17 @@ object CallManager {
             )
         }
         // Zincir sürerken kişi başka birini ararsa zinciri bırak
-        if (chainActive && !fromChain && !incoming) chainActive = false
+        if (chainActive && !fromChain && !incoming) {
+            if (chainForCheckIn) endCheckInCalls()
+            chainActive = false
+        }
 
         val info = CallInfo(number, incoming, limited, fromChain, unknown, recent)
         infos[call] = info
         calls.add(call)
+        // Çalan telefon, dokunan biri olduğu anlamına gelmez: açılmadan biterse "kullanıldı" sayılmaz.
+        // Yoksa merak edip arayan aile, hareketsizlik süresini her aramada sıfırlardı (26 Ara denemesi).
+        if (incoming) prefs.addOwnWindow(info.addedAt - 2_000L, info.addedAt + 3 * 60_000L)
         call.registerCallback(callback, main)
 
         // Gelen aramada adı sesli oku (ayar açıksa): biraz zil çaldıktan sonra, iki kez
@@ -242,6 +258,11 @@ object CallManager {
         if (infos.values.none { it.limited && it.wasActive }) releaseWakeLock()
 
         if (info != null && info.incoming && !info.wasActive) CareMonitor.markSystemWake(app)
+        if (info != null && info.incoming) {
+            val byHuman = info.wasActive || info.rejectedByUser
+            Prefs(app).endLastOwnWindow(if (byHuman) info.addedAt else System.currentTimeMillis() + 20_000L)
+            if (info.rejectedByUser) CareMonitor.markActive(app)
+        }
         if (info != null && info.incoming && !info.wasActive && !info.rejectedByUser) {
             val cause = try {
                 call.details.disconnectCause?.code
@@ -260,6 +281,15 @@ object CallManager {
             } else if (info.fromChain && !info.wasActive && chainActive) {
                 chainIndex++
                 main.postDelayed({ placeChainCall() }, 2000)
+            } else if (info.fromChain && chainForCheckIn) {
+                // Çok kısa "görüşme" telesekreter ya da operatör anonsu olabilir: sıradakini de ara
+                val talked = SystemClock.elapsedRealtime() - info.activeSince
+                if (chainActive && talked < CHECKIN_MIN_TALK_MS) {
+                    chainIndex++
+                    main.postDelayed({ placeChainCall() }, 2000)
+                } else {
+                    endCheckInCalls()
+                }
             }
         }
         notifyUi()
@@ -269,11 +299,16 @@ object CallManager {
         val info = infos[call] ?: return
         when (state) {
             Call.STATE_ACTIVE -> if (!info.wasActive) {
+                if (info.incoming) Prefs(app).endLastOwnWindow(info.addedAt)
                 CareMonitor.markActive(app)
                 if (info.incoming) CallerAnnouncer.stop()
                 info.wasActive = true
                 info.activeSince = SystemClock.elapsedRealtime()
-                if (info.fromChain) {
+                if (info.fromChain && chainForCheckIn) {
+                    banner = null
+                    speakerForCheckIn()
+                    main.postDelayed({ if (chainForCheckIn) speakerForCheckIn() }, 1200)
+                } else if (info.fromChain) {
                     // Güvenli kişi açtı, zincir tamam
                     chainActive = false
                     chainForHelp = false
@@ -340,6 +375,7 @@ object CallManager {
     fun startHelp(ctx: Context) {
         if (Demo.on) return
         app = ctx.applicationContext
+        if (chainForCheckIn) endCheckInCalls()
         chainForHelp = true
         startChain()
     }
@@ -354,8 +390,76 @@ object CallManager {
         }
     }
 
+    /**
+     * "İyi misiniz?" sorusu cevapsız kaldı: güvenli kişileri hoparlör açık sırayla arar (en fazla 3 kişi, 112 asla).
+     * O sırada telefon çalıyorsa bekler; biriyle konuşuluyorsa vazgeçer.
+     */
+    fun startCheckInCalls(ctx: Context, tries: Int = 0) {
+        app = ctx.applicationContext
+        main.post {
+            when {
+                calls.any { stateOf(it) == Call.STATE_ACTIVE } || chainActive -> Unit
+                hasCalls() -> if (tries < 8) main.postDelayed({ startCheckInCalls(app, tries + 1) }, 15_000L)
+                chainContacts(true).isEmpty() -> Unit
+                else -> {
+                    val now = System.currentTimeMillis()
+                    Prefs(app).addOwnWindow(now - 5_000L, now + 30 * 60_000L)
+                    Prefs(app).addEvent(tr("Cevap yok: güvenli kişiler hoparlör açık aranıyor."))
+                    chainForHelp = false
+                    chainForCheckIn = true
+                    raiseCallVolume()
+                    startChain()
+                }
+            }
+        }
+    }
+
+    private fun endCheckInCalls() {
+        chainActive = false
+        chainForCheckIn = false
+        banner = null
+        Prefs(app).endLastOwnWindow(System.currentTimeMillis() + 60_000L)
+        restoreCallVolume()
+    }
+
+    /** Acil numaralar yanlışlıkla güvenli kişi olarak eklenmiş olsa bile kendiliğinden aranmaz. */
+    private fun chainContacts(checkIn: Boolean): List<SafeContact> {
+        val all = Prefs(app).safeContacts
+        return if (checkIn) all.filter { !PhoneUtils.isEmergency(it.number) }.take(3) else all
+    }
+
+    @Suppress("DEPRECATION")
+    private fun speakerForCheckIn() {
+        try {
+            service?.setAudioRoute(CallAudioState.ROUTE_SPEAKER)
+        } catch (e: Exception) {
+        }
+    }
+
+    private fun raiseCallVolume() {
+        val am = app.getSystemService(android.media.AudioManager::class.java) ?: return
+        try {
+            oldCallVolume = am.getStreamVolume(android.media.AudioManager.STREAM_VOICE_CALL)
+            am.setStreamVolume(
+                android.media.AudioManager.STREAM_VOICE_CALL,
+                am.getStreamMaxVolume(android.media.AudioManager.STREAM_VOICE_CALL), 0,
+            )
+        } catch (e: Exception) {
+        }
+    }
+
+    private fun restoreCallVolume() {
+        if (oldCallVolume < 0) return
+        try {
+            app.getSystemService(android.media.AudioManager::class.java)
+                ?.setStreamVolume(android.media.AudioManager.STREAM_VOICE_CALL, oldCallVolume, 0)
+        } catch (e: Exception) {
+        }
+        oldCallVolume = -1
+    }
+
     private fun startChain() {
-        val contacts = Prefs(app).safeContacts
+        val contacts = chainContacts(chainForCheckIn)
         if (contacts.isEmpty()) {
             banner = if (chainForHelp) {
                 tr("Güvenli kişi eklenmemiş.\nAcil bir durumsa 112'yi arayın.")
@@ -374,25 +478,34 @@ object CallManager {
 
     private fun placeChainCall() {
         if (!chainActive) return
-        val contacts = Prefs(app).safeContacts
+        val contacts = chainContacts(chainForCheckIn)
         if (chainIndex >= contacts.size) {
             chainActive = false
             banner = tr("Yakınlarınıza şu an ulaşılamadı.\nOnlara haber verildi, sizi arayacaklar.")
             Notifier.send(
                 app,
-                if (chainForHelp) {
+                if (chainForCheckIn) {
+                    CheckIn.onNobodyAnswered(app)
+                } else if (chainForHelp) {
                     tr("🆘 Yardım çağrısından sonra telefonla ulaşılamadı. Lütfen HEMEN arayın!")
                 } else {
                     tr("Görüşme kesildikten sonra yakınlarına telefonla ulaşılamadı. Lütfen hemen arayın!")
                 },
             )
             chainForHelp = false
+            if (chainForCheckIn) {
+                val text = banner
+                endCheckInCalls()
+                banner = text
+            }
             notifyUi()
             showUi(app)
             return
         }
         val c = contacts[chainIndex]
-        banner = if (chainForHelp) {
+        banner = if (chainForCheckIn) {
+            tr("Cevap vermediniz.\n{0} aranıyor.\nİyiyseniz Kapat'a basın.", c.name)
+        } else if (chainForHelp) {
             tr("Yardım çağrısı gönderildi.\n{0} aranıyor...", c.name)
         } else {
             tr("Bu konuşma güvenliğiniz için sonlandırıldı.\n{0} aranıyor...", c.name)
@@ -429,6 +542,7 @@ object CallManager {
     fun hangup() {
         val c = primaryCall() ?: return
         if (infos[c]?.fromChain == true) {
+            if (chainForCheckIn) endCheckInCalls()
             chainActive = false
             chainForHelp = false
         }
