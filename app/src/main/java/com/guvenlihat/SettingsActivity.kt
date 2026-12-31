@@ -1254,10 +1254,10 @@ class SettingsActivity : BaseActivity() {
 
     /** Soru ekranının zamanında açılması ve mesaja konum eklenmesi için gerekenler. */
     private fun carePermissions() {
+        section(tr("İzinler"))
         if (Build.VERSION.SDK_INT >= 24) {
             note(tr("Telefon kapanıp yeniden açılırsa ekran kilidi açılmadan da çalışır, yalnızca otomatik arama yapılmaz. SIM kartın PIN sorması kapalı olmalıdır; açıksa PIN girilene kadar hiçbir telefon mesaj gönderemez."))
         }
-        section(tr("İzinler"))
         statusRow(tr("Konum izni"), CareMonitor.hasLocationPermission(this), tr("İzin ver")) {
             askPermissions(
                 arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), RC_PERMS,

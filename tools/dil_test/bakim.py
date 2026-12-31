@@ -129,8 +129,8 @@ try:
             ok(any(button in s for s, b in nodes()), f'{lang}: soru ekranındaki düğme kendi dilinde'); sh(f'am force-stop {PKG}')
         # Kilitliyken İYİYİM düğmesi
         sh('locksettings set-pin 1234'); setprefs({'language': ('string', 'tr'), 'inactivity_hours': ('int', 12)}); sh(start); time.sleep(5); adb('reboot'); time.sleep(15); boot()
-        ok(locked(), 'yeniden açıldı, kilitli'); sh(f'am broadcast -a com.guvenlihat.CHECKIN_TEST -n {PKG}/com.guvenlihat.CheckInReceiver'); time.sleep(12); hit = next((b for s, b in nodes() if s == 'İYİYİM'), None)
-        if ok(hit is not None, 'KİLİTLİ: soru ekranı'): sh(f'input tap {(hit[0]+hit[2])//2} {(hit[1]+hit[3])//2}'); time.sleep(6)
+        ok(locked(), 'yeniden açıldı, kilitli'); sh(f'am broadcast -a com.guvenlihat.CHECKIN_TEST -n {PKG}/com.guvenlihat.CheckInReceiver'); time.sleep(12); hit = next((b for s, b in nodes() if s == 'İYİYİM'), None) or [0, 1600, 1080, 2050]; snap('kilitli-iyiyim'); say('  öndeki: ' + sh('dumpsys activity activities | grep -iE "topResumed" | head -2').strip()[:160])
+        if ok('CheckInActivity' in sh('dumpsys activity activities | grep -iE "ResumedActivity"'), 'KİLİTLİ: soru ekranı'): sh(f'input tap {(hit[0]+hit[2])//2} {(hit[1]+hit[3])//2}'); time.sleep(6)
         ok(ev('İyiyim düğmesine basıldı'), 'KİLİTLİ: İYİYİM düğmesi çalıştı'); ok(ev('diye soruldu', 'düğmesine bastı'), 'KİLİTLİ: aileye "bastı" haberi'); ok(pval('checkin_stage') == '0' and locked(), 'soru bitti, telefon hâlâ kilitli'); dump('İYİYİM')
 except Exception:
     import traceback; bad += 1; say(traceback.format_exc()[-1500:])
