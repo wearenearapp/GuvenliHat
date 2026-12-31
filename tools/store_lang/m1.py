@@ -43,6 +43,8 @@ Betrüger geben sich am Telefon als Polizei, Staatsanwaltschaft oder Bank aus. S
 
 WeAreNear beruht auf einer wahren Geschichte: Eine Mutter hat genau das erlebt. Das Ziel ist einfach: die Menschen schützen, die wir lieben.
 
+WeAreNear wird Ihre Standard-Telefon-App, damit es Anrufe filtern kann. Ihre Kontakte und Ihre Anrufliste bleiben genau so erhalten, und Sie können jederzeit zurückwechseln.
+
 SO SCHÜTZT DIE APP
 • Anrufe mit unterdrückter Nummer und von Nummern, die nicht in den Kontakten sind, werden blockiert. Das Telefon klingelt gar nicht.
 • Gegen den Trick „Speichern Sie meine Nummer“: Ruft eine neu gespeicherte Nummer an, erscheint ein deutlicher Hinweis auf dem Bildschirm.
@@ -76,6 +78,8 @@ M['fr']=("WeAreNear : stop aux arnaques","Protège vos parents des arnaques : se
 Au téléphone, les escrocs se font passer pour la police, un procureur ou la banque. Ils ne laissent pas le temps de raccrocher et gardent les gens en ligne pendant des heures. Cela peut arriver à tout le monde, et ce n'est jamais la faute de la victime.
 
 WeAreNear est née d'une histoire vraie : une mère a vécu exactement cela. Son but est simple : protéger ceux que nous aimons.
+
+WeAreNear devient votre application Téléphone par défaut pour pouvoir filtrer les appels. Vos contacts et votre historique d'appels restent tels quels, et vous pouvez revenir en arrière quand vous voulez.
 
 COMMENT ELLE PROTÈGE
 • Les appels masqués et ceux des numéros qui ne sont pas dans les contacts sont bloqués. Le téléphone ne sonne pas du tout.
@@ -111,6 +115,8 @@ Los estafadores se hacen pasar por la policía, la fiscalía o el banco. No dan 
 
 WeAreNear nace de una historia real: una madre vivió exactamente esto. Su objetivo es sencillo: proteger a quienes queremos.
 
+WeAreNear pasa a ser su aplicación de teléfono predeterminada para poder filtrar las llamadas. Sus contactos y su registro de llamadas se quedan como están, y puede volver a la anterior cuando quiera.
+
 CÓMO PROTEGE
 • Se bloquean las llamadas de números ocultos y de números que no están en los contactos. El teléfono ni siquiera suena.
 • Contra el truco de «guarde mi número»: cuando llama un número añadido hace poco, aparece un aviso claro en la pantalla.
@@ -144,6 +150,8 @@ M['it']=("WeAreNear: Scudo antitruffa","Protegge i tuoi genitori dalle truffe: c
 Al telefono i truffatori si fingono polizia, magistrati o banca. Non lasciano il tempo di riagganciare e tengono le persone in linea per ore. Può succedere a chiunque e la colpa non è mai della vittima.
 
 WeAreNear nasce da una storia vera: una madre ha vissuto proprio questo. Lo scopo è semplice: proteggere le persone che amiamo.
+
+WeAreNear diventa la Sua app telefono predefinita per poter filtrare le chiamate. I contatti e il registro chiamate restano come sono, e può tornare all'app precedente quando vuole.
 
 COME PROTEGGE
 • Le chiamate da numeri nascosti e da numeri che non sono nei contatti vengono bloccate. Il telefono non squilla affatto.
@@ -179,6 +187,8 @@ M['pt']=("WeAreNear: contra as burlas","Protege os seus pais das burlas: só os 
 Ao telefone, os burlões fazem-se passar pela polícia, pelo Ministério Público ou pelo banco. Não dão tempo para desligar e mantêm as pessoas em linha durante horas. Pode acontecer a qualquer um e a culpa nunca é da vítima.
 
 O WeAreNear nasceu de uma história verdadeira: uma mãe viveu exatamente isto. O objetivo é simples: proteger quem amamos.
+
+O WeAreNear passa a ser a sua aplicação de telefone predefinida para poder filtrar as chamadas. Os contactos e o registo de chamadas ficam como estão, e pode voltar à anterior quando quiser.
 
 COMO PROTEGE
 • As chamadas de números ocultos e de números que não estão nos contactos são bloqueadas. O telefone nem toca.

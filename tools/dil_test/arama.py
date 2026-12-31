@@ -5,7 +5,7 @@ from PIL import Image
 PKG = 'app.wearenear'; APK = 'app/build/outputs/apk/play/debug/app-play-debug.apk'; OUT = 'ekranlar'; os.makedirs(OUT, exist_ok=True)
 SAFE, SAFE_INT, STRANGER, NEW = '5550100101', '+15550100101', '5550177042', '5550188099'
 T = {'tr': {}}
-for c in ('en', 'ar'): T[c] = json.load(open(f'app/src/main/assets/lang/{c}.json', encoding='utf8'))
+for c in ('en', 'ar', 'de', 'fr', 'es', 'it', 'pt'): T[c] = json.load(open(f'app/src/main/assets/lang/{c}.json', encoding='utf8'))
 cur = 'tr'; shots = []; log = []
 def tr(k): return T[cur].get(k) or (T['en'].get(k) if cur != 'tr' else None) or k.split('§')[0]
 def adb(*a, b=False, t=120):

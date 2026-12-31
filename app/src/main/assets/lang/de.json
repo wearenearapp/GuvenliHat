@@ -495,7 +495,7 @@
 "geliyor.": "eingehender Anruf.",
 "konumlu ": "mit Standort ",
 "yok": "keine",
-"{0} ile {1} dakika konuştu, görüşme kapandı. Bir arayıp sorun.": "{0} hat {1} Minuten gesprochen, das Gespräch wurde beendet. Bitte rufen Sie kurz an und fragen Sie nach.",
+"{0} ile {1} dakika konuştu, görüşme kapandı. Bir arayıp sorun.": "Hat {1} Minuten mit {0} gesprochen, das Gespräch wurde beendet. Bitte rufen Sie kurz an und fragen Sie nach.",
 "Koruma durumu": "Schutzstatus",
 "Rehberinizi burada görmek için izin verin.": "Erlauben Sie den Zugriff, um Ihre Kontakte hier zu sehen.",
 "Rehberde {0} kişisinin numarası değişti: {1} → {2}.": "Die Nummer von {0} wurde in den Kontakten geändert: {1} → {2}.",
