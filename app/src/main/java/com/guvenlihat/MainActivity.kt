@@ -596,8 +596,10 @@ class MainActivity : BaseActivity() {
     @android.annotation.SuppressLint("ClickableViewAccessibility")
     private fun helpButton(): View {
         val frame = FrameLayout(this)
-        val m = Ui.dp(this, 2)
-        frame.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 96)).apply {
+        // En az 96 dp; yazı uzunsa ya da telefonun yazı boyu büyükse kart yazıya göre uzar, satır kesilmez
+        val minH = Ui.dp(this, 96)
+        frame.minimumHeight = minH
+        frame.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
             setMargins(0, Ui.dp(this@MainActivity, 6), 0, Ui.dp(this@MainActivity, 6))
         }
         frame.background = GradientDrawable().apply {
@@ -609,13 +611,13 @@ class MainActivity : BaseActivity() {
         // Basılı tutarken dolan koyu katman
         val fill = View(this)
         fill.setBackgroundColor(Ui.RED_DARK)
-        frame.addView(fill, FrameLayout.LayoutParams(0, FrameLayout.LayoutParams.MATCH_PARENT))
+        frame.addView(fill, FrameLayout.LayoutParams(0, 0))
 
         val row = LinearLayout(this)
         row.orientation = LinearLayout.HORIZONTAL
         row.gravity = Gravity.CENTER_VERTICAL
         val p = Ui.dp(this, 16)
-        row.setPadding(p, 0, p, 0)
+        row.setPadding(p, Ui.dp(this, 10), p, Ui.dp(this, 10))
 
         val circle = FrameLayout(this)
         circle.background = GradientDrawable().apply {
@@ -640,7 +642,7 @@ class MainActivity : BaseActivity() {
         texts.addView(hint)
         // Yazı alanı sabit kalsın: basılı tutarken yazı değişince satır oynamasın (sağdan sola dillerde de)
         row.addView(texts, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        frame.addView(row, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        frame.addView(row, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL))
 
         // Süre saatle ölçülür, animasyonla değil: telefonda "animasyonları kaldır" açıksa animasyon anında biter
         // ve tek dokunuş yardım çağırırdı (28 Ara 2026, sanal telefonda görüldü).
@@ -650,7 +652,10 @@ class MainActivity : BaseActivity() {
             override fun run() {
                 if (startedAt == 0L) return
                 val passed = android.os.SystemClock.elapsedRealtime() - startedAt
-                fill.layoutParams = fill.layoutParams.apply { width = (frame.width * minOf(passed, holdMs) / holdMs).toInt() }
+                fill.layoutParams = fill.layoutParams.apply {
+                    width = (frame.width * minOf(passed, holdMs) / holdMs).toInt()
+                    height = frame.height
+                }
                 if (passed >= holdMs) {
                     startedAt = 0L
                     hint.text = tr("Gönderiliyor")
@@ -667,13 +672,16 @@ class MainActivity : BaseActivity() {
             if (startedAt != 0L) {
                 startedAt = 0L
                 frame.removeCallbacks(tick)
-                fill.layoutParams = fill.layoutParams.apply { width = 0 }
+                fill.layoutParams = fill.layoutParams.apply { width = 0; height = 0 }
+                frame.minimumHeight = minH
                 hint.text = tr("3 saniye basılı tutun")
             }
         }
         frame.setOnTouchListener { _, ev ->
             when (ev.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
+                    // Basılıyken yazı kısalınca kart küçülmesin
+                    frame.minimumHeight = maxOf(minH, frame.height)
                     startedAt = android.os.SystemClock.elapsedRealtime()
                     frame.removeCallbacks(tick)
                     frame.post(tick)
