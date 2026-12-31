@@ -11,6 +11,8 @@ Au téléphone, les escrocs se font passer pour la police, un procureur ou la ba
 
 WeAreNear est née d'une histoire vraie : une mère a vécu exactement cela. Son but est simple : protéger ceux que nous aimons.
 
+WeAreNear devient votre application Téléphone par défaut pour pouvoir filtrer les appels. Vos contacts et votre historique d'appels restent tels quels, et vous pouvez revenir en arrière quand vous voulez.
+
 COMMENT ELLE PROTÈGE
 • Les appels masqués et ceux des numéros qui ne sont pas dans les contacts sont bloqués. Le téléphone ne sonne pas du tout.
 • Contre le piège « enregistrez mon numéro » : quand un numéro ajouté récemment appelle, un avertissement clair s'affiche à l'écran.

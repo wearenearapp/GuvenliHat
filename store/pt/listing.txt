@@ -11,6 +11,8 @@ Ao telefone, os burlões fazem-se passar pela polícia, pelo Ministério Públic
 
 O WeAreNear nasceu de uma história verdadeira: uma mãe viveu exatamente isto. O objetivo é simples: proteger quem amamos.
 
+O WeAreNear passa a ser a sua aplicação de telefone predefinida para poder filtrar as chamadas. Os contactos e o registo de chamadas ficam como estão, e pode voltar à anterior quando quiser.
+
 COMO PROTEGE
 • As chamadas de números ocultos e de números que não estão nos contactos são bloqueadas. O telefone nem toca.
 • Contra o truque «guarde o meu número»: quando liga um número adicionado há pouco, aparece um aviso claro no ecrã.
