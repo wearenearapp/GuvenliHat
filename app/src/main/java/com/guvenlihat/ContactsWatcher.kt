@@ -149,7 +149,8 @@ object ContactsWatcher {
             val m = HashMap<String, Pair<String, Long>>()
             for (k in o.keys()) {
                 val e = o.getJSONObject(k)
-                m[k] = e.optString("n") to e.optLong("t")
+                // Eski kayıt daha uzun anahtarla yazılmış olabilir: kısaltılmazsa bütün rehber "değişti" sanılır
+                m[k.takeLast(PhoneUtils.keyLength)] = e.optString("n") to e.optLong("t")
             }
             m
         } catch (e: Exception) {

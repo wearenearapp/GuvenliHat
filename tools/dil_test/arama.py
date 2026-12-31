@@ -134,17 +134,20 @@ def pick():
     contact('Emma', SAFE); C = ['com.google.android.contacts', 'com.android.contacts']
     for own in (False, True):
         for p in C: sh(f'pm {"disable-user --user 0" if own else "enable"} {p}')
-        adb('uninstall', PKG); adb('install', APK); start(); tap(tr('Bu telefonu')); tap(tr('Başlayalım')); time.sleep(2)
+        adb('uninstall', PKG); adb('install', APK); start(); tap(tr('Bu telefonu')); tap(tr('Başlayalım')); time.sleep(2); tap(tr('Devam et')); time.sleep(2)
         tap(tr('Kabul ediyorum, rehberden seç')); time.sleep(5); snap()
         if own:
             for w in ('Allow', 'İzin ver', 'İZİN VER'):
                 n = find(w)
                 if n: b = n[2]; sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); break
             time.sleep(4); snap()
+        log.append('    öndeki: ' + sh('dumpsys activity activities | grep -iE topResumed | head -1').strip()[:140])
+        check(own or find('İzin verme') is None, 'araya izin penceresi girmedi')
         for w in ('Skip', 'Atla', 'Not now', 'Şimdi değil'):
             n = find(w)
             if n: b = n[2]; sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); time.sleep(3)
         tap('Emma', True); time.sleep(4); snap()
+        check(find(tr('Güvenli kişi ekle')) is None, 'elle yazma penceresi çıkmadı')
         check(SAFE in re.sub(r'[^0-9]', '', prefs()), 'kişi rehberden eklendi ' + ('(kendi listemiz)' if own else '(telefonun ekranı)'))
     for p in C: sh(f'pm enable {p}')
 def lost():

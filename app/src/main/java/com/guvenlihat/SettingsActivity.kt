@@ -1457,12 +1457,15 @@ class SettingsActivity : BaseActivity() {
     private fun pickFromPhone() {
         val pick = Intent(Intent.ACTION_PICK, android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI)
         for (pkg in listOf("com.samsung.android.app.contacts", "com.android.contacts", "com.google.android.contacts")) {
+            val i = Intent(pick).setPackage(pkg)
+            // Önce var mı diye bakılır: olmayan uygulamayı açmayı denemek Android'den "vazgeçildi" cevabı da getirir
+            if (packageManager.resolveActivity(i, 0) == null) continue
             try {
                 pickOpenedAt = android.os.SystemClock.elapsedRealtime()
-                startActivityForResult(Intent(pick).setPackage(pkg), RC_PICK_PHONE)
+                startActivityForResult(i, RC_PICK_PHONE)
                 return
             } catch (e: Exception) {
-                // bu telefonda yok, sıradakini dene
+                pickOpenedAt = 0L
             }
         }
         askPermissions(arrayOf(Manifest.permission.READ_CONTACTS), RC_PICK_PERM)
