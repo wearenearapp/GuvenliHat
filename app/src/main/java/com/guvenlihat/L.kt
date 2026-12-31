@@ -48,7 +48,7 @@ object L {
     private val NUMBER_LIKE = Regex("[+\\d][\\d ()./-]{4,}")
 
     /** Yayındaki diller. Öbürleri çevirileri bilen biri okuyunca eklenir (yalnız gösterim sürümünde görünürler). */
-    private val RELEASED = setOf("tr", "en", "ar")
+    private val RELEASED = setOf("tr", "en", "ar", "de", "fr", "es", "it", "pt")
 
     /** Kayıtlı değer: uygulama telefonun dilini izler. */
     private const val AUTO = "auto"
@@ -99,7 +99,7 @@ object L {
         return if (prefs.language == AUTO) forPhone(ctx, Locale.getDefault()) else prefs.language
     }
 
-    /** Türkçe, İngilizce ve Arapça telefonda o dil; başka dillerde Türkiye hattı varsa (ya da hat yoksa) Türkçe, yoksa İngilizce. */
+    /** Yayındaki dillerden biri telefonda seçiliyse o dil; başka dillerde Türkiye hattı varsa (ya da hat yoksa) Türkçe, yoksa İngilizce. */
     private fun forPhone(ctx: Context, locale: Locale): String {
         val phone = locale.language
         if (phone in RELEASED) return phone
