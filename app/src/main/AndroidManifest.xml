@@ -27,6 +27,10 @@
     <!-- "WhatsApp'ı aç" düğmesi için (Android 11+ paket görünürlüğü) -->
     <queries>
         <package android:name="com.whatsapp" />
+        <!-- Güvenli kişi telefonun kendi rehberinden seçilir: hangisi kurulu, açmadan bilinsin -->
+        <package android:name="com.samsung.android.app.contacts" />
+        <package android:name="com.android.contacts" />
+        <package android:name="com.google.android.contacts" />
         <!-- Güvenli Hat -> WeAreNear geçişi: iki uygulama birbirinin kurulu olup olmadığını görebilsin -->
         <package android:name="com.guvenlihat" />
         <package android:name="app.wearenear" />
