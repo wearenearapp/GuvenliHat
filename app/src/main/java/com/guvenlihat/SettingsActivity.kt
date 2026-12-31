@@ -32,8 +32,6 @@ class SettingsActivity : BaseActivity() {
 
         const val EXTRA_ENABLE_NOTIFY = "enable_notify"
 
-        /** Hareketsizlik seçeneklerinde "5 dakika" */
-
         private const val STEP_DONE = "done"
         private const val STEP_SKIPPED = "skipped"
 

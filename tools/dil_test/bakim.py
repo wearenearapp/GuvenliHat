@@ -115,7 +115,7 @@ try:
                 sh('input keyevent 4'); time.sleep(1); bt = [b for s, b in nodes() if b and s and b[3]-b[1] > 90 and b[1] > f[min(len(f),2)-1][3]-5]
                 if bt: sh(f'input tap {(bt[0][0]+bt[0][2])//2} {(bt[0][1]+bt[0][3])//2}'); time.sleep(3)
         for lang, (page, button) in words.items():
-            setprefs({'language': ('string', lang), 'inactivity_hours': ('int', 6), 'location_enabled': ('boolean', 'true'), 'daily_check_hour': ('int', 10)}); sh(f'am start -n {PKG}/com.guvenlihat.SettingsActivity'); time.sleep(5); hit = None
+            setprefs({'language': ('string', lang), 'inactivity_hours': ('int', 6), 'sleep_start': ('int', 22), 'location_enabled': ('boolean', 'true'), 'daily_check_hour': ('int', 10)}); sh(f'am start -n {PKG}/com.guvenlihat.SettingsActivity'); time.sleep(5); hit = None
             pin()
             for _ in range(8):
                 hit = next((b for s, b in nodes() if page in s), None)
