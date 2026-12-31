@@ -53,6 +53,7 @@ for c in ORDER:
                            + btn(f"/media/kotugun{sfx}.mp4", re.sub(r"\d+", "39", t["v_full"]), True)
                            + btn(f"/media/kotugun-30sn{sfx}.mp4", t["v_30"], False)
                            + btn(f"/media/kotugun-15sn{sfx}.mp4", t["v_15"], False) + "</div>")
+    v["share_url"] = url(c)
     v["privacy_url"] = "/privacy/" if c == DEFAULT else "/privacy/#en"
     v["support_url"] = "/support/" if c == DEFAULT else "/support/#en"
     v["hreflang"] = "\n".join(
