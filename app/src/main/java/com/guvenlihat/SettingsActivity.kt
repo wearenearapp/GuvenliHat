@@ -56,6 +56,9 @@ class SettingsActivity : BaseActivity() {
     /** Seçim yapılmadan dönüldü: telefon "erişim reddedildi" demiş olabilir (24 Ara: HyperOS), kısıtlı ayar açılmalı. */
     private var dialerDenied = false
 
+    /** Telefonun kişi ekranının açıldığı an: hemen kapanırsa o telefonda çalışmıyordur. */
+    private var pickOpenedAt = 0L
+
     /** Kurulum bu açılışta bitti: paylaşımdan dönünce ayar listesi değil yine "Koruma açık" ekranı görünsün. */
     private var showWizardEnd = false
 
@@ -1200,12 +1203,19 @@ class SettingsActivity : BaseActivity() {
         val pick = Intent(Intent.ACTION_PICK, android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI)
         for (pkg in listOf("com.samsung.android.app.contacts", "com.android.contacts", "com.google.android.contacts")) {
             try {
+                pickOpenedAt = android.os.SystemClock.elapsedRealtime()
                 startActivityForResult(Intent(pick).setPackage(pkg), RC_PICK_PHONE)
                 return
             } catch (e: Exception) {
                 // bu telefonda yok, sıradakini dene
             }
         }
+        askPermissions(arrayOf(Manifest.permission.READ_CONTACTS), RC_PICK_PERM)
+    }
+
+    /** Telefonun kişi ekranı numarayı veremediyse: rehber izni istenir, kişi kendi listemizden seçilir. */
+    private fun pickFromOwnList(why: String) {
+        android.util.Log.w("WeAreNear", "Kişi ekranı: $why")
         askPermissions(arrayOf(Manifest.permission.READ_CONTACTS), RC_PICK_PERM)
     }
 
@@ -1219,8 +1229,9 @@ class SettingsActivity : BaseActivity() {
         } catch (e: Exception) {
             null
         }
+        // Bazı telefonlar numara yerine kişinin kendisini döndürür; o kayıttan numara okunamaz
         if (picked == null || PhoneUtils.key(picked.second).length < 7) {
-            addSafeManually()
+            pickFromOwnList("numara okunamadı (${uri.authority}${uri.path?.replace(Regex("[0-9]+"), "#")?.take(60)})")
             return
         }
         val (n, p) = picked
@@ -1356,7 +1367,14 @@ class SettingsActivity : BaseActivity() {
             }
             askSmsAfterPick()
         }
-        if (requestCode == RC_PICK_PHONE && resultCode == RESULT_OK) data?.data?.let { readPicked(it) }
+        if (requestCode == RC_PICK_PHONE) {
+            val uri = data?.data ?: data?.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.uri
+            if (resultCode == RESULT_OK) {
+                if (uri != null) readPicked(uri) else pickFromOwnList("seçim boş döndü")
+            } else if (android.os.SystemClock.elapsedRealtime() - pickOpenedAt < 1200L) {
+                pickFromOwnList("ekran açılmadan kapandı")
+            }
+        }
         if (requestCode == RC_DIALER) {
             // 24 Ara HyperOS denemesi: Play'den kurulumda engel çıkmıyor; bu ekran yalnızca dosyadan kuranlara
             dialerDenied = Build.VERSION.SDK_INT >= 33 && !Setup.isDefaultDialer(this) && !Setup.installedFromPlay(this)
@@ -1374,10 +1392,14 @@ class SettingsActivity : BaseActivity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == RC_PICK_PERM && unlocked && PhoneUtils.hasContactsPermission(this)) {
-            startActivityForResult(
-                Intent(this, ContactsActivity::class.java).putExtra(ContactsActivity.EXTRA_PICK, true), RC_PICK,
-            )
+        if (requestCode == RC_PICK_PERM && unlocked) {
+            if (PhoneUtils.hasContactsPermission(this)) {
+                startActivityForResult(
+                    Intent(this, ContactsActivity::class.java).putExtra(ContactsActivity.EXTRA_PICK, true), RC_PICK,
+                )
+            } else {
+                addSafeManually() // izin verilmedi: numara elle yazılabilsin
+            }
         }
         if (requestCode == RC_SMS_TEST && unlocked) {
             if (PhoneUtils.has(this, Manifest.permission.SEND_SMS)) {
