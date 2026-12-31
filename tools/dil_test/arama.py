@@ -114,6 +114,7 @@ def full():
         check('body=' in sms(), 'Yardım: 3 saniye basınca çağrı gitti'); gsm('cancel', SAFE)
 def punto():
     # Yardım kartı: dar ekran ve büyük yazıda satır kesilmesin (basılıyken de)
+    setprefs({'help_sent_at': ('long', 0)})
     for size, fs in (('1080x2400', 1.0), ('1080x2400', 1.3), ('1080x2400', 1.6)):
         d = 480; sh(f'wm density {d}'); sh(f'settings put system font_scale {fs}'); time.sleep(3); sh(f'am force-stop {PKG}'); start()
         adb('exec-out', 'true'); open(f'{OUT}/punto-{fs}.png', 'wb').write(adb('exec-out', 'screencap', '-p', b=True))
@@ -122,6 +123,12 @@ def punto():
             b = n[2]; x, y = (b[0]+b[2])//2, (b[1]+b[3])//2; h = subprocess.Popen(['adb', 'shell', f'input swipe {x} {y} {x} {y} 2300']); time.sleep(1.4)
             open(f'{OUT}/punto-{fs}-basili.png', 'wb').write(adb('exec-out', 'screencap', '-p', b=True)); h.wait(); time.sleep(1)
     sh('wm density reset'); sh('settings put system font_scale 1.0'); time.sleep(3)
+    # Aile sayfası: Sil düğmesi tek satır mı
+    start(); tap(tr('⚙ Aile')); time.sleep(1)
+    for i in range(6):
+        if find(tr('Sil')): break
+        sh('input swipe 540 1700 540 900 500'); time.sleep(1.2)
+    open(f'{OUT}/sil.png', 'wb').write(adb('exec-out', 'screencap', '-p', b=True)); sh('input keyevent 4'); sh('input keyevent 3')
 def lost():
     # 5) koruma kapanınca günlük kontrol: telefonda bildirim, aileye bir mesaj
     sh('input keyevent 3'); sh('content delete --uri content://sms')

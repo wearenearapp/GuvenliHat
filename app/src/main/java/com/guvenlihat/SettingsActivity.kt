@@ -840,11 +840,14 @@ class SettingsActivity : BaseActivity() {
         if (safe.isEmpty()) root.addView(Ui.label(this, tr("Henüz kimse eklenmedi."), 20f, Ui.RED))
         safe.forEachIndexed { i, c ->
             val row = Ui.row(this)
-            row.addView(Ui.weighted(Ui.label(this, "${i + 1}. ${c.name}\n${c.number}", 20f), weight = 3f))
-            row.addView(Ui.weighted(Ui.soften(Ui.button(this, tr("Sil"), Ui.RED, 18f) {
+            row.addView(Ui.weighted(Ui.label(this, "${i + 1}. ${c.name}\n${c.number}", 20f)))
+            // Düğme yazısı kadar geniş: uzun dillerde "Sil" karşılığı ortadan bölünmesin
+            val del = Ui.soften(Ui.button(this, tr("Sil"), Ui.RED, 18f) {
                 prefs.safeContacts = prefs.safeContacts.filterIndexed { j, _ -> j != i }
                 build()
-            }, Ui.RED_TINT, Ui.RED_DARK)))
+            }, Ui.RED_TINT, Ui.RED_DARK)
+            del.maxLines = 1
+            row.addView(del, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
             root.addView(row)
         }
         if (safe.size < 3) {
