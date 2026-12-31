@@ -11,7 +11,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [30, 33, 34, 35, 36]
+        api: ${{ fromJSON(contains(github.event.head_commit.message, '[dil]') && '[34]' || '[30, 33, 34, 35, 36]') }}
+    env:
+      DIL: ${{ contains(github.event.head_commit.message, '[dil]') && '1' || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -38,6 +40,6 @@ jobs:
       - name: Sonuç
         if: always()
         run: |
-          cd ekranlar; git init -q -b deneme/bakim-${{ matrix.api }}; git add -A
+          cd ekranlar; git init -q -b deneme/bakim-${{ env.DIL && 'dil-' || '' }}${{ matrix.api }}; git add -A
           git -c user.name=WeAreNear -c user.email=destek@wearenear.app commit -qm "Yeniden başlatma sonucu (otomatik)"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" deneme/bakim-${{ matrix.api }}
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" deneme/bakim-${{ env.DIL && 'dil-' || '' }}${{ matrix.api }}

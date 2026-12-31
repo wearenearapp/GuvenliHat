@@ -73,39 +73,50 @@ try:
     setprefs({'language': ('string', 'tr'), 'setup_done': ('boolean', 'true'), 'consent_at': ('long', 1700000000000), 'notify_method': ('string', 'SMS'),
         'safe_contacts': ('string', json.dumps([{'name': 'Emma', 'number': SAFE}])), 'checkin_auto_call': ('boolean', 'true')})
     sh(start); time.sleep(8); sh('input keyevent 3')
-    call(STRANGER, False, 'kilit yokken yabancı'); call(SAFE, True, 'kilit yokken kayıtlı'); ok(has(STRANGER), 'engelleme SMS gitti')
-    say(sh('locksettings set-pin 1234').strip())
-    now = int(time.time() * 1000)
-    setprefs({'inactivity_quick': ('boolean', 'true'), 'quick_until': ('long', now + 7200000), 'last_activity_at': ('long', now), 'location_enabled': ('boolean', 'true'),
-        'location_start': ('int', 0), 'location_end': ('int', 0), 'location_interval': ('int', 1), 'last_location_sent': ('long', 0), 'boot_alert': ('boolean', 'true')})
-    sh(start); time.sleep(5); sh('input keyevent 3'); time.sleep(2); say('  hareketsizlik anahtarları: ' + str([l.strip()[:70] for l in sh(f'cat {PREF}').splitlines() if 'last_' in l]))
-    sh('content delete --uri content://sms'); time.sleep(5); s0 = sent(); adb('reboot'); time.sleep(15); boot(); adb('emu', 'geo', 'fix', '32.85', '39.92')
-    ok(locked(), 'YENİDEN AÇILDI, ekran kilidi hiç açılmadı')
-    say('  alarmlar: ' + str(sh(f'dumpsys alarm | grep -c "{PKG}"').strip()))
-    wait(lambda: ev('yeniden açıldı') and sent() > s0, 180, 'KİLİTLİ: açılış haberini şebeke aldı')
-    s1 = sent(); call(STRANGER2, False, 'KİLİTLİ: yabancı'); wait(lambda: ev(STRANGER2) and sent() > s1, 30, 'KİLİTLİ: engelleme haberini şebeke hemen aldı'); call(SAFE, True, 'KİLİTLİ: kayıtlı')
-    s2 = sent(); dump('soru öncesi')
-    if wait(lambda: 'CheckInActivity' in sh('dumpsys activity activities | grep -iE "ResumedActivity|topResumed"'), 540, 'KİLİTLİ: "İyi misiniz?" ekranı kendiliğinden açıldı'):
-        time.sleep(2); snap('kilitli-soru'); ok(locked(), 'hâlâ kilitli')
-    wait(lambda: ev('sesli soruldu') and sent() >= s2 + 2, 480, 'KİLİTLİ: cevap yok, konumlu SMS ve düzenli konum SMS şebekece alındı'); ok(ev('sesli soruldu', 'maps.google', 'hemen arayın'), 'mesajda harita ve "hemen arayın" var'); ok(ev('📍 Konum ('), 'düzenli konum mesajı var'); say(f'      radyo kaydındaki SMS isteği: {radio()} | gitmedi: ' + str([e for e in events() if 'gitmedi' in e]))
-    ok(locked(), 'bütün bunlar kilit açılmadan oldu'); dump('kilitliyken')
-    n = len(sms()); sh('input keyevent 224'); time.sleep(1); sh('wm dismiss-keyguard'); time.sleep(2); sh('input text 1234'); sh('input keyevent 66'); time.sleep(20)
-    ok(not locked(), 'kilit açıldı'); wait(lambda: has('tekrar kullan'), 60, 'kilit açılınca "telefon tekrar kullanılıyor" gitti')
-    ok(sum('📱' in m for m in events()) == 1, 'açılış haberi yalnız bir kez yazıldı'); ok(sum(STRANGER2 in m for m in events()) == 1, 'engelleme haberi yalnız bir kez yazıldı')
-    call(STRANGER, False, 'kilit açıldıktan sonra yabancı'); call(SAFE, True, 'kilit açıldıktan sonra kayıtlı')
-    # Şebeke yokken mesaj kaybolmasın
-    setprefs({'inactivity_quick': ('boolean', 'false'), 'last_location_sent': ('long', 0), 'checkin_stage': ('int', 0)}); sh('content delete --uri content://sms'); sh('cmd connectivity airplane-mode enable'); time.sleep(12)
-    sh(start); time.sleep(3); sh('input keyevent 3'); sh(f'am broadcast -a com.guvenlihat.CARE_TICK -n {PKG}/com.guvenlihat.CareReceiver'); time.sleep(25)
-    ok('Konum (' in (pval('outbox') or ''), 'şebeke yok: mesaj bekletiliyor'); sh('cmd connectivity airplane-mode disable'); wait(lambda: has('Konum ('), 200, 'şebeke gelince mesaj gitti'); dump('son')
-    # Diller: ayar sayfası ve soru ekranı
-    if API == 34:
+    if not os.environ.get('DIL'):
+        call(STRANGER, False, 'kilit yokken yabancı'); call(SAFE, True, 'kilit yokken kayıtlı'); ok(has(STRANGER), 'engelleme SMS gitti')
+        say(sh('locksettings set-pin 1234').strip())
+        now = int(time.time() * 1000)
+        setprefs({'inactivity_quick': ('boolean', 'true'), 'quick_until': ('long', now + 7200000), 'last_activity_at': ('long', now), 'location_enabled': ('boolean', 'true'),
+            'location_start': ('int', 0), 'location_end': ('int', 0), 'location_interval': ('int', 1), 'last_location_sent': ('long', 0), 'boot_alert': ('boolean', 'true')})
+        sh(start); time.sleep(5); sh('input keyevent 3'); time.sleep(2); say('  hareketsizlik anahtarları: ' + str([l.strip()[:70] for l in sh(f'cat {PREF}').splitlines() if 'last_' in l]))
+        sh('content delete --uri content://sms'); time.sleep(5); s0 = sent(); adb('reboot'); time.sleep(15); boot(); adb('emu', 'geo', 'fix', '32.85', '39.92')
+        ok(locked(), 'YENİDEN AÇILDI, ekran kilidi hiç açılmadı')
+        say('  alarmlar: ' + str(sh(f'dumpsys alarm | grep -c "{PKG}"').strip()))
+        wait(lambda: ev('yeniden açıldı') and sent() > s0, 180, 'KİLİTLİ: açılış haberini şebeke aldı')
+        s1 = sent(); call(STRANGER2, False, 'KİLİTLİ: yabancı'); wait(lambda: ev(STRANGER2) and sent() > s1, 30, 'KİLİTLİ: engelleme haberini şebeke hemen aldı'); call(SAFE, True, 'KİLİTLİ: kayıtlı')
+        s2 = sent(); dump('soru öncesi')
+        if wait(lambda: 'CheckInActivity' in sh('dumpsys activity activities | grep -iE "ResumedActivity|topResumed"'), 540, 'KİLİTLİ: "İyi misiniz?" ekranı kendiliğinden açıldı'):
+            time.sleep(2); snap('kilitli-soru'); ok(locked(), 'hâlâ kilitli')
+        wait(lambda: ev('sesli soruldu') and sent() >= s2 + 2, 480, 'KİLİTLİ: cevap yok, konumlu SMS ve düzenli konum SMS şebekece alındı'); ok(ev('sesli soruldu', 'maps.google', 'hemen arayın'), 'mesajda harita ve "hemen arayın" var'); ok(ev('📍 Konum ('), 'düzenli konum mesajı var'); say(f'      radyo kaydındaki SMS isteği: {radio()} | gitmedi: ' + str([e for e in events() if 'gitmedi' in e]))
+        ok(locked(), 'bütün bunlar kilit açılmadan oldu'); dump('kilitliyken')
+        n = len(sms()); sh('input keyevent 224'); time.sleep(1); sh('wm dismiss-keyguard'); time.sleep(2); sh('input text 1234'); sh('input keyevent 66'); time.sleep(20)
+        ok(not locked(), 'kilit açıldı'); wait(lambda: has('tekrar kullan'), 60, 'kilit açılınca "telefon tekrar kullanılıyor" gitti')
+        ok(sum('📱' in m for m in events()) == 1, 'açılış haberi yalnız bir kez yazıldı'); ok(sum(STRANGER2 in m for m in events()) == 1, 'engelleme haberi yalnız bir kez yazıldı')
+        call(STRANGER, False, 'kilit açıldıktan sonra yabancı'); call(SAFE, True, 'kilit açıldıktan sonra kayıtlı')
+        # Şebeke yokken mesaj kaybolmasın
+        setprefs({'inactivity_quick': ('boolean', 'false'), 'last_location_sent': ('long', 0), 'checkin_stage': ('int', 0)}); sh('content delete --uri content://sms'); sh('cmd connectivity airplane-mode enable'); time.sleep(12)
+        sh(start); time.sleep(3); sh('input keyevent 3'); sh(f'am broadcast -a com.guvenlihat.CARE_TICK -n {PKG}/com.guvenlihat.CareReceiver'); time.sleep(25)
+        ok('Konum (' in (pval('outbox') or ''), 'şebeke yok: mesaj bekletiliyor'); sh('cmd connectivity airplane-mode disable'); wait(lambda: has('Konum ('), 200, 'şebeke gelince mesaj gitti'); dump('son')
+    else:
+        # Diller: ayar sayfası ve soru ekranı
         words = {'tr': ('❤ İyi misiniz? ve konum', 'İYİYİM'), 'en': ('❤ Are you OK? and location', "I'M OK"), 'ar': ('❤ هل أنت بخير؟ والموقع', 'أنا بخير')}
         def nodes():
             sh('uiautomator dump /sdcard/u.xml'); x = adb('exec-out', 'cat', '/sdcard/u.xml')
             try: return [(n.get('text') or '', list(map(int, re.findall(r'-?\d+', n.get('bounds'))))) for n in ET.fromstring(x).iter('node')]
             except Exception: return []
+        def pin():
+            import re as _r
+            x = adb('exec-out', 'cat', '/sdcard/u.xml') if sh('uiautomator dump /sdcard/u.xml') else ''
+            try: f = [list(map(int, _r.findall(r'-?\d+', n.get('bounds')))) for n in ET.fromstring(x).iter('node') if n.get('class') == 'android.widget.EditText']
+            except Exception: f = []
+            for b in f[:2]: sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); time.sleep(1); sh('input text 1234')
+            if f:
+                sh('input keyevent 4'); time.sleep(1); bt = [b for s, b in nodes() if b and s and b[3]-b[1] > 90 and b[1] > f[min(len(f),2)-1][3]-5]
+                if bt: sh(f'input tap {(bt[0][0]+bt[0][2])//2} {(bt[0][1]+bt[0][3])//2}'); time.sleep(3)
         for lang, (page, button) in words.items():
             setprefs({'language': ('string', lang), 'inactivity_hours': ('int', 12)}); sh(f'am start -n {PKG}/com.guvenlihat.SettingsActivity'); time.sleep(5); hit = None
+            pin()
             for _ in range(8):
                 hit = next((b for s, b in nodes() if page in s), None)
                 if hit: break
@@ -116,6 +127,11 @@ try:
                 for n in range(1, 5): snap(f'dil-{lang}-{n}'); sh('input swipe 540 1900 540 500 500'); time.sleep(1.2)
             sh('input keyevent 3'); sh(f'am start -n {PKG}/com.guvenlihat.CheckInActivity --ez test true'); time.sleep(3); snap(f'dil-{lang}-soru')
             ok(any(button in s for s, b in nodes()), f'{lang}: soru ekranındaki düğme kendi dilinde'); sh(f'am force-stop {PKG}')
+        # Kilitliyken İYİYİM düğmesi
+        sh('locksettings set-pin 1234'); setprefs({'language': ('string', 'tr'), 'inactivity_hours': ('int', 12)}); sh(start); time.sleep(5); adb('reboot'); time.sleep(15); boot()
+        ok(locked(), 'yeniden açıldı, kilitli'); sh(f'am broadcast -a com.guvenlihat.CHECKIN_TEST -n {PKG}/com.guvenlihat.CheckInReceiver'); time.sleep(12); hit = next((b for s, b in nodes() if s == 'İYİYİM'), None)
+        if ok(hit is not None, 'KİLİTLİ: soru ekranı'): sh(f'input tap {(hit[0]+hit[2])//2} {(hit[1]+hit[3])//2}'); time.sleep(6)
+        ok(ev('İyiyim düğmesine basıldı'), 'KİLİTLİ: İYİYİM düğmesi çalıştı'); ok(ev('diye soruldu', 'düğmesine bastı'), 'KİLİTLİ: aileye "bastı" haberi'); ok(pval('checkin_stage') == '0' and locked(), 'soru bitti, telefon hâlâ kilitli'); dump('İYİYİM')
 except Exception:
     import traceback; bad += 1; say(traceback.format_exc()[-1500:])
 say(f'SONUÇ: {bad} hata')

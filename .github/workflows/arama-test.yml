@@ -2,7 +2,7 @@ name: Gerçek uygulama denemesi
 
 on:
   push:
-    branches: ['surum/**', 'deneme/bakim2']
+    branches: ['surum/**']
 
 permissions:
   contents: write
