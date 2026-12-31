@@ -59,14 +59,14 @@ object Notifier {
     }
 
     /** Bekleyerek gönderir; ana iş parçacığından çağırmayın. Hata varsa açıklamasını döner. */
-    fun sendNow(ctx: Context, text: String, at: Long = System.currentTimeMillis()): String? {
+    fun sendNow(ctx: Context, text: String, at: Long = System.currentTimeMillis(), only: String? = null): String? {
         if (Demo.on) return null
         val prefs = Prefs(ctx)
         val time = SimpleDateFormat("HH:mm", L.locale).format(Date(at)) // olayın saati, gönderim saati değil
         val full = "${BuildConfig.APP_NAME} (${prefs.whoName}): $text [$time]"
         return when (prefs.notifyMethod) {
             NotifyMethod.NONE -> tr("Bildirim kapalı")
-            NotifyMethod.SMS -> sendSms(ctx, prefs, full)
+            NotifyMethod.SMS -> sendSms(ctx, prefs, full, text, at, only)
             NotifyMethod.TELEGRAM -> sendTelegram(prefs.telegramToken, prefs.telegramChatId, full)
             NotifyMethod.TELEGRAM_SMS -> {
                 // İnternet kapalıysa Telegram hemen hata verir; beklemeden SMS'e geç.
@@ -74,7 +74,7 @@ object Notifier {
                 if (tgError == null) {
                     null
                 } else {
-                    val smsError = sendSms(ctx, prefs, full)
+                    val smsError = sendSms(ctx, prefs, full, text, at, only)
                     if (smsError == null) {
                         prefs.addEvent(tr("Telegram gitmedi ({0}), SMS ile gönderildi.", tgError))
                         null
@@ -87,9 +87,9 @@ object Notifier {
     }
 
     @Suppress("DEPRECATION")
-    private fun sendSms(ctx: Context, prefs: Prefs, text: String): String? {
+    private fun sendSms(ctx: Context, prefs: Prefs, text: String, raw: String, at: Long, only: String?): String? {
         if (!PhoneUtils.has(ctx, Manifest.permission.SEND_SMS)) return tr("SMS izni yok")
-        val targets = prefs.safeContacts
+        val targets = prefs.safeContacts.filter { only == null || it.number == only }
         if (targets.isEmpty()) return tr("Güvenli kişi eklenmemiş")
         return try {
             val sms: SmsManager = if (Build.VERSION.SDK_INT >= 31) {
@@ -99,7 +99,10 @@ object Notifier {
             }
             // Türkçe karakterli SMS 70 karakterde bölünür; sade harflerle 160 karakter tek SMS olur.
             val parts = sms.divideMessage(toGsm(text))
-            targets.forEach { sms.sendMultipartTextMessage(it.number, null, parts, null, null) }
+            targets.forEach {
+                // Bakım sürümünde şebekenin cevabı beklenir; gitmediyse Outbox yeniden dener
+                sms.sendMultipartTextMessage(it.number, null, parts, Outbox.receipts(ctx, parts.size, raw, at, it.number), null)
+            }
             null
         } catch (e: Exception) {
             e.message ?: tr("SMS hatası")

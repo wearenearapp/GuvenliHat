@@ -18,7 +18,9 @@ import org.json.JSONObject
 object Outbox {
 
     const val ACTION = "com.guvenlihat.OUTBOX"
+    const val ACTION_SENT = "com.guvenlihat.SMS_SENT"
     private const val KEY = "outbox"
+    private const val MAX_RETRY = 5
     private const val MAX = 20
     /** SIM hazır olduğu hâlde şebeke bu kadar denemede görünmezse yine de gönderilir (Wi-Fi üzerinden SMS olabilir). */
     private const val FORCE_AFTER = 10
@@ -43,15 +45,15 @@ object Outbox {
         BuildConfig.CARE_FEATURES && !Demo.on && Prefs(ctx).notifyMethod == NotifyMethod.SMS && net(ctx) != Net.READY
 
     @Synchronized
-    fun add(ctx: Context, text: String, at: Long) {
+    fun add(ctx: Context, text: String, at: Long, to: String? = null, retry: Int = 0) {
         val prefs = Prefs(ctx)
         val list = load(prefs)
         if (list.length() >= MAX) list.remove(0)
-        list.put(JSONObject().put("m", text).put("t", at))
+        list.put(JSONObject().put("m", text).put("t", at).put("to", to ?: "").put("r", retry))
         prefs.putRawNow(KEY, list.toString())
         prefs.putRawNow("$KEY.n", "0")
-        prefs.addEvent(tr("Şebeke yok: mesaj bekliyor, şebeke gelince gidecek."))
-        schedule(ctx, 30_000L)
+        if (retry == 0) prefs.addEvent(tr("Şebeke yok: mesaj bekliyor, şebeke gelince gidecek."))
+        schedule(ctx, if (retry == 0) 30_000L else 60_000L)
     }
 
     private fun load(prefs: Prefs): JSONArray = try {
@@ -81,9 +83,42 @@ object Outbox {
         prefs.putRawNow(KEY, "[]")
         for (i in 0 until list.length()) {
             val o = list.getJSONObject(i)
-            val error = Notifier.sendNow(ctx, o.optString("m"), o.optLong("t"))
+            retryNow = o.optInt("r")
+            val error = Notifier.sendNow(ctx, o.optString("m"), o.optLong("t"), o.optString("to").ifEmpty { null })
+            retryNow = 0
             if (error != null) prefs.addEvent(tr("Bildirim gönderilemedi: {0}", error))
         }
+    }
+
+    @Volatile
+    private var retryNow = 0
+    private val codes = java.util.concurrent.atomic.AtomicInteger((System.currentTimeMillis() % 1_000_000).toInt() + 1000)
+
+    /** Her SMS parçası için "gitti mi" cevabı. Bakım özellikleri olmayan sürümde null (cevap istenmez). */
+    fun receipts(ctx: Context, parts: Int, text: String, at: Long, to: String): ArrayList<PendingIntent>? {
+        if (!BuildConfig.CARE_FEATURES) return null
+        val list = ArrayList<PendingIntent>()
+        for (i in 0 until parts) {
+            val i2 = Intent(ctx, CareReceiver::class.java).setAction(ACTION_SENT)
+                .putExtra("m", text).putExtra("t", at).putExtra("to", to).putExtra("r", retryNow).putExtra("last", i == parts - 1)
+            list.add(PendingIntent.getBroadcast(ctx, codes.incrementAndGet(), i2, PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE))
+        }
+        return list
+    }
+
+    /** Şebekenin cevabı: gitmediyse aynı kişiye en çok 5 kez daha denenir. */
+    fun onSent(ctx: Context, intent: Intent, result: Int) {
+        if (!intent.getBooleanExtra("last", true)) return
+        val to = intent.getStringExtra("to") ?: return
+        val prefs = Prefs(ctx)
+        val shown = prefs.safeContacts.firstOrNull { it.number == to }?.name ?: to
+        if (result == android.app.Activity.RESULT_OK) {
+            prefs.addEvent(tr("✉ SMS gitti: {0}", shown))
+            return
+        }
+        val retry = intent.getIntExtra("r", 0) + 1
+        prefs.addEvent(tr("✉ SMS gitmedi: {0} (kod {1})", shown, result))
+        if (retry <= MAX_RETRY) add(ctx, intent.getStringExtra("m") ?: return, intent.getLongExtra("t", 0L), to, retry)
     }
 
     private fun schedule(ctx: Context, delay: Long) {

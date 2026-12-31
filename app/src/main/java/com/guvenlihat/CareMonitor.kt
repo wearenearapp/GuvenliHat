@@ -697,6 +697,7 @@ class CareReceiver : BroadcastReceiver() {
                     }
                 }.start()
             }
+            Outbox.ACTION_SENT -> Outbox.onSent(app, intent, resultCode)
             Outbox.ACTION -> {
                 val pending = goAsync()
                 Thread {

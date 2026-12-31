@@ -603,5 +603,7 @@
 "kilit açıldı": "unlocked",
 "Cevap yok: güvenli kişiler hoparlör açık aranıyor.": "No answer: calling the trusted contacts on speaker.",
 "Cevap vermediniz.\n{0} aranıyor.\nİyiyseniz Kapat'a basın.": "You did not answer.\nCalling {0}.\nIf you are OK, press Hang up.",
-"Şebeke yok: mesaj bekliyor, şebeke gelince gidecek.": "No network: the message is waiting and will be sent when the network is back."
+"Şebeke yok: mesaj bekliyor, şebeke gelince gidecek.": "No network: the message is waiting and will be sent when the network is back.",
+"✉ SMS gitti: {0}": "✉ SMS sent: {0}",
+"✉ SMS gitmedi: {0} (kod {1})": "✉ SMS not sent: {0} (code {1})"
 }

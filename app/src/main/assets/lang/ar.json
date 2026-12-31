@@ -589,5 +589,7 @@
 "📍 Konum (elle istendi): ": "📍 الموقع (طُلب يدويًا): ",
 "Cevap yok: güvenli kişiler hoparlör açık aranıyor.": "لا يوجد رد: جارٍ الاتصال بالأشخاص الموثوقين بمكبر الصوت.",
 "Cevap vermediniz.\n{0} aranıyor.\nİyiyseniz Kapat'a basın.": "لم تردّ.\nجارٍ الاتصال بـ {0}.\nإذا كنت بخير اضغط إنهاء.",
-"Şebeke yok: mesaj bekliyor, şebeke gelince gidecek.": "لا توجد شبكة: الرسالة تنتظر وستُرسل عند عودة الشبكة."
+"Şebeke yok: mesaj bekliyor, şebeke gelince gidecek.": "لا توجد شبكة: الرسالة تنتظر وستُرسل عند عودة الشبكة.",
+"✉ SMS gitti: {0}": "✉ تم إرسال SMS: {0}",
+"✉ SMS gitmedi: {0} (kod {1})": "✉ لم يتم إرسال SMS: {0} (الرمز {1})"
 }
