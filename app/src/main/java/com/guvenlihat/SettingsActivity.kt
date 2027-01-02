@@ -346,13 +346,7 @@ class SettingsActivity : BaseActivity() {
         }
         // İki sistem penceresi (telefon uygulaması, izinler) tek adım: biri bitince diğeri kendiliğinden açılır
         val missing = missingBasics()
-        // İlk sistem penceresinden önce: Android orada kamera ve mikrofonu da sayabiliyor, neden istendiği önceden bilinsin
-        steps += Step(
-            "why", tr("Koruma için birkaç izin"), tr("Rehberinizdekiler sizi arayabilsin diye"), tr("Devam et"),
-            Setup.isDefaultDialer(this) && missing.isEmpty(),
-        ) {
-            closeStep("why", STEP_DONE)
-        }
+        // Ayrı "birkaç izin" ekranı yok: Android 10-16'da tek pencere çıkıyor, izinleri o veriyor (ölçüm, 2 Oca 2027)
         val bySms = !prefs.notifyMethod.usesTelegram
         val canSms = PhoneUtils.has(this, Manifest.permission.SEND_SMS)
         // Haber verme varsayılan olarak açılır; kişi seçilince ve izin varsa kendiliğinden SMS'e geçer
@@ -445,6 +439,8 @@ class SettingsActivity : BaseActivity() {
 
     /** Uzun ayar listesi yerine tek seferde tek adım: yazıyı oku, düğmeye bas, dönünce sıradaki gelsin. */
     private fun buildWizard() {
+        // Adım adım kurulumdan geçildi kaydı: ana ekrandaki simge hatırlatması buna bakar
+        if (prefs.stepState("why").isEmpty()) prefs.setStepState("why", STEP_DONE)
         val steps = setupSteps()
         val index = steps.indexOfFirst { !isStepClosed(it) }
         if (index < 0) {
@@ -466,7 +462,14 @@ class SettingsActivity : BaseActivity() {
             body.setLineSpacing(0f, 1.2f)
             card.addView(body)
         }
-        if (step.id == "why") {
+        if (step.id == "dialer" && !Setup.isDefaultDialer(this) && !dialerDenied) {
+            // Android 13+ bu pencerede uygulama istemese de kamera ve mikrofonu sayar; kişi görmeden önce bilsin
+            if (Build.VERSION.SDK_INT >= 33) {
+                val note = Ui.label(this, tr("Android bu pencerede kamera ve mikrofonu da sayar. {0} ikisini de kullanmaz.", BuildConfig.APP_NAME), 19f)
+                note.setLineSpacing(0f, 1.2f)
+                note.setPadding(0, Ui.dp(this, 14), 0, 0)
+                card.addView(note)
+            }
             val promise = Ui.label(this, "✓ " + tr("Bilgileriniz sizinle aileniz arasında kalır"), 19f, Ui.GREEN_DARK, bold = true)
             promise.setPadding(0, Ui.dp(this, 18), 0, Ui.dp(this, 4))
             card.addView(promise)

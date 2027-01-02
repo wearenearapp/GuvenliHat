@@ -38,7 +38,7 @@ def granted(): return sorted(set(re.findall(r'android\.permission\.(\w+): grante
 try:
     boot(); root(); sh('setprop persist.sys.locale tr-TR'); sh('setprop sys.boot_completed 0'); sh('stop'); time.sleep(3); sh('start'); boot(); root(); sh('input keyevent 82'); sh('wm dismiss-keyguard')
     say(adb('install', '-i', 'com.android.vending', APK).strip()[-10:]); sh(f'am start -n {PKG}/com.guvenlihat.MainActivity'); time.sleep(6)
-    tap('Bu telefonu'); tap('Başlayalım'); snap('izin-girisi'); tap('Devam et'); snap('kime'); tap('Numarayı yaz')
+    tap('Bu telefonu'); tap('Başlayalım'); time.sleep(1); snap('kime'); tap('Numarayı yaz')
     e = [n for n in dump() if n[1] == 'android.widget.EditText'][-2:]
     hit(e[0]); sh('input text Emma'); hit([n for n in dump() if n[1] == 'android.widget.EditText'][-1]); sh('input text 5550100101'); time.sleep(1); tap('Ekle'); time.sleep(1); snap('baslat')
     say(f'  telefon uygulaması olmadan önce verilen: {granted()}'); tap('Başlat'); time.sleep(3); n = 0; seen = 0; pin = False
