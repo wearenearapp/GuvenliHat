@@ -36,7 +36,7 @@ try:
         if PICK:
             sh(f"content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:{ids[-1]} --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:Aysekizim")
             sh(f"content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:{ids[-1]} --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:05990000000 --bind data2:i:2")
-    ORDER=(['aysekizim','kabul ediyorum, rehberden seç'] if PICK else [])+['bu telefonu','başlayalım','kabul ediyorum','tamam, anladım','varsayılan olarak ayarla','varsayılan yap','izin ver','uygulamayı kullanırken','başlat','ekle','numarayı yaz','devam et','diğer ayarlara geç','✓ yaptım','kaydet','tamam']
+    ORDER=(['aysekizim','sms gönderilsin, rehberden seç'] if PICK else [])+['bu telefonu','başlayalım','kabul ediyorum','tamam, anladım','varsayılan olarak ayarla','varsayılan yap','izin ver','uygulamayı kullanırken','başlat','ekle','numarayı yaz','devam et','diğer ayarlara geç','✓ yaptım','kaydet','tamam']
     last=''; same=0
     for i in range(45):
         ns=nodes(); snap(); txt=' | '.join(n[0].replace('\n',' ')[:70] for n in ns if n[0])[:420]; log.append(f'{i:02d} [{(ns[0][2] if ns else "?")}] {txt}')
