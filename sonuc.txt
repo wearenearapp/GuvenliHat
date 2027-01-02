@@ -1,0 +1,39 @@
+API 30
+ll
+Success
+  OK   kilit yokken yabancı: engellendi | kilitli: False | süreç: 5542
+      01-02 09:44:39.111   495   495 I Telecom : Event: RecordEntry TC@1: SCREENING_BOUND, ComponentInfo{app.wearenear/com.guvenlihat.GuardScreeningService}
+      try TC@1: SCREENING_COMPLETED, [Reject, logged, mCallBlockReason = 1, mCallScreeningAppName = WeAreNear, mCallScreeningComponentName = app.wearenear/com.guvenlihat.GuardScreeningService]: NCSSF.dC@AKA
+  OK   kilit yokken kayıtlı: çaldı | kilitli: False | süreç: 5542
+      01-02 09:44:53.119   495   495 I Telecom : Event: RecordEntry TC@2: SCREENING_BOUND, ComponentInfo{app.wearenear/com.guvenlihat.GuardScreeningService}
+      01-02 09:44:53.120   495  2654 I Telecom : Event: RecordEntry TC@2: SCREENING_COMPLETED, [Allow, logged, notified, contact exists]: NCSSF.aC@ALI
+Özet dosyası: <?xml version='1.0' encoding='utf-8' standalone='yes' ?> <map> <long name="emergency" value="0" /> <int name="digits" value="9" /> <string name="salt">5e43caf0-f019-4898-b47b-5cad8596fd81</string> <set name="known"> <özet/> </set> <long name="relax" value="0" /> <boolean name="on" value="true" /> </map>
+Pin set to '1234'
+YENİDEN AÇILDI, kilit açılmadı. Kullanıcı kilitli: True
+  OK   KİLİTLİYKEN yabancı: engellendi | kilitli: True | süreç: 1480
+      01-02 09:46:06.814   484   484 I Telecom : Event: RecordEntry TC@1: SCREENING_BOUND, ComponentInfo{app.wearenear/com.guvenlihat.GuardScreeningService}
+      try TC@1: SCREENING_COMPLETED, [Reject, logged, mCallBlockReason = 1, mCallScreeningAppName = WeAreNear, mCallScreeningComponentName = app.wearenear/com.guvenlihat.GuardScreeningService]: NCSSF.dC@AEQ
+  OK   KİLİTLİYKEN kayıtlı: çaldı | kilitli: True | süreç: 1480
+      01-02 09:46:20.801   484   484 I Telecom : Event: RecordEntry TC@2: SCREENING_BOUND, ComponentInfo{app.wearenear/com.guvenlihat.GuardScreeningService}
+      01-02 09:46:20.802   484   610 I Telecom : Event: RecordEntry TC@2: SCREENING_COMPLETED, [Allow, logged, notified]: NCSSF.aC@AFI
+  OK   KİLİTLİYKEN yabancı, ikinci kez: engellendi | kilitli: True | süreç: 1480
+      01-02 09:46:34.869   484   484 I Telecom : Event: RecordEntry TC@3: SCREENING_BOUND, ComponentInfo{app.wearenear/com.guvenlihat.GuardScreeningService}
+      try TC@3: SCREENING_COMPLETED, [Reject, logged, mCallBlockReason = 1, mCallScreeningAppName = WeAreNear, mCallScreeningComponentName = app.wearenear/com.guvenlihat.GuardScreeningService]: NCSSF.dC@AIc
+      çöken süreçler: {}
+      telefon süreci: 944 | dosya kilidi: file encrypted
+Kilit açıldı: True
+  OK   kilit açılınca aileye SMS gitti (3 yeni)
+  OK   açılış haberi 1 kez gitti
+      SMS: Row: 0 body=WeAreNear (Protected person):  The phone was restarted. Last active before it turned off: 2 January 09:44. Battery: 100%. [09:46]
+      SMS: Row: 1 body=WeAreNear (Protected person): The number 5550177043, which is not in the contacts, called and was blocked. [09:46]
+      SMS: Row: 2 body=WeAreNear (Protected person): The number 5550177042, which is not in the contacts, called and was blocked. [09:44]
+  OK   kilit açıldıktan sonra yabancı: engellendi | kilitli: False | süreç: 4010
+      01-02 09:47:14.998   484   484 I Telecom : Event: RecordEntry TC@4: SCREENING_BOUND, ComponentInfo{app.wearenear/com.guvenlihat.GuardScreeningService}
+      try TC@4: SCREENING_COMPLETED, [Reject, logged, mCallBlockReason = 1, mCallScreeningAppName = WeAreNear, mCallScreeningComponentName = app.wearenear/com.guvenlihat.GuardScreeningService]: NCSSF.dC@AL0
+  OK   kilit açıldıktan sonra kayıtlı: çaldı | kilitli: False | süreç: 4010
+      01-02 09:47:29.040   484   484 I Telecom : Event: RecordEntry TC@5: SCREENING_BOUND, ComponentInfo{app.wearenear/com.guvenlihat.GuardScreeningService}
+      01-02 09:47:29.041   484  2818 I Telecom : Event: RecordEntry TC@5: SCREENING_COMPLETED, [Allow, logged, notified, contact exists]: NCSSF.aC@AM0
+Uygulama açılıyor: True
+SONUÇ: 0 hata
+
+ÇÖKME:
