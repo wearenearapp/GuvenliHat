@@ -59,20 +59,19 @@ try:
     boot(); root(); sh('setprop persist.sys.locale tr-TR'); sh('setprop sys.boot_completed 0'); sh('stop'); time.sleep(3); sh('start'); boot(); root()
     sh('input keyevent 82'); sh('wm dismiss-keyguard'); contact('Emma', SAFE)
     say(adb('install', APK).strip()[-10:]); start(); snap('ilk'); tap('Bu telefonu'); time.sleep(1); snap('giris'); tap('Başlayalım'); time.sleep(4); snap('sistem-penceresi')
+    if API < 30:
+        check(find('Koruma için birkaç izin') is not None, 'Android 10: eski kurulum açıldı'); raise SystemExit
     say('  sistem penceresi: ' + ' | '.join(n[0] for n in dump() if n[0])[:500])
     tap('WeAreNear Hafif', must=False); snap('secildi'); tap('Varsayılan olarak ayarla', 'Varsayılan yap', 'Set as default'); time.sleep(3); snap('ana')
-    held = PKG in sh('cmd role get-role-holders android.app.role.CALL_SCREENING')
+    held = PKG in sh('dumpsys role')  # cmd role get-role-holders eski sürümlerde yok
     check(held, 'arama süzme görevi tek pencereyle verildi')
     if not held: sh(f'cmd role add-role-holder android.app.role.CALL_SCREENING {PKG}'); start()
     dialer = sh('telecom get-default-dialer').strip(); check(PKG not in dialer, f'telefon uygulaması değişmedi ({dialer})')
-    check(granted() == [], f'verilen izin yok: {granted()}'); check(find('✓ Koruma Açık') is not None, 'ekranda Koruma Açık')
+    check(set(granted()) <= {'POST_NOTIFICATIONS'}, f'sorulan izin yok, kendiliğinden gelen: {granted()}'); check(find('✓ Koruma Açık') is not None, 'ekranda Koruma Açık')
     sh('input keyevent 3'); call(SAFE, True, 'kayıtlı kişi'); call(SAFE_INT, True, 'kayıtlı kişi, ülke kodlu'); call(S1, False, 'kayıtlı olmayan')
     sh(f'am kill {PKG}'); time.sleep(2); say('  uygulama süreci: ' + (sh(f'pidof {PKG}').strip() or 'yok')); call(S2, False, 'uygulama kapalıyken kayıtlı olmayan'); call(SAFE, True, 'uygulama kapalıyken kayıtlı')
     check(total() == 2, f'engellenen sayısı 2 ({total()})')
-    start(); snap('engellenenler'); check(find(S1, True) is not None and find(S2, True) is not None, 'iki numara da listede görünüyor')
-    if API >= 33:
-        check(find('Bir arama engellenince haber verelim mi?') is not None, 'bildirim sorusu'); tap('Evet, haber verin'); time.sleep(2); snap('bildirim-izni'); tap('İzin ver', 'Allow'); time.sleep(2)
-        check(granted() == ['POST_NOTIFICATIONS'], f'yalnız bildirim izni: {granted()}')
+    start(); snap('engellenenler'); one = find(S2, True) is not None; sh('input swipe 500 1200 500 500 400'); time.sleep(1); check(one and find(S1, True) is not None, 'iki numara da listede görünüyor')
     start(); snap('aile-sorusu'); check(find('Bir arama engellenince ailenize haber verelim mi?') is not None, 'fayda görülünce aile sorusu')
     sh('input keyevent 3'); call(S3, False, 'üçüncü numara'); n = sh('dumpsys notification --noredact'); check(S3 in n, 'telefonda bildirim çıktı'); sh('cmd statusbar expand-notifications'); time.sleep(2); snap('bildirim'); sh('cmd statusbar collapse')
     start(); tap('Tanıyorum, rehbere ekle', tries=2); time.sleep(3); snap('rehbere-ekle'); say('  açılan ekran: ' + ' '.join(sh('dumpsys activity activities | grep -m1 -i ResumedActivity').split())[:160]); sh('input keyevent 4'); sh('input keyevent 4'); sh('input keyevent 3')
@@ -82,6 +81,7 @@ try:
     t = total(); sh('input keyevent 82'); start(); tap('Evet, haber verin'); time.sleep(2); snap('tam-koruma-adimi')
     sh(f'cmd role add-role-holder android.app.role.DIALER {PKG}'); [sh(f'pm grant {PKG} android.permission.{p}') for p in ('READ_CONTACTS', 'WRITE_CONTACTS', 'CALL_PHONE', 'READ_CALL_LOG', 'READ_PHONE_STATE')]; time.sleep(3); start(); sh('input keyevent 3')
     call(S3, False, 'TAM KORUMA kayıtlı olmayan'); call(SAFE, True, 'TAM KORUMA kayıtlı'); check(total() == t + 1, f'tam korumada bir kez sayıldı ({t} → {total()})')
+except SystemExit: pass
 except Exception:
     import traceback; bad += 1; say(traceback.format_exc()[-1500:])
 say(f'SONUÇ: {bad} hata'); open(f'{OUT}/sonuc.txt', 'w', encoding='utf8').write('\n'.join(log) + '\n\nÇÖKME:\n' + adb('logcat', '-d', '-b', 'crash')[-3000:])

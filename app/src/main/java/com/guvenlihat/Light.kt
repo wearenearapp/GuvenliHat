@@ -12,9 +12,11 @@ import android.os.Build
 import org.json.JSONArray
 
 /**
- * Hafif başlangıç (Android 10+): uygulama önce yalnızca "arama süzme" görevini alır. Telefon uygulaması olmaz,
+ * Hafif başlangıç (Android 11+): uygulama önce yalnızca "arama süzme" görevini alır. Telefon uygulaması olmaz,
  * hiçbir izin istemez. Rehber izni yokken Android rehberdeki kişilerin aramasını süzgece hiç göndermez
  * (CallScreeningService.onScreenCall belgesi): gelen her numara rehberde kayıtlı değildir.
+ * Android 10 bu kurala uymuyor, rehberdekileri de gönderiyor (sanal telefon, 2 Oca 2027): orada eski kurulum geçerlidir.
+ * Android 13+ bildirim iznini bu görevle birlikte kendisi verir, ayrıca sorulmaz.
  * Gizli numaralar da gönderilmez; onları yalnızca tam koruma engeller.
  */
 object Light {
@@ -27,7 +29,7 @@ object Light {
 
     /** Hafif başlangıç bu telefonda geçerli mi? Telefon uygulaması olunca (tam koruma) biter. */
     fun mode(ctx: Context): Boolean {
-        if (!BuildConfig.LIGHT || Demo.on || Build.VERSION.SDK_INT < 29) return false
+        if (!BuildConfig.LIGHT || Demo.on || Build.VERSION.SDK_INT < 30) return false
         if (Setup.isDefaultDialer(ctx) || Prefs(ctx).wasDefaultDialer) return false
         return try {
             ctx.getSystemService(RoleManager::class.java)?.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING) == true

@@ -28,7 +28,6 @@ class MainActivity : BaseActivity() {
         private const val MAX_PEOPLE = 6
         private const val FREQUENT_DAYS = 60
         private const val RC_LIGHT = 41
-        private const val RC_NOTES = 42
         private const val MAX_BLOCKED = 10
     }
 
@@ -146,15 +145,8 @@ class MainActivity : BaseActivity() {
         relaxCard(prefs)
 
         val blocked = Light.list(this)
-        // Aynı anda tek soru: önce telefonda bildirim, fayda görülünce aileye haber (tam koruma)
-        if (Build.VERSION.SDK_INT >= 33 && !PhoneUtils.has(this, Manifest.permission.POST_NOTIFICATIONS) &&
-            prefs.stepState("light_note").isEmpty()
-        ) {
-            question(tr("Bir arama engellenince haber verelim mi?"), "light_note") {
-                prefs.setStepState("light_note", "asked")
-                requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), RC_NOTES)
-            }
-        } else if (prefs.stepState("notify_ask").isEmpty() && Light.timeForFull(this)) {
+        // Tam koruma ancak fayda görülünce önerilir
+        if (prefs.stepState("notify_ask").isEmpty() && Light.timeForFull(this)) {
             question(tr("Bir arama engellenince ailenize haber verelim mi?"), "notify_ask") {
                 startActivity(Intent(this, SettingsActivity::class.java))
             }
