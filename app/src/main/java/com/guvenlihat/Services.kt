@@ -96,11 +96,15 @@ class GuardScreeningService : CallScreeningService() {
     override fun onScreenCall(details: Call.Details) {
         val incoming = Build.VERSION.SDK_INT < 29 ||
             details.callDirection == Call.Details.DIRECTION_INCOMING
+        val number = PhoneUtils.numberOf(details)
         if (!incoming) {
             respondToCall(details, CallResponse.Builder().build())
+            // Hafif başlangıçta giden aramayı başka yerden göremeyiz: acil aramadan sonra geri arayan kurum engellenmesin
+            if (LockedGuard.unlocked(this) && Light.mode(this) && PhoneUtils.isEmergency(number)) {
+                Prefs(this).lastEmergencyCallAt = System.currentTimeMillis()
+            }
             return
         }
-        val number = PhoneUtils.numberOf(details)
         if (!LockedGuard.unlocked(this)) {
             if (LockedGuard.shouldBlock(this, number)) {
                 block(details)

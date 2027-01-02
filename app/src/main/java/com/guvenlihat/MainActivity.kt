@@ -27,6 +27,9 @@ class MainActivity : BaseActivity() {
         /** Yakınlarım'da en fazla kaç kişi görünsün (güvenli kişiler dahil) */
         private const val MAX_PEOPLE = 6
         private const val FREQUENT_DAYS = 60
+        private const val RC_LIGHT = 41
+        private const val RC_NOTES = 42
+        private const val MAX_BLOCKED = 10
     }
 
     private lateinit var header: LinearLayout
@@ -95,9 +98,111 @@ class MainActivity : BaseActivity() {
     }
 
     private fun build() {
+        if (Light.mode(this)) {
+            buildLight()
+            return
+        }
+        bottomBar.visibility = View.VISIBLE
         buildHeader()
         buildContent()
         buildBottomBar()
+    }
+
+    // ---------------- Hafif başlangıç (Light.kt) ----------------
+
+    private var lightAskedAt = 0L
+
+    private fun askLight() {
+        lightAskedAt = android.os.SystemClock.elapsedRealtime()
+        Light.request(this, RC_LIGHT)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        // İki kez reddedilince Android pencereyi artık göstermez, hemen döner: ayar sayfası açılır
+        if (requestCode == RC_LIGHT && !Setup.hasScreeningRole(this) &&
+            android.os.SystemClock.elapsedRealtime() - lightAskedAt < 700L
+        ) Setup.openDefaultApps(this)
+    }
+
+    /** Telefon uygulaması olmadan yalnız koruma: rehber, tuşlar ve Yardım yoktur, telefonun kendi uygulaması kullanılır. */
+    private fun buildLight() {
+        val prefs = Prefs(this)
+        val on = Setup.hasScreeningRole(this)
+        bottomBar.visibility = View.GONE
+        header.removeAllViews()
+        content.removeAllViews()
+        if (on) Light.clearNote(this)
+
+        header.addView(Ui.label(this, BuildConfig.APP_NAME, 30f, Ui.TEXT, bold = true).apply { setPadding(0, 0, 0, 0) })
+        header.addView(Ui.label(this, if (on) tr("✓ Koruma Açık") else tr("Kurulum bekliyor"), 19f, if (on) Ui.GREEN else Ui.AMBER, bold = true))
+        if (!on) {
+            if (prefs.consentAt > 0L) header.addView(Ui.button(this, tr("Kuruluma devam et"), Ui.GREEN, 22f) { askLight() })
+            return
+        }
+
+        relaxCard(prefs)
+
+        val blocked = Light.list(this)
+        // Aynı anda tek soru: önce telefonda bildirim, fayda görülünce aileye haber (tam koruma)
+        if (Build.VERSION.SDK_INT >= 33 && !PhoneUtils.has(this, Manifest.permission.POST_NOTIFICATIONS) &&
+            prefs.stepState("light_note").isEmpty()
+        ) {
+            question(tr("Bir arama engellenince haber verelim mi?"), "light_note") {
+                prefs.setStepState("light_note", "asked")
+                requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), RC_NOTES)
+            }
+        } else if (prefs.stepState("notify_ask").isEmpty() && Light.timeForFull(this)) {
+            question(tr("Bir arama engellenince ailenize haber verelim mi?"), "notify_ask") {
+                startActivity(Intent(this, SettingsActivity::class.java))
+            }
+        }
+
+        if (blocked.isEmpty()) return
+        content.addView(Ui.label(this, tr("🛡 Şimdiye kadar {0} arama engellendi", WeeklyReport.totalBlocked(this)), 19f, Ui.GREEN_DARK, bold = true))
+        for ((number, time) in blocked.take(MAX_BLOCKED)) content.addView(blockedRow(number, time))
+    }
+
+    private fun question(text: String, step: String, onYes: () -> Unit) {
+        val box = Ui.column(this, 14)
+        box.background = Ui.cardBackground(this, Ui.GREEN_TINT, Ui.GREEN_TINT)
+        box.addView(Ui.label(this, text, 20f, Ui.TEXT, bold = true))
+        box.addView(Ui.button(this, tr("Evet, haber verin"), Ui.GREEN, 22f) { onYes() })
+        val later = Ui.label(this, tr("Şimdi değil"), 18f, Ui.SECONDARY)
+        later.gravity = Gravity.CENTER
+        later.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 12))
+        later.setOnClickListener {
+            Prefs(this).setStepState(step, "later")
+            build()
+        }
+        box.addView(later)
+        content.addView(box)
+    }
+
+    /** Engellenen numara. Geri arama düğmesi bilerek yok; tanıdıksa telefonun kendi rehberine eklenir ve artık çalar. */
+    private fun blockedRow(number: String, time: Long): View {
+        val box = Ui.column(this, 12)
+        box.background = Ui.cardBackground(this, Ui.CARD, Ui.BORDER)
+        val whenText = java.text.SimpleDateFormat(tr("d MMMM HH:mm"), L.locale).format(java.util.Date(time))
+        box.addView(Ui.label(this, number, 21f, Ui.TEXT, bold = true))
+        box.addView(Ui.label(this, whenText, 17f, Ui.SECONDARY).apply { setPadding(0, 0, 0, 0) })
+        val add = Ui.label(this, tr("Tanıyorum, rehbere ekle"), 18f, Ui.GREEN_DARK)
+        add.paintFlags = add.paintFlags or android.graphics.Paint.UNDERLINE_TEXT_FLAG
+        add.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 8))
+        add.setOnClickListener {
+            val i = Intent(Intent.ACTION_INSERT, android.provider.ContactsContract.Contacts.CONTENT_URI)
+                .putExtra(android.provider.ContactsContract.Intents.Insert.PHONE, number)
+            try {
+                startActivity(i)
+            } catch (e: Exception) {
+            }
+        }
+        box.addView(add)
+        box.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            .apply { topMargin = Ui.dp(this@MainActivity, 8) }
+        return box
     }
 
     // ---------------- Üst kısım ----------------
@@ -171,28 +276,7 @@ class MainActivity : BaseActivity() {
             })
         }
 
-        // "Arama bekliyorum": hastane, kargo gibi tanınmayan bir aramayı beklerken filtreyi geçici aç
-        if (prefs.filterUnknown) {
-            if (!prefs.relaxActive && prefs.relaxUntil != 0L) prefs.relaxUntil = 0L
-            if (prefs.relaxActive) {
-                val left = (prefs.relaxUntil - System.currentTimeMillis()) / 60_000L + 1
-                val box = Ui.label(
-                    this, tr("⏳ Rehberde kayıtlı olmayan numaralar da arayabilir.\nKalan süre: {0} dakika", left), 21f, Ui.TEXT, bold = true,
-                )
-                val p = Ui.dp(this, 14)
-                box.setPadding(p, p, p, p)
-                box.background = Ui.cardBackground(this, Ui.YELLOW, Ui.YELLOW)
-                content.addView(box)
-                content.addView(Ui.button(this, tr("Beklemeyi Bitir"), Ui.RED, 22f) {
-                    CallManager.stopRelax(this)
-                    build()
-                })
-            } else {
-                content.addView(
-                    Ui.soften(Ui.button(this, tr("⏳  Arama Bekliyorum"), Ui.AMBER, 22f) { askRelax() }, Ui.AMBER_TINT, Ui.AMBER),
-                )
-            }
-        }
+        relaxCard(prefs)
 
         // Koruma sessiz çalışır; işe yaradığı burada görünsün
         val blocked = WeeklyReport.totalBlocked(this)
@@ -223,6 +307,31 @@ class MainActivity : BaseActivity() {
                 row.addView(empty, LinearLayout.LayoutParams(0, 1, 1f))
             }
             content.addView(row)
+        }
+    }
+
+    private fun relaxCard(prefs: Prefs) {
+        // "Arama bekliyorum": hastane, kargo gibi tanınmayan bir aramayı beklerken filtreyi geçici aç
+        if (prefs.filterUnknown) {
+            if (!prefs.relaxActive && prefs.relaxUntil != 0L) prefs.relaxUntil = 0L
+            if (prefs.relaxActive) {
+                val left = (prefs.relaxUntil - System.currentTimeMillis()) / 60_000L + 1
+                val box = Ui.label(
+                    this, tr("⏳ Rehberde kayıtlı olmayan numaralar da arayabilir.\nKalan süre: {0} dakika", left), 21f, Ui.TEXT, bold = true,
+                )
+                val p = Ui.dp(this, 14)
+                box.setPadding(p, p, p, p)
+                box.background = Ui.cardBackground(this, Ui.YELLOW, Ui.YELLOW)
+                content.addView(box)
+                content.addView(Ui.button(this, tr("Beklemeyi Bitir"), Ui.RED, 22f) {
+                    CallManager.stopRelax(this)
+                    build()
+                })
+            } else {
+                content.addView(
+                    Ui.soften(Ui.button(this, tr("⏳  Arama Bekliyorum"), Ui.AMBER, 22f) { askRelax() }, Ui.AMBER_TINT, Ui.AMBER),
+                )
+            }
         }
     }
 
@@ -539,7 +648,7 @@ class MainActivity : BaseActivity() {
             "📦" to tr("Kargo beklerken tek düğmeyle açarsınız"),
             "❤️" to tr("Bir sorun olursa yakınınızın haberi olur"),
             "✓" to tr("İstediğiniz an kapatabilirsiniz"),
-        )
+        ).filter { it.first != "❤️" || !Light.mode(this) }
         val box = Ui.column(this, 16)
         box.addView(Ui.label(this, tr("Sizi yalnızca rehberinizdekiler arayabilir"), 22f, Ui.GREEN_DARK, bold = true))
         val body = Ui.column(this, 0)
@@ -561,13 +670,18 @@ class MainActivity : BaseActivity() {
             LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT, 1f),
         )
         val dialog = android.app.AlertDialog.Builder(this).setView(box).setCancelable(false).create()
+        if (Light.mode(this)) {
+            box.addView(Ui.label(this, tr("Çıkan pencerede {0}'ı seçin, \"Varsayılan olarak ayarla\"ya dokunun.", getString(R.string.app_name)), 18f, Ui.SECONDARY))
+        }
         box.addView(Ui.button(this, tr("Başlayalım"), Ui.GREEN, 22f) {
             dialog.dismiss()
             consentShowing = false
             Prefs(this).consentAt = System.currentTimeMillis()
             build()
             // Kurulum yarım kalmasın: kabul edilince doğrudan adım adım kuruluma geç
-            if (!BuildConfig.LEGACY && !Prefs(this).setupDone) {
+            if (Light.mode(this)) {
+                askLight()
+            } else if (!BuildConfig.LEGACY && !Prefs(this).setupDone) {
                 startActivity(Intent(this, SettingsActivity::class.java))
             }
         })
@@ -849,7 +963,8 @@ class MainActivity : BaseActivity() {
             this,
             tr("Hastane ya da kargo gibi bir arama mı bekliyorsunuz?"),
             options,
-            note = tr("Seçtiğiniz süre boyunca rehberde kayıtlı olmayanlar da arayabilir. Ailenize haber verilir."),
+            note = if (Light.mode(this)) tr("Seçtiğiniz süre boyunca rehberde kayıtlı olmayanlar da arayabilir.")
+            else tr("Seçtiğiniz süre boyunca rehberde kayıtlı olmayanlar da arayabilir. Ailenize haber verilir."),
             twoColumns = true,
         )
     }

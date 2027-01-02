@@ -114,7 +114,9 @@ object CallManager {
         if (prefs.relaxActive) return null
         if (PhoneUtils.isSafe(prefs, number)) return null
         if (System.currentTimeMillis() - prefs.lastEmergencyCallAt < EMERGENCY_GRACE_MS) return null
-        return if (PhoneUtils.isKnown(ctx, number) == false) REASON_UNKNOWN else null
+        // Hafif başlangıçta rehber izni yok: Android yalnızca rehberde olmayanı gönderir, emin olunamıyor sayılmaz
+        val known = PhoneUtils.isKnown(ctx, number) ?: !(Light.active(ctx) && !PhoneUtils.hasContactsPermission(ctx))
+        return if (known) null else REASON_UNKNOWN
     }
 
     fun reportBlocked(ctx: Context, number: String?, reason: String, time: Long = System.currentTimeMillis()) {
@@ -125,6 +127,7 @@ object CallManager {
             number == null -> tr("Gizli numaradan arandı, arama engellendi.")
             else -> tr("Rehberde kayıtlı olmayan {0} numarası aradı, arama engellendi.", number)
         }
+        if (Light.mode(ctx)) Light.record(ctx, number, time, text)
         Notifier.send(ctx, text, throttleKey = "blk_" + PhoneUtils.key(number).ifEmpty { "gizli" }, at = time)
     }
 

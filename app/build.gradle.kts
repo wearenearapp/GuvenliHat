@@ -16,6 +16,8 @@ android {
         versionCode = 45
         versionName = "0.10.23"
         buildConfigField("boolean", "LANG_TEST", "false")
+        // Hafif başlangıç (Light.kt): yalnızca arama süzme göreviyle başlar. Şimdilik yalnız deneme sürümünde açık.
+        buildConfigField("boolean", "LIGHT", "false")
     }
 
     // Sabit imza anahtarı: her yeni APK eskisinin üzerine güncelleme olarak kurulabilsin.
@@ -95,6 +97,18 @@ android {
             buildConfigField("boolean", "LEGACY", "false")
             buildConfigField("String", "APP_NAME", "\"WeAreNear\"")
             resValue("string", "app_name", "WeAreNear Test")
+        }
+        // Hafif başlangıç denemesi: Play sürümünün izinleri, ayrı uygulama. Mağazaya yüklenmez.
+        create("hafif") {
+            dimension = "dagitim"
+            applicationId = "app.wearenear.hafif"
+            versionCode = 1
+            versionName = "0.12.0-hafif1"
+            buildConfigField("boolean", "CARE_FEATURES", "false")
+            buildConfigField("boolean", "LIGHT", "true")
+            buildConfigField("boolean", "LEGACY", "false")
+            buildConfigField("String", "APP_NAME", "\"WeAreNear\"")
+            resValue("string", "app_name", "WeAreNear Hafif")
         }
         create("legacy") {
             dimension = "dagitim"
