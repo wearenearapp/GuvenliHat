@@ -1,0 +1,14 @@
+API 36
+amed Install
+Success
+Rol: app.wearenear
+  kurulumdan sonra: engellendi | aramadan önce süreç: 3218, sonra: 3218 | stopped=false | ['topResumedActivity=ActivityRecord{228750512 u0 app.wearenear/com.guvenlihat.MainActivity t8}']
+      01-02 09:51:09.563   652   652 I Telecom : Event: RecordEntry TC@1: SCREENING_BOUND, ComponentInfo{app.wearenear/com.guvenlihat.GuardScreeningService}❗
+  yeniden başlatma: engellendi | aramadan önce süreç: 3169, sonra: 3169 | stopped=false | ['opResumedActivity=ActivityRecord{187697577 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t2}']
+      01-02 09:52:17.121   637   637 I Telecom : Event: RecordEntry TC@1: SCREENING_BOUND, ComponentInfo{app.wearenear/com.guvenlihat.GuardScreeningService}❗
+  zorla durdurulmuş, yeniden başlatmadan: engellendi | aramadan önce süreç: yok, sonra: 3688 | stopped=false | ['opResumedActivity=ActivityRecord{187697577 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t2}']
+      01-02 09:52:33.614   637   637 I Telecom : Event: RecordEntry TC@2: SCREENING_BOUND, ComponentInfo{app.wearenear/com.guvenlihat.GuardScreeningService}❗
+  zorla durdurulmuş + yeniden başlatma: engellendi | aramadan önce süreç: 2894, sonra: 2894 | stopped=false | ['opResumedActivity=ActivityRecord{227088242 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t2}']
+      01-02 09:53:48.599   615   615 I Telecom : Event: RecordEntry TC@1: SCREENING_BOUND, ComponentInfo{app.wearenear/com.guvenlihat.GuardScreeningService}❗
+
+ÇÖKME:
