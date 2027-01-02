@@ -1,0 +1,12 @@
+API 35
+ll
+Success
+  telefon uygulaması olmadan önce verilen: []
+  PENCERE 1 [permissioncontroller]: WeAreNear, varsayılan telefon uygulamanız olarak ayarlansın mı? | Telefon | Mevcut varsayılan | WeAreNear | İptal | Varsayılan olarak ayarla
+    seçilince: WeAreNear, varsayılan telefon uygulamanız olarak ayarlansın mı? | Telefon | Mevcut varsayılan | WeAreNear | Bu uygulamanın size bildirim göndermesine izin verilecek. Ayrıca Kamera, Kişiler, Mikrofon, Telefon ve SMS'inize erişebilecek | İptal | Varsayılan olarak ayarla
+    sonrasında kendiliğinden verilen: ['CALL_PHONE', 'POST_NOTIFICATIONS', 'READ_CALL_LOG', 'READ_CONTACTS', 'READ_PHONE_STATE', 'SEND_SMS', 'WRITE_CONTACTS']
+  son ekran: Adım 3 / 3 | Ayarları kilitleyelim | Ayarlar yanlışlıkla değişmesin diye en az 4 rakamlı bir PIN belirleyin. Yalnızca siz bilin. | PIN | PIN tekrar | Kaydet | Takıldınız mı? Bize yazın
+  son izinler: ['CALL_PHONE', 'POST_NOTIFICATIONS', 'READ_CALL_LOG', 'READ_CONTACTS', 'READ_PHONE_STATE', 'SEND_SMS', 'WRITE_CONTACTS']
+SONUÇ: 1 sistem penceresi, PIN adımına ulaştı: True
+
+ÇÖKME:
