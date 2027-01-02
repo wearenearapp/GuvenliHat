@@ -1,0 +1,16 @@
+    öndeki: topResumedActivity=ActivityRecord{1f1f4ea u0 com.google.android.contacts/com.google.android.apps.contacts.activities.ContactSelectionActivit
+  tr: OK   araya izin penceresi girmedi
+  tr: OK   elle yazma penceresi çıkmadı
+  tr: OK   kişi rehberden eklendi (telefonun ekranı)
+    öndeki: topResumedActivity=ActivityRecord{180753c u0 app.wearenear/com.guvenlihat.ContactsActivity t8}
+  tr: OK   araya izin penceresi girmedi
+  tr: OK   elle yazma penceresi çıkmadı
+  tr: OK   kişi rehberden eklendi (kendi listemiz)
+Güncelleme: önceden Türkçe kurulmuş, telefon İngilizce
+  tr: OK   Türkçe kaldı
+Felemenkçe telefon (ABD hattı)
+  en: OK   İngilizce açıldı
+Uygulama dili telefon ayarından Arapça yapılır
+  ar: OK   Arapça açıldı
+
+ÇÖKME KAYDI:
