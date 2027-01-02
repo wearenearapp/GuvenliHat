@@ -72,7 +72,8 @@ def full():
     contact('Emma', SAFE); install(); start()
     snap(); ns = dump()
     check(find(tr('Hangi telefonu koruyalım?'), ns=ns) is not None, 'ilk ekran telefonun dilinde, dil sorusu yok')
-    tap(tr('Bu telefonu')); snap(); tap(tr('Başlayalım')); time.sleep(2); snap()
+    tap(tr('Bu telefonu')); snap(); tap(tr('Başlayalım')); time.sleep(3); snap(); check(find(tr('SMS gönderilsin, rehberden seç')) is not None, 'kişi adımı ve yeni düğme')
+    tap(tr('Diğer ayarlara geç')); time.sleep(1); snap(); check(find(tr('Android bu pencerede kamera ve mikrofonu da sayar. {0} ikisini de kullanmaz.').replace('{0}', 'WeAreNear')) is not None, 'Başlat adımında kamera ve mikrofon açıklaması')
     roles(); start()
     check('>auto<' in prefs(), 'dil telefonu izliyor')
     setprefs({'setup_done': ('boolean', 'true'), 'notify_method': ('string', 'SMS'), 'limit_minutes': ('int', 1), 'safe_contacts': ('string', json.dumps([{'name': 'Emma', 'number': SAFE}]))})
@@ -134,8 +135,8 @@ def pick():
     contact('Emma', SAFE); C = ['com.google.android.contacts', 'com.android.contacts']
     for own in (False, True):
         for p in C: sh(f'pm {"disable-user --user 0" if own else "enable"} {p}')
-        adb('uninstall', PKG); adb('install', APK); start(); tap(tr('Bu telefonu')); tap(tr('Başlayalım')); time.sleep(2); tap(tr('Devam et')); time.sleep(2)
-        tap(tr('Kabul ediyorum, rehberden seç')); time.sleep(5); snap()
+        adb('uninstall', PKG); adb('install', APK); start(); tap(tr('Bu telefonu')); tap(tr('Başlayalım')); time.sleep(3)
+        tap(tr('SMS gönderilsin, rehberden seç')); time.sleep(5); snap()
         if own:
             for w in ('Allow', 'İzin ver', 'İZİN VER'):
                 n = find(w)

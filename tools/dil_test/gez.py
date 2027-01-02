@@ -49,7 +49,7 @@ def tap(text, part=False, scroll=0):
     log.append(f'{cur}: BULUNAMADI "{text}"'); snap(); return False
 def back(): adb('shell', 'input', 'keyevent', '4'); time.sleep(1)
 def wizard():
-    keys = ['✓ İzin verildi', 'Devam et', 'Başlat', 'Kabul ediyorum, rehberden seç', 'Otomatik başlatmayı aç', 'İzinleri aç', '✓ Yaptım', 'İzin ver', 'Kaydet', 'Diğer ayarlara geç']
+    keys = ['✓ İzin verildi', 'Devam et', 'Başlat', 'SMS gönderilsin, rehberden seç', 'Otomatik başlatmayı aç', 'İzinleri aç', '✓ Yaptım', 'İzin ver', 'Kaydet', 'Diğer ayarlara geç']
     for step in range(22):
         ns = dump()
         if find(ns, tr('Kişi Seçin')):

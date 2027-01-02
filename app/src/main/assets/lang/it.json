@@ -202,7 +202,7 @@
 "Sayfayı aç": "Apri la pagina",
 "Kısıtlanan ayarlara izin ver": "Consenti impostazioni con limitazioni",
 "Korumayı başlatın": "Attivi la protezione",
-"{0} aramaları süzebilmek için telefon uygulamanız olur. Rehberiniz ve aramalarınız yerinde kalır.\n\nÇıkan pencerede {0}'ı seçin, \"Varsayılan olarak ayarla\"ya dokunun.": "Nella finestra che appare scelga {0} e tocchi «Imposta come predefinita».",
+"{0} aramaları süzebilmek için telefon uygulamanız olur. Rehberiniz ve aramalarınız yerinde kalır.\n\nÇıkan pencerede {0}'ı seçin, \"Varsayılan olarak ayarla\"ya dokunun.": "{0} diventa la Sua app Telefono per poter filtrare le chiamate. I contatti e il registro chiamate restano al loro posto.\n\nNella finestra che appare scelga {0} e tocchi «Imposta come predefinita».",
 "Başlat": "Inizia",
 "Pencere çıkmadı": "Non è apparsa nessuna finestra",
 "İzin verin": "Conceda le autorizzazioni",
@@ -457,7 +457,8 @@
 "Aramalarınızı burada görmek için izin verin.": "Consenta l'accesso per vedere qui le Sue chiamate.",
 "Telefonuma WeAreNear'ı kurdum. Artık beni yalnızca rehberimdekiler arayabiliyor. Ücretsiz ve reklamsız, kurulumu yaklaşık 5 dakika. Siz de kurun: ": "Ho messo WeAreNear sul mio telefono. Ora possono chiamarmi solo i miei contatti. È gratis, senza pubblicità e si configura in circa 5 minuti. Mettetelo anche voi: ",
 "Oğlunuz, kızınız ya da güvendiğiniz bir yakınınız olabilir.\n\nRehberde kayıtlı olmayan numaralarla aramalar, rehbere eklenen kişiler ve Yardım çağrıları bu kişiye SMS ile bildirilir.": "Può essere Suo figlio, Sua figlia o un'altra persona di fiducia.\n\nLe chiamate con numeri che non sono nei contatti, i nuovi contatti e le richieste di aiuto vengono segnalati a questa persona via SMS.",
-"Kabul ediyorum, rehberden seç": "Accetto, scegli dai contatti",
+"SMS gönderilsin, rehberden seç": "Sì, invia SMS. Scegli contatto",
+"Android bu pencerede kamera ve mikrofonu da sayar. {0} ikisini de kullanmaz.": "In questa finestra Android cita anche la fotocamera e il microfono. {0} non usa né l'una né l'altro.",
 "{0} aramaları süzebilmek için telefon uygulamanız olur. Rehberiniz ve aramalarınız yerinde kalır.\n\nÇıkan pencerede \"Varsayılan\" yazan düğmeye dokunun.": "{0} diventa la Sua app Telefono per poter filtrare le chiamate. I contatti e il registro chiamate restano al loro posto.\n\nNella finestra che appare, tocchi il pulsante con la scritta «predefinita».",
 "Adınız": "Il Suo nome",
 "2. Adınız": "2. Il Suo nome"

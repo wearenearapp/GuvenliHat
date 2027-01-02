@@ -202,7 +202,7 @@
 "Sayfayı aç": "Ouvrir la page",
 "Kısıtlanan ayarlara izin ver": "Autoriser les paramètres restreints",
 "Korumayı başlatın": "Activez la protection",
-"{0} aramaları süzebilmek için telefon uygulamanız olur. Rehberiniz ve aramalarınız yerinde kalır.\n\nÇıkan pencerede {0}'ı seçin, \"Varsayılan olarak ayarla\"ya dokunun.": "Dans la fenêtre qui apparaît, choisissez {0} et appuyez sur « Définir par défaut ».",
+"{0} aramaları süzebilmek için telefon uygulamanız olur. Rehberiniz ve aramalarınız yerinde kalır.\n\nÇıkan pencerede {0}'ı seçin, \"Varsayılan olarak ayarla\"ya dokunun.": "{0} devient votre application Téléphone pour pouvoir filtrer les appels. Vos contacts et votre journal d'appels restent en place.\n\nDans la fenêtre qui apparaît, choisissez {0} et appuyez sur « Définir par défaut ».",
 "Başlat": "Commencer",
 "Pencere çıkmadı": "Aucune fenêtre n'est apparue",
 "İzin verin": "Accordez les autorisations",
@@ -457,7 +457,8 @@
 "Aramalarınızı burada görmek için izin verin.": "Autorisez l'accès pour voir vos appels ici.",
 "Telefonuma WeAreNear'ı kurdum. Artık beni yalnızca rehberimdekiler arayabiliyor. Ücretsiz ve reklamsız, kurulumu yaklaşık 5 dakika. Siz de kurun: ": "J'ai installé WeAreNear sur mon téléphone. Maintenant, seuls mes contacts peuvent m'appeler. C'est gratuit, sans publicité, et ça s'installe en 5 minutes environ. Installez-le aussi : ",
 "Oğlunuz, kızınız ya da güvendiğiniz bir yakınınız olabilir.\n\nRehberde kayıtlı olmayan numaralarla aramalar, rehbere eklenen kişiler ve Yardım çağrıları bu kişiye SMS ile bildirilir.": "Ce peut être votre fils, votre fille ou une autre personne de confiance.\n\nLes appels avec des numéros absents des contacts, les nouveaux contacts et les appels à l'aide sont signalés à cette personne par SMS.",
-"Kabul ediyorum, rehberden seç": "J'accepte, choisir dans les contacts",
+"SMS gönderilsin, rehberden seç": "Oui, par SMS. Choisir un contact",
+"Android bu pencerede kamera ve mikrofonu da sayar. {0} ikisini de kullanmaz.": "Dans cette fenêtre, Android mentionne aussi l'appareil photo et le micro. {0} n'utilise ni l'un ni l'autre.",
 "{0} aramaları süzebilmek için telefon uygulamanız olur. Rehberiniz ve aramalarınız yerinde kalır.\n\nÇıkan pencerede \"Varsayılan\" yazan düğmeye dokunun.": "{0} devient votre application Téléphone pour pouvoir filtrer les appels. Vos contacts et votre journal d'appels restent en place.\n\nDans la fenêtre qui s'affiche, touchez le bouton où il est écrit « par défaut ».",
 "Adınız": "Votre nom",
 "2. Adınız": "2. Votre nom"
