@@ -1,0 +1,39 @@
+API 35
+ll
+Success
+  OK   kilit yokken yabancı: engellendi | kilitli: False | süreç: 4110
+      01-02 09:44:25.262   554   554 I Telecom : Event: RecordEntry TC@1: SCREENING_BOUND, ComponentInfo{app.wearenear/com.guvenlihat.GuardScreeningService}❗
+      ry TC@1: SCREENING_COMPLETED, [Reject, logged, mCallBlockReason = 1, mCallScreeningAppName = WeAreNear, mCallScreeningComponentName = app.wearenear/com.guvenlihat.GuardScreeningService]: NCSSF.dC@AOQ❗
+  OK   kilit yokken kayıtlı: çaldı | kilitli: False | süreç: 4110
+      01-02 09:44:38.186   554   554 I Telecom : Event: RecordEntry TC@2: SCREENING_BOUND, ComponentInfo{app.wearenear/com.guvenlihat.GuardScreeningService}❗
+      TC@2: SCREENING_COMPLETED, [Allow, logged, notified, contact exists, mCallScreeningAppName = WeAreNear, mCallScreeningComponentName = app.wearenear/com.guvenlihat.GuardScreeningService]: NCSSF.aC@AP0❗
+Özet dosyası: <?xml version='1.0' encoding='utf-8' standalone='yes' ?> <map> <long name="emergency" value="0" /> <int name="digits" value="9" /> <string name="salt">12704a46-6c5f-43fe-a807-82735141cf0c</string> <set name="known"> <özet/> </set> <long name="relax" value="0" /> <boolean name="on" value="true" /> </map>
+Pin set to '1234'
+YENİDEN AÇILDI, kilit açılmadı. Kullanıcı kilitli: True
+  OK   KİLİTLİYKEN yabancı: engellendi | kilitli: True | süreç: 1582
+      01-02 09:45:44.107   554   554 I Telecom : Event: RecordEntry TC@1: SCREENING_BOUND, ComponentInfo{app.wearenear/com.guvenlihat.GuardScreeningService}❗
+      ry TC@1: SCREENING_COMPLETED, [Reject, logged, mCallBlockReason = 1, mCallScreeningAppName = WeAreNear, mCallScreeningComponentName = app.wearenear/com.guvenlihat.GuardScreeningService]: NCSSF.dC@AEo❗
+  OK   KİLİTLİYKEN kayıtlı: çaldı | kilitli: True | süreç: 1582
+      01-02 09:45:58.198   554   554 I Telecom : Event: RecordEntry TC@2: SCREENING_BOUND, ComponentInfo{app.wearenear/com.guvenlihat.GuardScreeningService}❗
+      nt: RecordEntry TC@2: SCREENING_COMPLETED, [Allow, logged, notified, mCallScreeningAppName = WeAreNear, mCallScreeningComponentName = app.wearenear/com.guvenlihat.GuardScreeningService]: NCSSF.aC@AFs❗
+  OK   KİLİTLİYKEN yabancı, ikinci kez: engellendi | kilitli: True | süreç: 1582
+      01-02 09:46:12.330   554   554 I Telecom : Event: RecordEntry TC@3: SCREENING_BOUND, ComponentInfo{app.wearenear/com.guvenlihat.GuardScreeningService}❗
+      ry TC@3: SCREENING_COMPLETED, [Reject, logged, mCallBlockReason = 1, mCallScreeningAppName = WeAreNear, mCallScreeningComponentName = app.wearenear/com.guvenlihat.GuardScreeningService]: NCSSF.dC@AI8❗
+      çöken süreçler: {}
+      telefon süreci: 956 | dosya kilidi: file encrypted
+Kilit açıldı: True
+  OK   kilit açılınca aileye SMS gitti (3 yeni)
+  OK   açılış haberi 1 kez gitti
+      SMS: Row: 0 body=WeAreNear (Protected person): The number 5550177043, which is not in the contacts, called and was blocked. [09:45]
+      SMS: Row: 1 body=WeAreNear (Protected person):  The phone was restarted. Last active before it turned off: 2 January 09:44. Battery: 100%. [09:46]
+      SMS: Row: 2 body=WeAreNear (Protected person): The number 5550177042, which is not in the contacts, called and was blocked. [09:44]
+  OK   kilit açıldıktan sonra yabancı: engellendi | kilitli: False | süreç: 1582
+      01-02 09:46:53.027   554   554 I Telecom : Event: RecordEntry TC@4: SCREENING_BOUND, ComponentInfo{app.wearenear/com.guvenlihat.GuardScreeningService}❗
+      ry TC@4: SCREENING_COMPLETED, [Reject, logged, mCallBlockReason = 1, mCallScreeningAppName = WeAreNear, mCallScreeningComponentName = app.wearenear/com.guvenlihat.GuardScreeningService]: NCSSF.dC@ARs❗
+  OK   kilit açıldıktan sonra kayıtlı: çaldı | kilitli: False | süreç: 1582
+      01-02 09:47:07.166   554   554 I Telecom : Event: RecordEntry TC@5: SCREENING_BOUND, ComponentInfo{app.wearenear/com.guvenlihat.GuardScreeningService}❗
+      TC@5: SCREENING_COMPLETED, [Allow, logged, notified, contact exists, mCallScreeningAppName = WeAreNear, mCallScreeningComponentName = app.wearenear/com.guvenlihat.GuardScreeningService]: NCSSF.aC@AT4❗
+Uygulama açılıyor: True
+SONUÇ: 0 hata
+
+ÇÖKME:
