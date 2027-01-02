@@ -1,0 +1,43 @@
+name: Kurulum pencereleri ölçümü
+on:
+  push:
+    branches: ['deneme/pencere']
+permissions:
+  contents: write
+jobs:
+  gez:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [29, 30, 31, 33, 34, 35, 36]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: "17"}
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Derle
+        run: |
+          mkdir -p ekranlar; chmod +x gradlew; ./gradlew assemblePlayDebug -q
+          pip install --break-system-packages pillow || pip install pillow
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Gez
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: ${{ matrix.api < 30 && 'x86' || 'x86_64' }}
+          ram-size: 3072M
+          profile: ${{ matrix.api < 31 && 'Nexus 5' || 'pixel_6' }}
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          script: API=${{ matrix.api }} python3 tools/dil_test/pencere.py
+      - name: Sonuç
+        if: always()
+        run: |
+          cd ekranlar; git init -q -b deneme/pencere-${{ matrix.api }}; git add -A
+          git -c user.name=WeAreNear -c user.email=destek@wearenear.app commit -qm "Yeniden başlatma sonucu (otomatik)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" deneme/pencere-${{ matrix.api }}
