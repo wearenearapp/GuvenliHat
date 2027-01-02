@@ -1,0 +1,31 @@
+API 34
+ll
+Success
+  sistem penceresi: WeAreNear Hafif, varsayılan arayan kimliği ve spam uygulamanız olarak ayarlansın mı? | Yok | Mevcut varsayılan | Telefon | WeAreNear Hafif | İptal | Varsayılan olarak ayarla
+  OK   arama süzme görevi tek pencereyle verildi
+  OK   telefon uygulaması değişmedi (com.google.android.dialer)
+  OK   sorulan izin yok, kendiliğinden gelen: ['POST_NOTIFICATIONS']
+  OK   ekranda Koruma Açık
+  OK   kayıtlı kişi: çaldı
+  OK   kayıtlı kişi, ülke kodlu: çaldı
+  OK   kayıtlı olmayan: engellendi
+  uygulama süreci: yok
+  OK   uygulama kapalıyken kayıtlı olmayan: engellendi
+  OK   uygulama kapalıyken kayıtlı: çaldı
+  OK   engellenen sayısı 2 (2)
+  OK   iki numara da listede görünüyor
+  OK   fayda görülünce aile sorusu
+  OK   üçüncü numara: engellendi
+  OK   telefonda bildirim çıktı
+  açılan ekran: topResumedActivity=ActivityRecord{77a8a35 u0 com.google.android.contacts/com.google.android.apps.contacts.editorlite.ContactsEditorlite t7} Failed to write whil
+  OK   rehbere eklenen artık: çaldı
+  OK   Arama Bekliyorum açıkken kayıtlı olmayan: çaldı
+  OK   bekleme bitince kayıtlı olmayan: engellendi
+  OK   telefon yeniden açılınca kayıtlı olmayan: engellendi
+  OK   telefon yeniden açılınca kayıtlı: çaldı
+  OK   TAM KORUMA kayıtlı olmayan: engellendi
+  OK   TAM KORUMA kayıtlı: çaldı
+  OK   tam korumada bir kez sayıldı (5 → 6)
+SONUÇ: 0 hata
+
+ÇÖKME:
