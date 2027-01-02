@@ -1,0 +1,65 @@
+API 28
+Performing Streamed Install
+Success
+kişi: usage: adb shell content [subcommand] [options]
+
+usage: adb shell content insert []
+kişi:  ['1']
+00 [app.wearenear] Hangi telefonu koruyalım? | WeAreNear, korunacak telefona kurulur. | Bu telefonu | Yakınımın telefonunu
+   → Bu telefonu
+01 [app.wearenear] Sizi yalnızca rehberinizdekiler arayabilir | ✓ | Kayıtlı olmayan numaralar arayamaz | 📦 | Kargo beklerken tek düğmeyle açarsınız | ❤️ | Bir sorun olursa yakınınızın haberi olur | ✓ | İstediğiniz an kapatabilirsiniz | Başlayalım | Şimdi değil
+   → Başlayalım
+02 [app.wearenear] Adım 1 / 3 | Kime haber verelim? | Oğlunuz, kızınız ya da güvendiğiniz bir yakınınız olabilir.  Rehberde  | Adınız | SMS gönderilsin, rehberden seç | Numarayı yaz
+   → SMS gönderilsin, rehberden seç
+03 [com.android.contacts] Bir kişi seçin | A | Aysekizim | MOBİL | 05990000000
+   → Aysekizim
+04 [app.wearenear] Adım 2 / 3 | Korumayı başlatın | WeAreNear aramaları süzebilmek için telefon uygulamanız olur. Rehberin | ✓ Bilgileriniz sizinle aileniz arasında kalır | Başlat | Diğer ayarlara geç
+   → Başlat
+05 [app.wearenear] Adım 2 / 3 | Korumayı başlatın | WeAreNear aramaları süzebilmek için telefon uygulamanız olur. Rehberin | ✓ Bilgileriniz sizinle aileniz arasında kalır | Başlat | Diğer ayarlara geç
+   !! Başlat sonrası pencere gelmedi
+   → Başlat
+06 [app.wearenear] Adım 2 / 3 | Korumayı başlatın | WeAreNear aramaları süzebilmek için telefon uygulamanız olur. Rehberin | ✓ Bilgileriniz sizinle aileniz arasında kalır | Başlat | Diğer ayarlara geç
+   !! Başlat sonrası pencere gelmedi
+   → Başlat
+07 [com.android.server.telecom] WeAreNear varsayılan Telefon uygulamanız yapılsın mı? | WeAreNear uygulaması üzerinden çağrı yapabilecek ve çağrıları her yönü | VARSAYILAN UYGULAMAYI AYARLA | İPTAL
+   → VARSAYILAN UYGULAMAYI AYARLA
+08 [app.wearenear] Adım 3 / 3 | Ayarları kilitleyelim | Ayarlar yanlışlıkla değişmesin diye en az 4 rakamlı bir PIN belirleyin | PIN | PIN tekrar | Kaydet | Takıldınız mı? Bize yazın
+   → Kaydet
+09 [app.wearenear] ✓ Koruma açık | Her şey hazır. Artık yalnızca rehberdeki kişiler arayabilir. | Güvenli kişilere (Aysekizim) "Kurulum tamamlandı" mesajı gönderildi. M | Tamam | 📤 Aile grubuna paylaş | Kurulum nasıl geçti? | 👍 Kolaydı | 🙋 Takıldım
+   → Tamam
+BİTİŞ EKRANI
+GÜVENLİ KİŞİ: [{&quot;name&quot;:&quot;Aysekizim&quot;,&quot;number&quot;:&quot;05990000000&quot;}] | yöntem SMS
+Telefon uygulaması: app.wearenear
+Yabancı arama çalıyor mu: False
+ANA EKRAN: WeAreNear | ✓ Koruma Açık | ⚙ Aile | Yardım | 3 saniye basılı tutun | ⏳  Arama Bekliyorum | 🛡 Şimdiye kadar 1 arama engellendi | Simgeyi yerine koyun | El alışkanlığıyla hep aynı yere dokunulur. Ana ekranda eski  | Rehber | Aramalar | Tuşlar
+
+ÇÖKME:
+
+01-02 09:50:57.492  1927  1927 F DEBUG   : Abort message: 'Status.cpp:149] Failed HIDL return status not checked: Status(EX_TRANSACTION_FAILED): 'DEAD_OBJECT: ''
+01-02 09:50:57.492  1927  1927 F DEBUG   :     eax 00000000  ebx 000006d0  ecx 000006d8  edx 00000006
+01-02 09:50:57.492  1927  1927 F DEBUG   :     edi 000006d0  esi f51b5048
+01-02 09:50:57.492  1927  1927 F DEBUG   :     ebp f3b7f1a8  esp f3b7f128  eip f5cfcb39
+01-02 09:50:57.499  1927  1927 F DEBUG   : 
+01-02 09:50:57.499  1927  1927 F DEBUG   : backtrace:
+01-02 09:50:57.499  1927  1927 F DEBUG   :     #00 pc 00000b39  [vdso:f5cfc000] (__kernel_vsyscall+9)
+01-02 09:50:57.499  1927  1927 F DEBUG   :     #01 pc 0001fdf8  /system/lib/libc.so (syscall+40)
+01-02 09:50:57.499  1927  1927 F DEBUG   :     #02 pc 00022ed3  /system/lib/libc.so (abort+115)
+01-02 09:50:57.499  1927  1927 F DEBUG   :     #03 pc 00006f85  /system/lib/libbase.so (android::base::DefaultAborter(char const*)+37)
+01-02 09:50:57.499  1927  1927 F DEBUG   :     #04 pc 00008433  /system/lib/libbase.so (_ZNSt3__110__function6__funcIPFvPKcENS_9allocatorIS5_EES4_EclEOS3_+35)
+01-02 09:50:57.499  1927  1927 F DEBUG   :     #05 pc 00007ccc  /system/lib/libbase.so (android::base::LogMessage::~LogMessage()+828)
+01-02 09:50:57.499  1927  1927 F DEBUG   :     #06 pc 0001bbf2  /system/lib/libhidlbase.so (android::hardware::details::return_status::~return_status()+290)
+01-02 09:50:57.499  1927  1927 F DEBUG   :     #07 pc 0004f68b  /system/lib/libsurfaceflinger.so (android::Hwc2::impl::Composer::getColorModes(unsigned long long, std::__1::vector<android::hardware::graphics::common::V1_1::ColorMode, std::__1::allocator<android::hardware::graphics::common::V1_1::ColorMode>>*)+219)
+01-02 09:50:57.499  1927  1927 F DEBUG   :     #08 pc 00062618  /system/lib/libsurfaceflinger.so (android::HWComposer::getColorModes(int) const+120)
+01-02 09:50:57.499  1927  1927 F DEBUG   :     #09 pc 0009809b  /system/lib/libsurfaceflinger.so (android::SurfaceFlinger::getDisplayColorModes(android::sp<android::IBinder> const&, android::Vector<android::hardware::graphics::common::V1_1::ColorMode>*)+187)
+01-02 09:50:57.499  1927  1927 F DEBUG   :     #10 pc 000610d4  /system/lib/libgui.so (android::BnSurfaceComposer::onTransact(unsigned int, android::Parcel const&, android::Parcel*, unsigned int)+5748)
+01-02 09:50:57.499  1927  1927 F DEBUG   :     #11 pc 000a5ef5  /system/lib/libsurfaceflinger.so (android::SurfaceFlinger::onTransact(unsigned int, android::Parcel const&, android::Parcel*, unsigned int)+293)
+01-02 09:50:57.500  1927  1927 F DEBUG   :     #12 pc 000a6840  /system/lib/libsurfaceflinger.so (non-virtual thunk to android::SurfaceFlinger::onTransact(unsigned int, android::Parcel const&, android::Parcel*, unsigned int)+48)
+01-02 09:50:57.500  1927  1927 F DEBUG   :     #13 pc 0003720c  /system/lib/libbinder.so (android::BBinder::transact(unsigned int, android::Parcel const&, android::Parcel*, unsigned int)+108)
+01-02 09:50:57.500  1927  1927 F DEBUG   :     #14 pc 0004587f  /system/lib/libbinder.so (android::IPCThreadState::executeCommand(int)+671)
+01-02 09:50:57.500  1927  1927 F DEBUG   :     #15 pc 000454dd  /system/lib/libbinder.so (android::IPCThreadState::getAndExecuteCommand()+173)
+01-02 09:50:57.500  1927  1927 F DEBUG   :     #16 pc 00045d58  /system/lib/libbinder.so (android::IPCThreadState::joinThreadPool(bool)+72)
+01-02 09:50:57.500  1927  1927 F DEBUG   :     #17 pc 00070f59  /system/lib/libbinder.so (android::PoolThread::threadLoop()+41)
+01-02 09:50:57.500  1927  1927 F DEBUG   :     #18 pc 0000e616  /system/lib/libutils.so (android::Thread::_threadLoop(void*)+326)
+01-02 09:50:57.500  1927  1927 F DEBUG   :     #19 pc 0000df76  /system/lib/libutils.so (thread_data_t::trampoline(thread_data_t const*)+246)
+01-02 09:50:57.500  1927  1927 F DEBUG   :     #20 pc 0008f065  /system/lib/libc.so (__pthread_start(void*)+53)
+01-02 09:50:57.500  1927  1927 F DEBUG   :     #21 pc 0002485b  /system/lib/libc.so (__start_thread+75)
