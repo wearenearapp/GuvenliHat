@@ -1,0 +1,40 @@
+API 30
+Performing Streamed Install
+Success
+00 [app.wearenear] Hangi telefonu koruyalım? | WeAreNear, korunacak telefona kurulur. | Bu telefonu | Yakınımın telefonunu
+   → Bu telefonu
+01 [app.wearenear] Sizi yalnızca rehberinizdekiler arayabilir | ✓ | Kayıtlı olmayan numaralar arayamaz | 📦 | Kargo beklerken tek düğmeyle açarsınız | ❤️ | Bir sorun olursa yakınınızın haberi olur | ✓ | İstediğiniz an kapatabilirsiniz | Başlayalım | Şimdi değil
+   → Başlayalım
+02 [app.wearenear] Adım 1 / 3 | Kime haber verelim? | Oğlunuz, kızınız ya da güvendiğiniz bir yakınınız olabilir.  Rehberde  | Adınız | SMS gönderilsin, rehberden seç | Numarayı yaz
+   → Numarayı yaz
+03 [app.wearenear] Güvenli kişi ekle | Ad (ör. Ayşe) | Numara (05xx...) | VAZGEÇ | EKLE
+   → EKLE
+04 [app.wearenear] Adım 2 / 3 | Korumayı başlatın | WeAreNear aramaları süzebilmek için telefon uygulamanız olur. Rehberin | ✓ Bilgileriniz sizinle aileniz arasında kalır | Başlat | Diğer ayarlara geç
+   → Başlat
+05 [com.google.android.permissioncontroller] WeAreNear, varsayılan telefon uygulamanız olarak ayarlansın mı? | Telefon | Mevcut varsayılan | WeAreNear | İptal | Varsayılan olarak ayarla
+   → Varsayılan olarak ayarla
+06 [app.wearenear] Adım 3 / 3 | Ayarları kilitleyelim | Ayarlar yanlışlıkla değişmesin diye en az 4 rakamlı bir PIN belirleyin | PIN | PIN tekrar | Kaydet | Takıldınız mı? Bize yazın
+   → Kaydet
+07 [app.wearenear] ✓ Koruma açık | Her şey hazır. Artık yalnızca rehberdeki kişiler arayabilir. | Güvenli kişilere (Kizim) "Kurulum tamamlandı" mesajı gönderildi. Mesaj | Tamam | 📤 Aile grubuna paylaş | Kurulum nasıl geçti? | 👍 Kolaydı | 🙋 Takıldım
+   → Tamam
+BİTİŞ EKRANI
+GÜVENLİ KİŞİ: [{&quot;name&quot;:&quot;Kizim&quot;,&quot;number&quot;:&quot;05990000000&quot;}] | yöntem SMS
+Telefon uygulaması: name=android.app.role.DIALER
+        holders=app.wearenear
+      }
+      {
+Arama süzme: name=android.app.role.CALL_SCREENING
+      }
+      {
+        name=android.app.role.SYSTEM_GALLERY
+Yabancı arama çalıyor mu: False
+ANA EKRAN: WeAreNear | ✓ Koruma Açık | ⚙ Aile | Yardım | 3 saniye basılı tutun | ⏳  Arama Bekliyorum | 🛡 Şimdiye kadar 1 arama engellendi | Simgeyi yerine koyun | El alışkanlığıyla hep aynı yere dokunulur. Ana ekranda eski  | Rehber | Aramalar | Tuşlar
+ÖNCE [('READ_CALL_LOG', 'true', ' USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT|RESTRICTION_SYSTEM_EXEMPT|GRANTED_BY_ROLE'), ('SEND_SMS', 'true', ' USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT|RESTRICTION_SYSTEM_EXEMPT|GRANTED_BY_ROLE'), ('CALL_PHONE', 'true', ' USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|GRANTED_BY_ROLE'), ('READ_CONTACTS', 'true', ' USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|GRANTED_BY_ROLE')]
+SONRA [('READ_CALL_LOG', 'false', ' USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT'), ('SEND_SMS', 'false', ' USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT'), ('CALL_PHONE', 'false', ' USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED'), ('READ_CONTACTS', 'false', ' USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED')] | Unknown command: get-role-holders
+SMS (günlük kontrol): Row: 0 body=WeAreNear (Korunan kisi): Rehberde kayitli olmayan 5550177042 numarasi aradi, arama engellendi. [09:52]
+Row: 1 body=WeAreNear (Korunan kisi): Kurulum tamamlandi, koruma acik  Rehberde kayi
+Bildirim: True
+SMS (açılınca): Row: 0 body=WeAreNear (Korunan kisi): Rehberde kayitli olmayan 5550177042 numarasi aradi, arama engellendi. [09:52]
+Row: 1 body=WeAreNear (Korunan kisi): Kurulum tamamlandi, koruma acik  Rehberde kayi
+
+ÇÖKME:
