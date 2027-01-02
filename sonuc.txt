@@ -1,0 +1,41 @@
+API 34
+Performing Streamed Install
+Success
+kişi:  ['1']
+00 [app.wearenear] Hangi telefonu koruyalım? | WeAreNear, korunacak telefona kurulur. | Bu telefonu | Yakınımın telefonunu
+   → Bu telefonu
+01 [app.wearenear] Sizi yalnızca rehberinizdekiler arayabilir | ✓ | Kayıtlı olmayan numaralar arayamaz | 📦 | Kargo beklerken tek düğmeyle açarsınız | ❤️ | Bir sorun olursa yakınınızın haberi olur | ✓ | İstediğiniz an kapatabilirsiniz | Başlayalım | Şimdi değil
+   → Başlayalım
+02 [app.wearenear] Adım 1 / 3 | Kime haber verelim? | Oğlunuz, kızınız ya da güvendiğiniz bir yakınınız olabilir.  Rehberde  | Adınız | SMS gönderilsin, rehberden seç | Numarayı yaz | Diğer ayarlara geç | Takıldınız mı? Bize yazın
+   → SMS gönderilsin, rehberden seç
+03 [com.google.android.contacts] Bir kişi seçin | A | Aysekizim | Mobil | 05990000000
+   → Aysekizim
+04 [app.wearenear] Adım 2 / 3 | Korumayı başlatın | WeAreNear aramaları süzebilmek için telefon uygulamanız olur. Rehberin | Android bu pencerede kamera ve mikrofonu da sayar. WeAreNear ikisini d | ✓ Bilgileriniz sizinle aileniz arasında kalır | Başlat | Diğer ayarlara geç | Takıldınız mı? Bize yazın
+   → Başlat
+05 [com.google.android.permissioncontroller] WeAreNear, varsayılan telefon uygulamanız olarak ayarlansın mı? | Telefon | Mevcut varsayılan | WeAreNear | İptal | Varsayılan olarak ayarla
+   → Varsayılan olarak ayarla
+06 [app.wearenear] Adım 3 / 3 | Ayarları kilitleyelim | Ayarlar yanlışlıkla değişmesin diye en az 4 rakamlı bir PIN belirleyin | PIN | PIN tekrar | Kaydet | Takıldınız mı? Bize yazın
+   → Kaydet
+07 [app.wearenear] ✓ Koruma açık | Her şey hazır. Artık yalnızca rehberdeki kişiler arayabilir. | Güvenli kişilere (Aysekizim) "Kurulum tamamlandı" mesajı gönderildi. M | Tamam | 📤 Aile grubuna paylaş | Kurulum nasıl geçti? | 👍 Kolaydı | 🙋 Takıldım | Ayarları kontrol et
+   → Tamam
+BİTİŞ EKRANI
+GÜVENLİ KİŞİ: [{&quot;name&quot;:&quot;Aysekizim&quot;,&quot;number&quot;:&quot;05990000000&quot;}] | yöntem SMS
+Telefon uygulaması: name=android.app.role.DIALER
+        holders=app.wearenear
+      }
+      {
+Arama süzme: name=android.app.role.CALL_SCREENING
+      }
+      {
+        name=android.app.role.SYSTEM_NOTIFICATION_INTELLIGENCE
+Yabancı arama çalıyor mu: False
+ANA EKRAN: WeAreNear | ✓ Koruma Açık | ⚙ Aile | Yardım | 3 saniye basılı tutun | ⏳  Arama Bekliyorum | 🛡 Şimdiye kadar 1 arama engellendi | Simgeyi yerine koyun | El alışkanlığıyla hep aynı yere dokunulur. Ana ekranda eski  | ✓ Yaptım | Yakınlarım | A | Rehber | Aramalar | Tuşlar
+ÖNCE [('POST_NOTIFICATIONS', 'true', ' USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|GRANTED_BY_ROLE'), ('READ_CALL_LOG', 'true', ' USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT|RESTRICTION_SYSTEM_EXEMPT|GRANTED_BY_ROLE'), ('SEND_SMS', 'true', ' USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT|RESTRICTION_SYSTEM_EXEMPT|GRANTED_BY_ROLE'), ('CALL_PHONE', 'true', ' USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|GRANTED_BY_ROLE'), ('READ_CONTACTS', 'true', ' USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|GRANTED_BY_ROLE')]
+SONRA [('POST_NOTIFICATIONS', 'false', ' USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED'), ('READ_CALL_LOG', 'false', ' USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT'), ('SEND_SMS', 'false', ' USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT'), ('CALL_PHONE', 'false', ' USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED'), ('READ_CONTACTS', 'false', ' USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED')] | com.google.android.dialer
+SMS (günlük kontrol): Row: 0 body=WeAreNear (Korunan kisi): Rehberde kayitli olmayan 5550177042 numarasi aradi, arama engellendi. [09:52]
+Row: 1 body=WeAreNear (Korunan kisi): Kurulum tamamlandi, koruma acik  Rehberde kayi
+Bildirim: False
+SMS (açılınca): Row: 0 body=WeAreNear (Korunan kisi): Rehberde kayitli olmayan 5550177042 numarasi aradi, arama engellendi. [09:52]
+Row: 1 body=WeAreNear (Korunan kisi): Kurulum tamamlandi, koruma acik  Rehberde kayi
+
+ÇÖKME:
