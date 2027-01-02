@@ -10,6 +10,8 @@ import android.os.Bundle
 import android.text.InputType
 import android.view.Gravity
 import android.view.View
+import android.view.WindowManager
+import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.RadioButton
@@ -66,12 +68,25 @@ class SettingsActivity : BaseActivity() {
     private var notifyPending = false
     private var notifyPicked = false
 
+    /** Android 8: numara yazma penceresi kapanınca klavye açık kalıp "Başlat" düğmesini örtmesin. */
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && Build.VERSION.SDK_INT < Build.VERSION_CODES.P && currentFocus !is EditText) {
+            getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(window.decorView.windowToken, 0)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
         prefs.initSetupState()
         root = Ui.column(this, 16)
         val sc = Ui.scroll(this, root)
+        // Android 8 ilk yazı kutusuna kendiliğinden odaklanıp klavyeyi açıyor, klavye kurulum düğmelerini kapatıyordu
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+            @Suppress("DEPRECATION")
+            window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN or WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        }
         setContentView(sc)
         Ui.edgeToEdge(this, sc)
         if (prefs.stepState("summary") == "sending") prefs.setStepState("summary", "")
