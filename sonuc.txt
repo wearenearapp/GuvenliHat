@@ -1,0 +1,48 @@
+ar-EG
+  ar: OK   ilk ekran telefonun dilinde, dil sorusu yok
+  ar: OK   kişi adımı ve yeni düğme
+  ar: OK   Başlat adımında kamera ve mikrofon açıklaması
+  ar: OK   dil telefonu izliyor
+  ar: OK   ana ekran, koruma açık
+  ar: OK   Yardım: kısa dokunuş ve 2,3 sn basış çağrı göndermedi
+  ar: OK   ayarlarda dil menüsü yok
+  ar: OK   rehberde kayıtlı olmayan numara çalmadı
+    Süzgeç rolü: []
+    01-02 09:43:43.755   521   895 I RoleUserState: Added new role: android.app.role.CALL_SCREENING
+    ing.CallScreeningServiceFilter@1496fd1: null scheduled.: (...->CS.crCo->H.CS.crCo->H.CS.crCo.pICR)->CSW.hCCC->ICFG.sF->ICFG.sF->ICFG.sF->CILH.sL->CILH.oQC->BCF.gBS->BCF.gBS->ICFG.sF(cap/cast)@E-E-AOI❗
+    e, result: [Allow, logged, notified].: (...->CS.crCo->H.CS.crCo->H.CS.crCo.pICR)->CSW.hCCC->ICFG.sF->ICFG.sF->ICFG.sF->CILH.sL->CILH.oQC->BCF.gBS->BCF.gBS->ICFG.sF->ICFG.sF->ICFG.sF(cap/cast)@E-E-AOI❗
+    ter@8fc7a36: app.wearenear scheduled.: (...->CS.crCo->H.CS.crCo->H.CS.crCo.pICR)->CSW.hCCC->ICFG.sF->ICFG.sF->ICFG.sF->CILH.sL->CILH.oQC->BCF.gBS->BCF.gBS->ICFG.sF->ICFG.sF->ICFG.sF(cap/cast)@E-E-AOI❗
+    01-02 09:46:02.261  4420  4420 I Telecom : Event: RecordEntry TC@1: SCREENING_BOUND, ComponentInfo{app.wearenear/com.guvenlihat.GuardScreeningService}❗
+    01-02 09:46:02.261  4420  4420 I Telecom : CallScreeningServiceConnection: Binding completed.❗
+    ry TC@1: SCREENING_COMPLETED, [Reject, logged, mCallBlockReason = 1, mCallScreeningAppName = WeAreNear, mCallScreeningComponentName = app.wearenear/com.guvenlihat.GuardScreeningService]: NCSSF.dC@AOQ❗
+    enear done, result: [Reject, logged, mCallBlockReason = 1, mCallScreeningAppName = WeAreNear, mCallScreeningComponentName = app.wearenear/com.guvenlihat.GuardScreeningService].: NCSSF.dC->ICFG.sF@AOQ❗
+    : [Reject, logged, mCallBlockReason = 1, mCallScreeningAppName = WeAreNear, mCallScreeningComponentName = app.wearenear/com.guvenlihat.GuardScreeningService].: NCSSF.dC->ICFG.sF->ICFG.sF->ICFG.sF@AOQ❗
+    01-02 09:46:02.298  4420  9336 I Telecom : CallsManager: onCallScreeningCompleted: blocked call, adding to call log.: NCSSF.dC->ICFG.sF->ICFG.sF->ICFG.sF@AOQ🔒
+    ingService$CallResponse@41f24338, mCallScreeningPackageName='ComponentInfo{app.wearenear/com.guvenlihat.GuardScreeningService}'}): (NCSSF.dC->ICFG.sF->ICFG.sF->ICFG.sF)->CS.oCFC->H.CS.oCFC(cast)@E-AOQ
+    D, [Reject, logged, mCallBlockReason = 1, mCallScreeningAppName = WeAreNear, mCallScreeningComponentName = app.wearenear/com.guvenlihat.GuardScreeningService]: NCSSF.dC->ICFG.sF->ICFG.sF->ICFG.sF@AOQ🔒
+  ar: OK   engelleme SMS yakına gitti
+    SMS: Row: 0 body=WeAreNear (الشخص المحمي): اتصل الرقم 5550177042 غير المحفوظ في جهات الاتصال، وتم حظر المكالمة. [09:46]
+  ar: OK   rehberdeki kişi (+1 yazımıyla) çaldı
+  ar: OK   adı göründü
+  ar: OK   açıldı
+  ar: OK   yeni eklenen uyarısı
+  ar: OK   süre dolunca kesildi
+  ar: OK   yakın kendiliğinden arandı
+    SMS: Row: 0 body=WeAreNear (الشخص المحمي): استمرت المكالمة مع Police (5550188099، أُضيف حديثاً إلى جهات الاتصال) مدة 1 دقيقة ثم أُنهيت. يرجى الاتصال للاطمئنان. [09:48]
+    Row: 1 body=WeAreNear (الشخص المحمي): مكالمة مع Police (5550188099)، أُضيف إلى جهات الاتصال خلال آخر 24 ساعة: مكالمة واردة. [09:47]
+    Row: 2 body=WeAreNear (الشخص المحمي): أُضيفت جهة اتصال جديدة: Police (550188099). [09:47]
+    Row: 3 body=WeAreNear (الشخص المحمي): اتصل الرقم 5550177042 غير المحفوظ في جهات الاتصال، وتم حظر المكالمة. [09:46]
+  ar: OK   Yardım: 3 saniye basınca çağrı gitti
+  ar: OK   Yardım yazısı var (1.0)
+  ar: OK   Yardım yazısı var (1.3)
+  ar: OK   Yardım yazısı var (1.6)
+    SMS izni önce: android.permission.POST_NOTIFICATIONS: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED] android.permission.READ_CALL_LOG: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT|RESTRICTION_SYSTEM_EXEMPT] android.permission.SEND_SMS: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT|RESTRICTION_SYSTEM_EXEMPT] android.permission.READ_CONTACTS: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+    SMS izni sonra: android.permission.POST_NOTIFICATIONS: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED] android.permission.READ_CALL_LOG: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT] android.permission.SEND_SMS: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT] android.permission.READ_CONTACTS: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED] | com.google.android.dialer
+    SMS: Row: 0 body=WeAreNear (الشخص المحمي): الحماية متوقفة الآن: لم يعد WeAreNear يستقبل المكالمات. يرجى تفقد الهاتف. [09:50]
+Row: 1 body=WeAreNear (الشخص المحمي):  طلب مساعدة! تم الضغط على زر المساعدة في الهاتف. جارٍ الاتصال بـ Emma. البطارية: 100%. [09:48]
+Row: 2 body=WeAreNear (الشخص المحمي): استمرت ال
+    SMS sayısı: 6
+  ar: OK   koruma kapanınca telefonda bildirim çıktı
+  ar: OK   ana ekranda düğme var
+
+ÇÖKME KAYDI:
