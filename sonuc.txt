@@ -1,0 +1,7 @@
+API 29
+ll
+Success
+  OK   Android 10: eski kurulum açıldı
+SONUÇ: 0 hata
+
+ÇÖKME:
