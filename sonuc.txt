@@ -1,0 +1,76 @@
+pt-PT
+  pt: OK   ilk ekran telefonun dilinde, dil sorusu yok
+  pt: OK   kişi adımı ve yeni düğme
+  pt: OK   Başlat adımında kamera ve mikrofon açıklaması
+  pt: OK   dil telefonu izliyor
+  pt: OK   ana ekran, koruma açık
+  pt: OK   Yardım: kısa dokunuş ve 2,3 sn basış çağrı göndermedi
+  pt: OK   ayarlarda dil menüsü yok
+  pt: OK   rehberde kayıtlı olmayan numara çalmadı
+    Süzgeç rolü: []
+    01-02 09:43:47.929   517   532 I RoleUserState: Added new role: android.app.role.CALL_SCREENING
+    ing.CallScreeningServiceFilter@3612c28: null scheduled.: (...->CS.crCo->H.CS.crCo->H.CS.crCo.pICR)->CSW.hCCC->ICFG.sF->ICFG.sF->ICFG.sF->CILH.sL->CILH.oQC->BCF.gBS->BCF.gBS->ICFG.sF(cap/cast)@E-E-APM❗
+    e, result: [Allow, logged, notified].: (...->CS.crCo->H.CS.crCo->H.CS.crCo.pICR)->CSW.hCCC->ICFG.sF->ICFG.sF->ICFG.sF->CILH.sL->CILH.oQC->BCF.gBS->BCF.gBS->ICFG.sF->ICFG.sF->ICFG.sF(cap/cast)@E-E-APM❗
+    ter@ac42d41: app.wearenear scheduled.: (...->CS.crCo->H.CS.crCo->H.CS.crCo.pICR)->CSW.hCCC->ICFG.sF->ICFG.sF->ICFG.sF->CILH.sL->CILH.oQC->BCF.gBS->BCF.gBS->ICFG.sF->ICFG.sF->ICFG.sF(cap/cast)@E-E-APM❗
+    01-02 09:46:05.381  4364  4364 I Telecom : Event: RecordEntry TC@1: SCREENING_BOUND, ComponentInfo{app.wearenear/com.guvenlihat.GuardScreeningService}❗
+    01-02 09:46:05.381  4364  4364 I Telecom : CallScreeningServiceConnection: Binding completed.❗
+    ry TC@1: SCREENING_COMPLETED, [Reject, logged, mCallBlockReason = 1, mCallScreeningAppName = WeAreNear, mCallScreeningComponentName = app.wearenear/com.guvenlihat.GuardScreeningService]: NCSSF.dC@APU❗
+    enear done, result: [Reject, logged, mCallBlockReason = 1, mCallScreeningAppName = WeAreNear, mCallScreeningComponentName = app.wearenear/com.guvenlihat.GuardScreeningService].: NCSSF.dC->ICFG.sF@APU❗
+    : [Reject, logged, mCallBlockReason = 1, mCallScreeningAppName = WeAreNear, mCallScreeningComponentName = app.wearenear/com.guvenlihat.GuardScreeningService].: NCSSF.dC->ICFG.sF->ICFG.sF->ICFG.sF@APU❗
+    01-02 09:46:05.416  4364  9484 I Telecom : CallsManager: onCallScreeningCompleted: blocked call, adding to call log.: NCSSF.dC->ICFG.sF->ICFG.sF->ICFG.sF@APU🔒
+    D, [Reject, logged, mCallBlockReason = 1, mCallScreeningAppName = WeAreNear, mCallScreeningComponentName = app.wearenear/com.guvenlihat.GuardScreeningService]: NCSSF.dC->ICFG.sF->ICFG.sF->ICFG.sF@APU🔒
+    ingService$CallResponse@41f24338, mCallScreeningPackageName='ComponentInfo{app.wearenear/com.guvenlihat.GuardScreeningService}'}): (NCSSF.dC->ICFG.sF->ICFG.sF->ICFG.sF)->CS.oCFC->H.CS.oCFC(cast)@E-APU
+  pt: OK   engelleme SMS yakına gitti
+    SMS: Row: 0 body=WeAreNear (Pessoa protegida): Chamada recebida do número 5550177042, não guardado nos contactos, bloqueada. [09:46]
+  pt: OK   rehberdeki kişi (+1 yazımıyla) çaldı
+  pt: OK   adı göründü
+  pt: OK   açıldı
+  pt: OK   yeni eklenen uyarısı
+  pt: OK   süre dolunca kesildi
+  pt: OK   yakın kendiliğinden arandı
+    SMS: Row: 0 body=WeAreNear (Pessoa protegida): Falou 1 minutos com Police (5550188099, adicionado há pouco aos contactos) e a chamada foi terminada. Ligue para saber se está tudo bem. [09:48]
+    Row: 1 body=WeAreNear (Pessoa protegida): Chamada com Police (5550188099), adicionado aos contactos nas últimas 24 horas: recebida. [09:47]
+    Row: 2 body=WeAreNear (Pessoa protegida): Novo contacto adicionado: Police (550188099). [09:47]
+    Row: 3 body=WeAreNear (Pessoa protegida): Chamada recebida do número 5550177042, não guardado nos contactos, bloqueada. [09:46]
+  pt: OK   Yardım: 3 saniye basınca çağrı gitti
+  pt: OK   Yardım yazısı var (1.0)
+  pt: OK   Yardım yazısı var (1.3)
+  pt: OK   Yardım yazısı var (1.6)
+    SMS izni önce: android.permission.POST_NOTIFICATIONS: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED] android.permission.READ_CALL_LOG: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT|RESTRICTION_SYSTEM_EXEMPT] android.permission.SEND_SMS: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT|RESTRICTION_SYSTEM_EXEMPT] android.permission.READ_CONTACTS: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+    SMS izni sonra: android.permission.POST_NOTIFICATIONS: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED] android.permission.READ_CALL_LOG: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT] android.permission.SEND_SMS: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT] android.permission.READ_CONTACTS: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED] | com.google.android.dialer
+    SMS: Row: 0 body=WeAreNear (Pessoa protegida): ATENCÃO: WeAreNear já não é a aplicacão de telefone predefinida, a protecão está desligada! [09:50]
+Row: 1 body=WeAreNear (Pessoa protegida):  PEDE AJUDA! Carregou no botão de ajuda do telefone. A ligar a Emma. Bateria: 100%. [09:48]
+Row: 2 body=WeAreNear (P
+    SMS sayısı: 6
+  pt: OK   koruma kapanınca telefonda bildirim çıktı
+  pt: OK   ana ekranda düğme var
+
+ÇÖKME KAYDI:
+fGKMZL15VPiQ==/WebViewGoogle.apk (gP.b+38)
+01-02 09:44:05.118  2890  2890 F DEBUG   :       #07 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+01-02 09:44:05.119  2890  2890 F DEBUG   :       #08 pc 00000000000f05ee  /data/app/~~JK8M8_PNvQJbfiYIiuxFmg==/com.google.android.webview-_ACUVic5BZfGKMZL15VPiQ==/WebViewGoogle.apk (ta.<init>+18)
+01-02 09:44:05.119  2890  2890 F DEBUG   :       #09 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+01-02 09:44:05.119  2890  2890 F DEBUG   :       #10 pc 000000000026df8a  /data/app/~~JK8M8_PNvQJbfiYIiuxFmg==/com.google.android.webview-_ACUVic5BZfGKMZL15VPiQ==/WebViewGoogle.apk (com.android.webview.chromium.WebViewChromiumFactoryProvider.getCookieManager+26)
+01-02 09:44:05.119  2890  2890 F DEBUG   :       #11 pc 00000000007acc5a  /system/framework/x86_64/boot-framework.oat (android.webkit.CookieManager.getInstance+74) (BuildId: e4c2202f7e80276bcdbfa046249d896342205aa9)
+01-02 09:44:05.119  2890  2890 F DEBUG   :       #12 pc 000000000036ec95  /apex/com.android.art/lib64/libart.so (nterp_helper+165) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+01-02 09:44:05.119  2890  2890 F DEBUG   :       #13 pc 0000000000437b1a  /product/priv-app/Velvet/Velvet.apk (com.google.android.libraries.web.webview.i.a.a.a.invokeSuspend+10)
+01-02 09:44:05.119  2890  2890 F DEBUG   :       #14 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+01-02 09:44:05.119  2890  2890 F DEBUG   :       #15 pc 00000000000da95e  /product/priv-app/Velvet/Velvet.apk (i.c.b.a.a.resumeWith+26)
+01-02 09:44:05.119  2890  2890 F DEBUG   :       #16 pc 00000000003707e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+01-02 09:44:05.119  2890  2890 F DEBUG   :       #17 pc 0000000000147c9c  /product/priv-app/Velvet/Velvet.apk (kotlinx.coroutines.bk.run+216)
+01-02 09:44:05.119  2890  2890 F DEBUG   :       #18 pc 00000000003707e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+01-02 09:44:05.119  2890  2890 F DEBUG   :       #19 pc 0000000000504188  /product/priv-app/Velvet/Velvet.apk (com.google.apps.tiktok.coroutines.f.run+4)
+01-02 09:44:05.119  2890  2890 F DEBUG   :       #20 pc 00000000003707e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+01-02 09:44:05.119  2890  2890 F DEBUG   :       #21 pc 00000000003bcef0  /product/priv-app/Velvet/Velvet.apk (com.google.android.libraries.i.ae.run+4)
+01-02 09:44:05.119  2890  2890 F DEBUG   :       #22 pc 00000000002f2a29  /system/framework/x86_64/boot.oat (java.util.concurrent.ThreadPoolExecutor.runWorker+857) (BuildId: c78b6b6270062f2e659e76e5f8dac6d757f47ca6)
+01-02 09:44:05.119  2890  2890 F DEBUG   :       #23 pc 00000000002ef4f4  /system/framework/x86_64/boot.oat (java.util.concurrent.ThreadPoolExecutor$Worker.run+68) (BuildId: c78b6b6270062f2e659e76e5f8dac6d757f47ca6)
+01-02 09:44:05.119  2890  2890 F DEBUG   :       #24 pc 000000000037084a  /apex/com.android.art/lib64/libart.so (nterp_helper+7258) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+01-02 09:44:05.119  2890  2890 F DEBUG   :       #25 pc 00000000003c058a  /product/priv-app/Velvet/Velvet.apk (com.google.android.libraries.i.k.run+14)
+01-02 09:44:05.119  2890  2890 F DEBUG   :       #26 pc 00000000003707e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+01-02 09:44:05.119  2890  2890 F DEBUG   :       #27 pc 00000000003c0a5e  /product/priv-app/Velvet/Velvet.apk (com.google.android.libraries.i.p.run+46)
+01-02 09:44:05.119  2890  2890 F DEBUG   :       #28 pc 0000000000175324  /system/framework/x86_64/boot.oat (java.lang.Thread.run+84) (BuildId: c78b6b6270062f2e659e76e5f8dac6d757f47ca6)
+01-02 09:44:05.119  2890  2890 F DEBUG   :       #29 pc 00000000003784c4  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+01-02 09:44:05.119  2890  2890 F DEBUG   :       #30 pc 00000000003c535c  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+204) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+01-02 09:44:05.119  2890  2890 F DEBUG   :       #31 pc 0000000000853176  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallback(void*)+1510) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+01-02 09:44:05.119  2890  2890 F DEBUG   :       #32 pc 00000000000cd06a  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+58) (BuildId: fa337969c798946280caa45e2d71a2e7)
+01-02 09:44:05.119  2890  2890 F DEBUG   :       #33 pc 0000000000062d88  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+56) (BuildId: fa337969c798946280caa45e2d71a2e7)
